@@ -96,12 +96,19 @@ def main():
     listas = [lista_pngs(Path(p)) for p in a.pastas]
     if a.fator_nome:
         # tempo de cada PNG pelo nome; só instantes presentes em todas as pastas; reamostra a cada dt
-        mapas = [{round(ultimo_numero(p) * a.fator_nome, 6): p for p in l} for l in listas]
-        comuns = sorted(set.intersection(*(set(m) for m in mapas)))
+        # as cenas podem ter sido gravadas em passos ligeiramente diferentes (ex.: 3000 e 3002):
+        # a primeira pasta é a referência e as outras entram pelo quadro mais próximo no tempo
+        tempos = [np.array([ultimo_numero(p) * a.fator_nome for p in l]) for l in listas]
         quadros, ultimo = [], -1e9
-        for t in comuns:
-            if a.t_ini <= t <= a.t_fim and t - ultimo >= 0.999 * a.dt:
-                quadros.append((t, [m[t] for m in mapas]))
+        for t, p0 in zip(tempos[0], listas[0]):
+            if not (a.t_ini <= t <= a.t_fim) or t - ultimo < 0.999 * a.dt:
+                continue
+            outros = []
+            for tk, lk in zip(tempos[1:], listas[1:]):
+                j = int(np.argmin(np.abs(tk - t)))
+                outros.append(lk[j] if abs(tk[j] - t) <= 0.5 * a.dt else None)
+            if all(o is not None for o in outros):
+                quadros.append((float(t), [p0] + outros))
                 ultimo = t
     else:
         n = min(len(l) for l in listas)
