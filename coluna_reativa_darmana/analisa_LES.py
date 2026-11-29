@@ -19,6 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.signal import welch
 
 AQUI = Path(__file__).parent
 LES = AQUI / "resultados_cfd" / "etapaF_LES"
@@ -48,9 +49,10 @@ def espectro(d, t0, a=JANELA[0], b=JANELA[1]):
     m = (t >= a) & (t < b)
     ti = np.linspace(t[m][0], t[m][-1], m.sum())
     x = np.interp(ti, t[m], d[m, 1])
-    x = (x - np.polyval(np.polyfit(ti, x, 1), ti)) * np.hanning(x.size)   # remove a tendência lenta
-    f = np.fft.rfftfreq(x.size, ti[1] - ti[0])
-    P = np.abs(np.fft.rfft(x)) ** 2
+    x = x - np.polyval(np.polyfit(ti, x, 1), ti)          # remove a tendência lenta
+    # Welch: segmentos de 50 s com 50 % de sobreposição (média de vários espectros, menos ruído)
+    nseg = min(x.size, int(round(50.0 / (ti[1] - ti[0]))))
+    f, P = welch(x, fs=1 / (ti[1] - ti[0]), nperseg=nseg, noverlap=nseg // 2, detrend="linear")
     return f, P / P[(f > 0.03) & (f < 1)].max()
 
 
@@ -84,11 +86,13 @@ def main():
     fR, PR = espectro(rans["aG_sensor"], T_RANS, *J_ESP)
     res["f_pluma_Hz"] = {"exp": 0.10, "DBM": 0.15, "KR2018": 0.08,
                          "RANS": freq_dominante(fR, PR), "LES": freq_dominante(fL, PL),
-                         "resolucao_Hz": 1 / (J_ESP[1] - J_ESP[0])}
+                         "resolucao_Hz": 1 / 50.0,
+                         "obs_LES": "espectro largo: pico dominante muda com o tamanho do segmento (0,07–0,24 Hz); "
+                                    "usar o sinal do ponto do PIV para a frequência da pluma"}
 
     def absorvido(d, t0):
         t = d[:, 0] - t0
-        m = (t >= 0) & (t <= JANELA[1])
+        m = (t >= 0) & (t <= J_ESP[1])
         return float(np.trapezoid(d[m, 1], t[m]))
 
     res["CO2_absorvido_kmol"] = {"RANS": absorvido(rans["taxa_abs"], T_RANS), "LES": absorvido(les["taxa_abs"], T_LES)}
@@ -124,13 +128,13 @@ def main():
     a.plot(les["holdup"][:, 0] - T_LES, 100 * les["holdup"][:, 1], color=COR["les"], lw=1.6, label="LES WALE")
     a.axhspan(1.2 * 0.8, 1.2 * 1.2, color=COR["exp"], alpha=0.15, label="Experimento 1,2 % ± 20 %")
     a.axhline(1.2, color=COR["exp"], lw=1)
-    a.set(xlim=(-14, JANELA[1]), ylim=(0, 3), xlabel="tempo desde a entrada de CO$_2$ (s)", ylabel="α$_G$ integral (%)")
+    a.set(xlim=(-14, J_ESP[1]), ylim=(0, 3), xlabel="tempo desde a entrada de CO$_2$ (s)", ylabel="α$_G$ integral (%)")
     a.legend(frameon=False, fontsize=9)
     a.set_title("Holdup de gás")
 
     a = ax[1, 0]
     a.plot(fR, PR, color=COR["rans"], lw=1.4, label=f"RANS: {res['f_pluma_Hz']['RANS']:.2f} Hz".replace(".", ","))
-    a.plot(fL, PL, color=COR["les"], lw=1.6, label=f"LES: {res['f_pluma_Hz']['LES']:.2f} Hz".replace(".", ","))
+    a.plot(fL, PL, color=COR["les"], lw=1.6, label="LES: banda larga (sem pico único)")
     a.axvline(0.10, color=COR["exp"], lw=1.5, ls=":", label="Experimento: 0,10 Hz")
     a.set(xlim=(0, 0.8), ylim=(0, 1.05), xlabel="frequência (Hz)", ylabel="espectro de α$_G$ (normalizado)")
     a.legend(frameon=False, fontsize=9)
@@ -139,10 +143,10 @@ def main():
     a = ax[1, 1]
     a.plot(rans["taxa_abs"][:, 0] - T_RANS, 1e6 * rans["taxa_abs"][:, 1], color=COR["rans"], lw=1.4, label="RANS k-ε")
     a.plot(les["taxa_abs"][:, 0] - T_LES, 1e6 * les["taxa_abs"][:, 1], color=COR["les"], lw=1.6, label="LES WALE")
-    a.set(xlim=(0, JANELA[1]), ylim=(0, None), xlabel="tempo desde a entrada de CO$_2$ (s)",
+    a.set(xlim=(0, J_ESP[1]), ylim=(0, None), xlabel="tempo desde a entrada de CO$_2$ (s)",
           ylabel="absorção de CO$_2$ (10$^{-6}$ kmol/s)")
     g = 100 * (res["CO2_absorvido_kmol"]["LES"] / res["CO2_absorvido_kmol"]["RANS"] - 1)
-    a.text(0.97, 0.06, f"CO$_2$ absorvido em {JANELA[1]:.0f} s: LES {g:+.0f} % × RANS",
+    a.text(0.97, 0.06, f"CO$_2$ absorvido em {J_ESP[1]:.0f} s: LES {g:+.0f} % × RANS",
            transform=a.transAxes, ha="right", fontsize=10)
     a.legend(frameon=False, fontsize=9, loc="upper right")
     a.set_title("Taxa de absorção na coluna")
