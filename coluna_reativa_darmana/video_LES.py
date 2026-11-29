@@ -32,6 +32,8 @@ from PIL import Image
 
 AQUI = Path(__file__).parent
 EXP_PH = AQUI / "dados_literatura" / "pH_experimento_E2.csv"
+if not EXP_PH.exists():                      # script copiado sozinho: CSV na mesma pasta
+    EXP_PH = AQUI / "pH_experimento_E2.csv"
 
 
 def ultimo_numero(p: Path) -> float:
@@ -72,7 +74,13 @@ def main():
     ap.add_argument("--titulos", nargs="+",
                     default=["Fração de gás  α$_G$", "pH do líquido", "Vorticidade (água)"])
     ap.add_argument("--t0", type=float, default=0.0, help="tempo do primeiro hardcopy (s)")
-    ap.add_argument("--dt", type=float, default=0.1, help="intervalo entre hardcopies (s)")
+    ap.add_argument("--dt", type=float, default=0.1, help="intervalo entre quadros do vídeo (s)")
+    ap.add_argument("--fator-nome", type=float,
+                    help="tempo = último número do nome do PNG × fator (ex.: 0.005 se o nome traz o passo de "
+                         "tempo com Δt = 5 ms; 1 se traz o tempo físico). Com isso, quadros gravados com "
+                         "frequências diferentes ficam no tempo certo e são reamostrados a cada --dt")
+    ap.add_argument("--t-ini", type=float, default=0.0, help="começar o vídeo neste tempo (s)")
+    ap.add_argument("--t-fim", type=float, default=1e9, help="terminar o vídeo neste tempo (s)")
     ap.add_argument("--t-troca", type=float, default=8.0, help="instante da troca N2 → CO2 (s)")
     ap.add_argument("--ph-csv", type=Path, help="monitor pH_Sensor exportado (tempo, pH)")
     ap.add_argument("--ph-rans-csv", type=Path, help="pH_Sensor do RANS (opcional)")
@@ -86,10 +94,25 @@ def main():
     a = ap.parse_args()
 
     listas = [lista_pngs(Path(p)) for p in a.pastas]
-    n = min(len(l) for l in listas)
-    if len({len(l) for l in listas}) > 1:
-        print(f"aviso: pastas com números diferentes de quadros; usando {n}")
-    idx = list(range(0, n, a.passo))
+    if a.fator_nome:
+        # tempo de cada PNG pelo nome; só instantes presentes em todas as pastas; reamostra a cada dt
+        mapas = [{round(ultimo_numero(p) * a.fator_nome, 6): p for p in l} for l in listas]
+        comuns = sorted(set.intersection(*(set(m) for m in mapas)))
+        quadros, ultimo = [], -1e9
+        for t in comuns:
+            if a.t_ini <= t <= a.t_fim and t - ultimo >= 0.999 * a.dt:
+                quadros.append((t, [m[t] for m in mapas]))
+                ultimo = t
+    else:
+        n = min(len(l) for l in listas)
+        if len({len(l) for l in listas}) > 1:
+            print(f"aviso: pastas com números diferentes de quadros; usando {n}")
+        quadros = [(a.t0 + i * a.dt, [l[i] for l in listas]) for i in range(n)]
+        quadros = [q for q in quadros if a.t_ini <= q[0] <= a.t_fim]
+    quadros = quadros[:: a.passo]
+    if not quadros:
+        raise SystemExit("nenhum quadro selecionado: confira --fator-nome, --t-ini e --t-fim")
+    print(f"{len(quadros)} quadros, de t = {quadros[0][0]:.2f} s a {quadros[-1][0]:.2f} s")
     titulos = (a.titulos + [""] * len(listas))[: len(listas)]
 
     ph = le_csv_2col(a.ph_csv) if a.ph_csv else None
@@ -132,10 +155,9 @@ def main():
     escritor = imageio.get_writer(a.saida, fps=a.fps, codec="libx264", quality=8,
                                   macro_block_size=2, pixelformat="yuv420p")
     quadros_gif = []
-    for j, i in enumerate(idx):
-        t = a.t0 + i * a.dt
-        for k, (ax, lst) in enumerate(zip(eixos, listas)):
-            img = recorta_fundo(np.asarray(Image.open(lst[i]).convert("RGB")))
+    for j, (t, arquivos) in enumerate(quadros):
+        for k, (ax, arq) in enumerate(zip(eixos, arquivos)):
+            img = recorta_fundo(np.asarray(Image.open(arq).convert("RGB")))
             if imagens[k] is None:
                 imagens[k] = ax.imshow(img)
             else:
@@ -156,7 +178,7 @@ def main():
         if a.gif and j % 3 == 0:
             quadros_gif.append(Image.fromarray(quadro).resize((540, 675), Image.LANCZOS))
         if j % 100 == 0:
-            print(f"quadro {j + 1}/{len(idx)}  t = {t:.1f} s")
+            print(f"quadro {j + 1}/{len(quadros)}  t = {t:.1f} s")
     escritor.close()
     print("vídeo:", a.saida.resolve())
     if a.gif and quadros_gif:

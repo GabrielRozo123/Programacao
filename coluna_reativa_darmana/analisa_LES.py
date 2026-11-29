@@ -26,6 +26,7 @@ RANS = AQUI / "resultados_cfd" / "etapaB_RANS_CO2"
 LIT = AQUI / "dados_literatura"
 T_LES, T_RANS = 14.0, 20.0
 JANELA = (20.0, 89.0)          # médias: 20 s após a troca até o fim do trecho exportado (K&R: 20–95 s)
+J_ESP = (20.0, 186.0)          # espectro da pluma: trecho todo com CO2 (LES até t = 200 s)
 D0 = 5.5                       # mm, diâmetro de entrada
 COR = {"exp": "#555555", "rans": "#d08c2a", "les": "#1f5fbf"}
 
@@ -79,11 +80,11 @@ def main():
     res = {"janela_s_apos_troca": JANELA}
     res["holdup"] = {"exp": 0.012, "DBM": 0.016, "KR2018": 0.013,
                      "RANS": janela(rans["holdup"], T_RANS)[0], "LES": janela(les["holdup"], T_LES)[0]}
-    fL, PL = espectro(les["aG_sensor"], T_LES)
-    fR, PR = espectro(rans["aG_sensor"], T_RANS)
+    fL, PL = espectro(les["aG_sensor"], T_LES, *J_ESP)
+    fR, PR = espectro(rans["aG_sensor"], T_RANS, *J_ESP)
     res["f_pluma_Hz"] = {"exp": 0.10, "DBM": 0.15, "KR2018": 0.08,
                          "RANS": freq_dominante(fR, PR), "LES": freq_dominante(fL, PL),
-                         "resolucao_Hz": 1 / (JANELA[1] - JANELA[0])}
+                         "resolucao_Hz": 1 / (J_ESP[1] - J_ESP[0])}
 
     def absorvido(d, t0):
         t = d[:, 0] - t0
