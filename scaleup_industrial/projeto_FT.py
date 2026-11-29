@@ -173,5 +173,9 @@ if __name__ == "__main__":
         print(f"projeto U = 0,3, eps_s = 0,35: X = {proj['X_CO']:.1%}, {proj['produtividade_t_dia']:.0f} t/dia, "
               f"{proj['n_tubos']:.0f} tubos, passo {proj['passo_m']:.3f} m, "
               f"reatores para 5000 t/dia de destilados (70 %): {5000 / 0.7 / proj['produtividade_t_dia']:.2f}")
+    saida = {m: [dict(eps_s=es, U=U, **simula(eps_s=es, U=U, modelo_eb=m))
+                 for es in [0.20, 0.25, 0.30, 0.35] for U in [0.12, 0.20, 0.30, 0.40]]
+             for m in ["maretto1999", "krishna2000"]}
+    json.dump(saida, open("resultados_FT.json", "w"), indent=1, ensure_ascii=False)
     print("\nArtigo (eps_s = 0,30, U 0,12 → 0,40): X 96 % → 63 %; 1200 → 2640 t/dia; 2700 → 5900 tubos")
     print("Artigo: kLa ×10 ou ÷3 desprezível; a × 2 → +60 %; projeto U = 0,3, eps_s = 0,35: 3 reatores, ~6000 tubos, passo 0,15 m")
