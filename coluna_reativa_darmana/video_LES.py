@@ -42,9 +42,9 @@ def ultimo_numero(p: Path) -> float:
 
 
 def lista_pngs(pasta: Path):
-    arqs = sorted(pasta.glob("*.png"), key=ultimo_numero)
+    arqs = sorted([*pasta.glob("*.png"), *pasta.glob("*.jpg")], key=ultimo_numero)
     if not arqs:
-        raise SystemExit(f"nenhum PNG em {pasta}")
+        raise SystemExit(f"nenhum PNG ou JPG em {pasta}")
     return arqs
 
 
