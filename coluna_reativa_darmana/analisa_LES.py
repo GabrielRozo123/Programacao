@@ -85,10 +85,11 @@ def main():
     fL, PL = espectro(les["aG_sensor"], T_LES, *J_ESP)
     fR, PR = espectro(rans["aG_sensor"], T_RANS, *J_ESP)
     res["f_pluma_Hz"] = {"exp": 0.10, "DBM": 0.15, "KR2018": 0.08,
-                         "RANS": freq_dominante(fR, PR), "LES": freq_dominante(fL, PL),
-                         "resolucao_Hz": 1 / 50.0,
-                         "obs_LES": "espectro largo: pico dominante muda com o tamanho do segmento (0,07–0,24 Hz); "
-                                    "usar o sinal do ponto do PIV para a frequência da pluma"}
+                         "RANS_aG_sensor": freq_dominante(fR, PR), "LES_aG_sensor_instavel": freq_dominante(fL, PL),
+                         "resolucao_Hz": 1 / 50.0}
+    if (LES / "vG_PIV.csv").exists():      # ponto do PIV (x = −50, y = 500 mm): sinal certo para a pluma
+        fP, PP = espectro(le(LES / "vG_PIV.csv"), T_LES, *J_ESP)
+        res["f_pluma_Hz"]["LES_vG_PIV"] = freq_dominante(fP, PP)
 
     def absorvido(d, t0):
         t = d[:, 0] - t0
@@ -133,12 +134,15 @@ def main():
     a.set_title("Holdup de gás")
 
     a = ax[1, 0]
-    a.plot(fR, PR, color=COR["rans"], lw=1.4, label=f"RANS: {res['f_pluma_Hz']['RANS']:.2f} Hz".replace(".", ","))
-    a.plot(fL, PL, color=COR["les"], lw=1.6, label="LES: banda larga (sem pico único)")
+    a.plot(fR, PR, color=COR["rans"], lw=1.4, label=f"RANS, α$_G$ no sensor: {res['f_pluma_Hz']['RANS_aG_sensor']:.2f} Hz".replace(".", ","))
+    a.plot(fL, PL, color=COR["les"], lw=1.0, alpha=0.45, label="LES, α$_G$ no sensor: banda larga")
+    if "LES_vG_PIV" in res["f_pluma_Hz"]:
+        a.plot(fP, PP, color=COR["les"], lw=2.2,
+               label=f"LES, v$_G$ no ponto do PIV: {res['f_pluma_Hz']['LES_vG_PIV']:.2f} Hz".replace(".", ","))
     a.axvline(0.10, color=COR["exp"], lw=1.5, ls=":", label="Experimento: 0,10 Hz")
     a.set(xlim=(0, 0.8), ylim=(0, 1.05), xlabel="frequência (Hz)", ylabel="espectro de α$_G$ (normalizado)")
     a.legend(frameon=False, fontsize=9)
-    a.set_title("Oscilação da pluma (α$_G$ no sensor)")
+    a.set_title("Oscilação da pluma (espectro de Welch)")
 
     a = ax[1, 1]
     a.plot(rans["taxa_abs"][:, 0] - T_RANS, 1e6 * rans["taxa_abs"][:, 1], color=COR["rans"], lw=1.4, label="RANS k-ε")
