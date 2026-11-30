@@ -50,6 +50,16 @@ O ENE fica para o relatório (normal [0.3827, −0.9239, 0]; origens na chaminé
 |---|---|---|
 | Andamento nº 2, resultados parciais (23/11, 14h) | `_privado/LD_O3_FUP2_23-11.pptx` (23 slides, 3 vídeos, cortes verticais do Leste fraco) | `_privado/inventarios/slides_FUP2/`: `mapas_slides.py` (mapas de slide, exaustores 930+940 somados), `figs_extra.py`, `build_deck.py` (modelo CAEXPERTS) |
 
+## Arquivo de partida para os cenários novos (aguardando os dados da LD, 30/11)
+| cenário pedido | precisa rodar? | partir de |
+|---|---|---|
+| Vazamentos menores no salão | não: concentração da sala × diluição dos casos já rodados | grades `_privado/<caso>_grade_2m.npz` |
+| Fuga pequena pela chaminé (sem jato) | sim, uma rodada por direção | `LD_E_fraco_normal` (Leste) e `LD_ENE_normal` (ENE), só trocando a vazão da `Saida_chamine` |
+| Gatilho de 1,2 com emergência ligada e alívio pleno | não, se for isso: já existe | `LD_E_emergencia`, `LD_ENE_emergencia` |
+| Gatilho de 1,2 com outra vazão de alívio | escala linear se o jato for parecido; rodada nova se a velocidade de saída mudar muito | o caso da mesma direção |
+| Modelo interno do prédio | sim, modelo e malha novos | civil F-C-1219 e mecânico F-M-1219 já lidos; falta o documento de aberturas (L13) |
+O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é base para nenhum dos cenários novos.
+
 ## Pendentes
 - Sensibilidade ao Sc_t (0,5 / 0,9, escoamento congelado) — para o relatório final.
 - Fuga pequena pela chaminé (confirmar a conta inversa dos eventos) — sugestão, sem aval (L9).
