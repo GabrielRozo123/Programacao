@@ -4,18 +4,44 @@
 Reúnem-se neste capítulo os resultados já obtidos com o modelo descrito no
 Capítulo~\ref{cap:modelagem}.
 
-Os resultados aqui reunidos foram obtidos em duas corridas independentes, com
-alimentações de razão molar \num{4}:\num{1} e \num{6}:\num{1}. A primeira
-corresponde à condição em que \textcite{Melo2023} determinou a constante
-cinética e é, por isso, a adotada no Capítulo~\ref{cap:modelagem}; a segunda foi
-conduzida antes dessa constatação. A comparação entre as duas, apresentada na
-Seção~\ref{sec:invariancia}, constitui um teste de verificação adicional, e os
-valores reportados adiante são comuns a ambas.
+Os resultados aqui reunidos provêm de três corridas, que diferem entre si na
+malha, na composição de alimentação e no instante em que foram interrompidas. A
+Tabela~\ref{tab:corridas} as identifica, e as letras ali atribuídas são
+empregadas ao longo de todo o capítulo. Convém fixá-las desde já, porque as
+comparações que sustentam a verificação do modelo são comparações entre pares
+determinados dessas corridas, e não entre valores médios.
 
-A exposição segue a ordem em que os testes foram
-conduzidos: primeiro a verificação do campo de velocidade, depois a dos
-balanços de massa, e por fim a caracterização do regime de operação, que
-constitui o resultado central do trabalho até o momento.
+\begin{table}[htb]
+\centering
+\caption{Corridas que fornecem os resultados deste capítulo}
+\label{tab:corridas}
+\small
+\begin{tabular}{c l c l c c}
+\toprule
+ & Malha junto à parede & Alimentação & Estado & $C_w/C_b$ & $\Da$ \\
+\midrule
+A & \SI{50}{\micro\meter}, sem prismas  & \num{4}:\num{1} & $t = \SI{150}{\second}$ & \num{0.578}    & \num{0.730}  \\
+B & \SI{2.8}{\micro\meter}, 15 prismas  & \num{6}:\num{1} & convergida              & \num{0.567292} & \num{0.7628} \\
+C & \SI{2.8}{\micro\meter}, 15 prismas  & \num{4}:\num{1} & convergida              & \num{0.567299} & \num{0.7627} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A corrida C é a de referência: emprega a malha descrita na
+Seção~\ref{sec:verificacao} e a alimentação de \num{4}:\num{1} em que
+\textcite{Melo2023} determinou a constante cinética. A corrida B difere dela
+apenas na alimentação, e foi conduzida antes de se constatar a condição em que
+aquela constante havia sido medida. A corrida A, mais antiga, empregava malha
+sem camadas prismáticas e foi interrompida a \SI{150}{\second}.
+
+Dessa estrutura decorre a ordem em que a verificação é apresentada. Compara-se
+primeiro B com C, que diferem só na alimentação, para estabelecer que o
+resultado não depende dela; feito isso, a comparação entre malhas fica liberada
+da influência da composição, e A pode ser confrontada com as demais. A
+exposição segue, no mais, a ordem em que os testes foram conduzidos: primeiro a
+verificação do campo de velocidade, depois a dos balanços de massa, e por fim a
+caracterização do regime de operação, que constitui o resultado central do
+trabalho até o momento.
 
 \section{Verificação hidrodinâmica}
 
@@ -41,7 +67,7 @@ comparado à solução analítica de Poiseuille para canal plano}
 
 A concordância é satisfatória nas três grandezas integrais verificadas. A
 velocidade máxima medida vale \SI{1.5001}{\milli\meter\per\second}, contra
-$1{,}5\,\bar{u} = \SI{1.5000}{\milli\meter\per\second}$ previstos, diferença de
+$\num{1.5}\,\bar{u} = \SI{1.5000}{\milli\meter\per\second}$ previstos, diferença de
 \SI{0.005}{\percent}. A integração do perfil fornece velocidade média de
 \SI{0.9985}{\milli\meter\per\second}, \SI{0.15}{\percent} abaixo do valor
 imposto na entrada, e vazão mássica de
@@ -59,20 +85,43 @@ parabólico aos valores de célula fornece raízes em \SI{7.9}{\micro\meter} e
 três grandezas integrais concordam dentro de \SI{0.15}{\percent}, considera-se
 o campo de velocidade verificado.
 
-A perda de carga calculada foi de \SI{5.463}{\pascal}, contra
-\SI{5.207}{\pascal} da solução de Hagen-Poiseuille,
-$\Delta P = 12\,\mu\,\bar{u}\,L/H^2$, diferença de \SI{4.9}{\percent}. Essa
-discrepância convive com a concordância de \SI{0.15}{\percent} nas grandezas
-cinemáticas, e não compromete o transporte de espécies, que depende do campo de
-velocidade e não da pressão.
+A perda de carga merece exame mais detido, por ser a única grandeza
+hidrodinâmica que não concorda com a previsão analítica. Mediu-se
+\SI{5.463}{\pascal} na malha com camadas prismáticas e \SI{5.430}{\pascal} na
+malha sem elas, contra \SI{5.207}{\pascal} da solução de Hagen-Poiseuille,
+$\Delta P = 12\,\mu\,\bar{u}\,L/H^{2}$, ou seja, excessos de \SI{4.9}{\percent}
+e de \SI{4.3}{\percent} respectivamente.
 
-Registre-se, por fim, uma observação de caráter prático a respeito da perda de
-carga. Ela não constitui indicador de qualidade de malha neste problema: a
-solução plenamente desenvolvida é um perfil parabólico, que um esquema de
-volumes finitos de segunda ordem integra exatamente em qualquer discretização.
-Obteve-se, de fato, valor idêntico até a sétima casa decimal em malhas com e sem
-camadas prismáticas. O refino junto à parede, indispensável ao transporte de
-espécies pelas razões da Seção~\ref{sec:verificacao}, é invisível a esse teste.
+Dois fatos restringem as explicações possíveis. O primeiro é que refinar a
+primeira célula junto à parede por um fator de dezoito, de \SI{50}{\micro\meter}
+para \SI{2.8}{\micro\meter}, afastou o valor calculado do analítico em lugar de
+aproximá-lo. O segundo é que as três grandezas cinemáticas, todas lidas sobre
+células, concordam com a solução analítica dentro de \SI{0.15}{\percent} na
+mesma malha. Um campo de velocidade correto a \SI{0.15}{\percent} não pode
+sustentar uma perda de carga errada por \SI{4.9}{\percent}: no canal plano
+plenamente desenvolvido, o balanço global de forças vincula a perda de carga à
+tensão de cisalhamento na parede por $\Delta P\,H = 2\,\tau_w\,L$, e $\tau_w$
+decorre do próprio perfil de velocidade.
+
+A explicação mais econômica, e compatível com o que este capítulo documenta
+adiante, é que a discrepância reside na leitura e não na solução. O relatório de
+perda de carga é avaliado sobre as faces de fronteira de entrada e de saída, e a
+Seção~\ref{sec:reports} registra que, neste mesmo modelo, três relatórios
+distintos avaliados sobre faces de fronteira forneceram valores incorretos, ao
+passo que as grandezas avaliadas sobre células permaneceram corretas e
+mutuamente consistentes. A perda de carga pertence a essa mesma classe. Não se
+dispõe, por ora, de verificação independente que confirme a atribuição, e ela
+fica registrada como hipótese e não como resultado. O que se pode afirmar com
+segurança é que o transporte de espécies depende do campo de velocidade,
+verificado sobre células, e não da pressão.
+
+Segue daí uma observação de caráter prático. A perda de carga não serve como
+indicador de qualidade de malha neste problema. A solução plenamente
+desenvolvida é um perfil parabólico, e a perda de carga fica determinada pelo
+balanço global de forças, de modo que um refino de dezoito vezes junto à parede
+deslocou o valor calculado em apenas \SI{0.6}{\percent}. O refino,
+indispensável ao transporte de espécies pelas razões da
+Seção~\ref{sec:verificacao}, é praticamente invisível a esse teste.
 
 \section{Conservação de massa e independência de malha}
 
@@ -84,38 +133,20 @@ longo de toda a marcha temporal, desde os primeiros décimos de segundo até o
 regime permanente, constitui a evidência mais direta de que o transporte de
 espécies conserva massa no modelo.
 
-A independência de malha foi avaliada por meio da reprodução do resultado
-central em duas configurações distintas, cujos parâmetros e resultados estão
-reunidos na Tabela~\ref{tab:malhas}. As duas configurações diferem não apenas na
-discretização, mas também na composição de alimentação, e ainda assim
-concordam dentro de \SI{2}{\percent}.
-
-\begin{table}[htb]
-\centering
-\caption{Independência de malha e de composição de alimentação}
-\label{tab:malhas}
-\begin{tabular}{l c c c c}
-\toprule
-Configuração & Primeira célula & Alimentação & $C_w/C_b$ & $Da$ \\
-\midrule
-Sem camadas prismáticas & \SI{50}{\micro\meter}  & \num{4}:\num{1} molar & \num{0.578} & \num{0.730} \\
-Com camadas prismáticas & \SI{2.8}{\micro\meter} & \num{6}:\num{1} molar & \num{0.574} & \num{0.743} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Invariância com a composição de alimentação}
 \label{sec:invariancia}
 
 A Seção~\ref{sec:difusividades} argumenta que, por se tratar de cinética de
 pseudo-primeira ordem, tanto o número de Damköhler quanto a conversão
 fracionária são razões e independem, em primeira aproximação, do valor absoluto
-da concentração de entrada. A disponibilidade de duas corridas convergidas com
-alimentações distintas permite submeter esse argumento a teste.
+da concentração de entrada. As corridas B e C, que diferem entre si apenas na
+alimentação, permitem submeter esse argumento a teste.
 
 A grandeza adequada para a comparação é o empobrecimento relativo do domínio em
-regime permanente, $(Y_{in} - Y_{bulk})/Y_{in}$, que deve ser idêntico nas duas
-corridas caso a invariância se verifique. A Tabela~\ref{tab:invariancia} reúne
+regime permanente, $(Y_{\mathrm{ent}} - \bar{Y})/Y_{\mathrm{ent}}$, em que
+$\bar{Y}$ designa a média volumétrica da fração mássica de triglicerídeo no
+domínio. Esse empobrecimento deve ser idêntico nas duas corridas caso a
+invariância se verifique. A Tabela~\ref{tab:invariancia} reúne
 os valores medidos.
 
 \begin{table}[htb]
@@ -123,38 +154,71 @@ os valores medidos.
 \caption{Empobrecimento relativo do domínio em regime permanente para duas
 composições de alimentação}
 \label{tab:invariancia}
-\begin{tabular}{c c c c}
+\small
+\begin{tabular}{c c c c c}
 \toprule
-Alimentação & $Y_{TG}$ na entrada & $Y_{TG}$ no domínio & Queda relativa \\
+Corrida & Alimentação & $Y_{\mathrm{TG}}$ na entrada & $\bar{Y}_{\mathrm{TG}}$ no domínio & Queda relativa \\
 \midrule
-\num{4}:\num{1} molar & \num{0.8719} & \num{0.848043} & \SI{2.7363}{\percent} \\
-\num{6}:\num{1} molar & \num{0.8194} & \num{0.796979} & \SI{2.7363}{\percent} \\
+C & \num{4}:\num{1} molar & \num{0.8719} & \num{0.848043} & \SI{2.7363}{\percent} \\
+B & \num{6}:\num{1} molar & \num{0.8194} & \num{0.796979} & \SI{2.7363}{\percent} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 As duas corridas concordam em quatro casas decimais, com discrepância de
 \SI{0.001}{\percent}. A invariância prevista pelo argumento cinético verifica-se,
-portanto, de forma essencialmente exata, e os valores de $Da$ e de $X_{TG}$
+portanto, de forma essencialmente exata, e os valores de $\Da$ e de $X_{\mathrm{TG}}$
 reportados nas seções seguintes valem para ambas as composições.
 
-Registre-se que a concordância é mais estreita do que a de qualquer outro teste
-de verificação aplicado ao modelo, incluindo a independência de malha. Isso é
-esperado: trata-se da mesma malha e do mesmo conjunto de equações, diferindo
-apenas o valor numérico de uma condição de contorno sobre a qual a solução, por
-construção, deveria ser linear.
+A concordância é mais estreita do que a de qualquer outro teste de verificação
+aplicado ao modelo, o que é esperado: B e C compartilham malha, passo de tempo e
+conjunto de equações, diferindo apenas no valor numérico de uma condição de
+contorno sobre a qual a solução, por construção, deveria ser linear. O teste
+mede, a rigor, quão bem o solver preserva essa linearidade, e a resposta é que a
+preserva até o limite da precisão com que as grandezas foram extraídas.
+
+\subsection{Independência de malha}
+\label{sec:malha}
+
+Estabelecida a invariância, a comparação entre malhas fica livre da influência
+da composição de alimentação, e a corrida A pode ser confrontada com a corrida B
+embora as duas tenham sido alimentadas de modo distinto. A comparação precisa,
+ainda assim, ser feita no mesmo instante da marcha, e não entre um estado
+convergido e um estado transiente. Tomando-se as duas a \SI{150}{\second},
+obtém-se $C_w/C_b = \num{0.578}$ na malha sem camadas prismáticas e
+$C_w/C_b = \num{0.574}$ na malha com elas, ou seja, concordância de
+\SI{0.7}{\percent}; em termos de número de Damköhler, \num{0.730} contra
+\num{0.743}, concordância de \SI{1.8}{\percent}.
+
+O refino da primeira célula por um fator de dezoito desloca, assim, o resultado
+central em menos de dois pontos percentuais. Convém não superestimar o alcance
+desse teste: ele compara duas malhas, e não uma sequência de refinamentos, de
+modo que fornece indicação de insensibilidade e não uma ordem de convergência
+observada. A construção de uma sequência de três malhas, com extrapolação de
+Richardson e cálculo do índice de convergência de malha, consta das atividades
+previstas no Capítulo~\ref{cap:cronograma}.
+
+Registre-se, por outro lado, que as camadas prismáticas não foram introduzidas
+em nome da independência de malha, e sim por necessidade física. A
+Seção~\ref{sec:verificacao} mostra que, sem elas, o valor de face lido pela
+condição de contorno de espécies é uma extrapolação sem significado, e o balanço
+global de massa apresenta desvios de dezenas de pontos percentuais. O que a
+comparação acima estabelece é que a grandeza de interesse, uma vez que o balanço
+feche, já não depende apreciavelmente do refino.
+
+\subsection{Balanço global de massa}
 
 O balanço global de massa, Equação~\eqref{eq:balanco}, foi verificado em regime
-permanente. A marcha foi conduzida até \SI{303}{\second}, instante em que o
-inventário do domínio deixa de evoluir:
+permanente na corrida C. A marcha foi conduzida até \SI{303}{\second}, instante
+em que o inventário do domínio deixa de evoluir:
 
 \begin{equation}
-\frac{\mathrm{d}m_{TG}}{\mathrm{d}t} = \SI{-2.21e-14}{\kilogram\per\second}
-= \SI{0.004}{\percent} \text{ do fluxo de parede}
+\frac{\mathrm{d}m_{\mathrm{TG}}}{\mathrm{d}t} = \SI{-2.21e-14}{\kilogram\per\second}
 \end{equation}
 
-Nessa condição a Equação~\eqref{eq:balanco} reduz-se à forma
-$\dot{m}\,(Y_{\text{ent}} - Y_{\text{sai}}) = |\oint J\,\mathrm{d}A|$, e o
+\noindent
+valor que corresponde a \SI{0.004}{\percent} do fluxo de parede. Nessa condição a Equação~\eqref{eq:balanco} reduz-se à forma
+$\dot{m}\,(Y_{\mathrm{ent}} - Y_{\mathrm{sai}}) = |\oint J\,\mathrm{d}A|$, e o
 fechamento foi confirmado pela integração do perfil transversal apresentado na
 Seção~\ref{sec:camadalimite}.
 
@@ -163,7 +227,7 @@ Seção~\ref{sec:camadalimite}.
 O resultado central do trabalho decorre da leitura das concentrações de
 triglicerídeo junto à parede catalítica e no seio do fluido, e da aplicação da
 Equação~\eqref{eq:cwcb}. A Tabela~\ref{tab:daresultado} reúne os valores
-medidos em regime permanente nas duas corridas.
+medidos nas corridas convergidas B e C.
 
 \begin{table}[htb]
 \centering
@@ -171,25 +235,27 @@ medidos em regime permanente nas duas corridas.
 \label{tab:daresultado}
 \begin{tabular}{l c c}
 \toprule
+ & Corrida C & Corrida B \\
  & \num{4}:\num{1} molar & \num{6}:\num{1} molar \\
 \midrule
-$Y_{TG}$ na entrada             & \num{0.8719}   & \num{0.8194}   \\
-$Y_{TG}$ na parede              & \num{0.481093} & \num{0.452120} \\
-$Y_{TG}$ no domínio             & \num{0.848043} & \num{0.796979} \\
+$Y_{\mathrm{TG}}$ na entrada             & \num{0.8719}   & \num{0.8194}   \\
+$Y_{\mathrm{TG}}$ na parede              & \num{0.481093} & \num{0.452120} \\
+$Y_{\mathrm{TG}}$ no domínio             & \num{0.848043} & \num{0.796979} \\
 \midrule
 $C_w/C_b$                       & \num{0.567299} & \num{0.567292} \\
-$Da$                            & \num{0.7627}   & \num{0.7628}   \\
-$X_{TG}$                        & \SI{1.4016}{\percent} & \SI{1.4016}{\percent} \\
+$\Da$                           & \num{0.7627}   & \num{0.7628}   \\
+$X_{\mathrm{TG}}$                        & \SI{1.4016}{\percent} & \SI{1.4016}{\percent} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 As duas corridas concordam em cinco a seis algarismos significativos, o que
-confirma a invariância discutida na Seção~\ref{sec:invariancia}. Adota-se
-daqui em diante
+confirma a invariância discutida na Seção~\ref{sec:invariancia}. Adota-se daqui
+em diante, com a incerteza qualificada nas Seções~\ref{sec:sensibilidade}
+e~\ref{sec:camadalimite},
 
 \begin{equation}
-\boxed{Da = 0{,}76}
+\boxed{\Da = \num{0.76}}
 \label{eq:daresultado}
 \end{equation}
 
@@ -213,7 +279,7 @@ converte em desempenho. A Tabela~\ref{tab:regimes} resume a comparação.
 \label{tab:regimes}
 \begin{tabular}{l l c l}
 \toprule
-Etapa & Catalisador & $Da$ & Regime \\
+Etapa & Catalisador & $\Da$ & Regime \\
 \midrule
 Anterior & ZnAl$_2$O$_4$ \parencite{Allain2016}, extrapolado & \num{0.003} & controle cinético \\
 Atual    & CaO \parencite{Melo2023}, medido no laboratório   & \num{0.76}  & misto \\
@@ -221,7 +287,7 @@ Atual    & CaO \parencite{Melo2023}, medido no laboratório   & \num{0.76}  & mi
 \end{tabular}
 \end{table}
 
-Uma ressalva de leitura é necessária. O valor de $Da = \num{0.003}$ da primeira
+Uma ressalva de leitura é necessária. O valor de $\Da = \num{0.003}$ da primeira
 linha não descreve o sistema de \textcite{Allain2016}, e sim o canal monolítico
 aqui simulado operando com os parâmetros cinéticos daqueles autores
 extrapolados para \SI{65}{\celsius}. No sistema que eles próprios estudaram,
@@ -251,7 +317,7 @@ Trata-se de catalisador distinto e de temperatura muito superior à aqui
 simulada, de modo que os valores não são comparáveis. O que se transfere é a
 natureza do regime: em um reator monolítico de parede catalítica aplicado à
 transesterificação, o transporte externo participa do controle da conversão. É
-essa a mesma conclusão a que conduz o $Da = \num{0.76}$ medido neste trabalho,
+essa a mesma conclusão a que conduz o $\Da = \num{0.76}$ medido neste trabalho,
 obtida por caminho inteiramente diferente.
 
 \section{Camada-limite de concentração}
@@ -272,24 +338,55 @@ vazão}
 \label{fig:camadalimite}
 \end{figure}
 
-A camada empobrecida tem espessura de \SI{324}{\micro\meter}, medida sobre os
-centroides de célula com limiar $Y_{in} - Y > 10^{-4}$, contra os
-\SI{179}{\micro\meter} da escala de similaridade de Lévêque,
-Equação~\eqref{eq:leveque}, em regime permanente. As duas grandezas não têm
-definição idêntica, o que responde por parte da diferença, mas a origem
-dominante é cinemática. Em \SI{150}{\second} de simulação, o regime permanente ainda não se
-estabeleceu junto à parede, onde a velocidade local é muito pequena: o tempo de
-trânsito do fluido situado a \SI{20}{\micro\meter} da superfície é de
-\SI{458}{\second}, e a \SI{5}{\micro\meter}, de \SI{1833}{\second}. O tempo
-característico do problema não é, portanto, o tempo de residência médio, igual a
-$L/\bar{u} = \SI{50}{\second}$, mas o tempo de trânsito na região lenta, uma a
-duas ordens de grandeza maior. Essa observação é relevante para o planejamento
-de simulações futuras e para a interpretação de ensaios experimentais em
-regime transiente.
+O perfil apresentado foi extraído da corrida B a \SI{150}{\second} de marcha. A
+camada empobrecida tem espessura de \SI{324}{\micro\meter}, medida sobre os
+centroides de célula com limiar $Y_{\mathrm{ent}} - Y > \num{1e-4}$, contra os
+\SI{179}{\micro\meter} que a escala de similaridade de Lévêque,
+Equação~\eqref{eq:leveque}, prevê para o regime permanente. As duas grandezas
+não têm definição idêntica, o que responde por parte da diferença, mas a origem
+dominante é cinemática, e o sentido do desvio é informativo: a camada medida é
+mais espessa, e não mais fina, do que a prevista.
+
+A razão está nos tempos de trânsito junto à parede. O fluido situado a
+\SI{20}{\micro\meter} da superfície leva \SI{458}{\second} para percorrer o
+canal, e o situado a \SI{5}{\micro\meter}, \SI{1833}{\second}. Em
+\SI{150}{\second} de marcha, portanto, o fluido que ocupa a região lenta em
+$x = \SI{49}{\milli\meter}$ não veio da entrada: provém da condição inicial do
+próprio domínio e permaneceu junto à parede catalítica desde o início,
+empobrecendo-se por mais tempo do que o balanço de regime permanente admite. O
+empobrecimento assim acumulado difunde-se transversalmente para além da espessura
+de Lévêque, e a camada aparece mais espessa.
+
+Segue daí que o tempo característico do problema não é o tempo de residência
+médio, igual a $L/\bar{u} = \SI{50}{\second}$, mas o tempo de trânsito na região
+lenta, uma a duas ordens de grandeza maior. A observação é relevante para o
+planejamento de simulações futuras e para a interpretação de ensaios
+experimentais em regime transiente.
+
+Essa mesma constatação obriga a qualificar o estado de convergência declarado na
+Seção~\ref{sec:malha}, e convém fazê-lo sem rodeios. O critério ali empregado,
+a estagnação do inventário do domínio, é um indicador global, e o inventário é
+dominado pelo seio do fluido, que se renova em \SI{50}{\second}. Uma camada
+delgada junto à parede pode continuar a evoluir sem que isso apareça na
+derivada do inventário, e os tempos de trânsito acima mostram que é o que
+ocorre. A evidência disso está nos próprios números: entre \SI{150}{\second} e o
+estado tomado como convergido, o número de Damköhler da corrida B deslocou-se de
+\num{0.743} para \num{0.7628}, variação de \SI{2.7}{\percent}.
+
+A concordância de seis algarismos entre B e C não resolve a questão, e importa
+dizer por quê: as duas corridas compartilham malha e passo de tempo, de modo que
+uma deriva temporal residual as afetaria de modo idêntico. O que aquela
+concordância estabelece é a invariância com a alimentação, não a convergência no
+tempo. Atribui-se, por isso, ao valor de $\Da$ reportado adiante uma incerteza
+temporal residual da ordem de poucos pontos percentuais, inferior à incerteza
+proveniente de $D_p$ discutida na Seção~\ref{sec:sensibilidade}, e que não
+desloca a conclusão de regime misto. A marcha prolongada até a estabilização do
+perfil junto à parede consta das atividades previstas no
+Capítulo~\ref{cap:cronograma}.
 
 O painel (c) da Figura~\ref{fig:camadalimite} merece comentário à parte. A
 contribuição local à média ponderada por vazão, dada pelo produto
-$u\,(Y_{\text{ent}} - Y)$, apresenta máximo a \SI{66}{\micro\meter} da parede, e
+$u\,(Y_{\mathrm{ent}} - Y)$, apresenta máximo a \SI{66}{\micro\meter} da parede, e
 não sobre ela. A razão é simples e tem consequências que serão exploradas na
 Seção~\ref{sec:reports}: o fluido mais empobrecido é justamente o mais lento, de
 modo que a região onde a conversão de fato ocorre é a que menos pesa em qualquer
@@ -301,30 +398,33 @@ A conversão de triglicerídeo foi obtida diretamente da integral do fluxo de
 parede,
 
 \begin{equation}
-X_{TG} = \frac{\left| \oint_{A_p} J_{TG}\, \mathrm{d}A \right|}{\dot{m}\, Y_{TG,\text{ent}}}
+X_{\mathrm{TG}} = \frac{\left| \oint_{A_p} J_{\mathrm{TG}}\,\mathrm{d}A \right|}{\dot{m}\, Y_{\mathrm{TG,ent}}}
 = \SI{1.40}{\percent}
 \label{eq:conversao}
 \end{equation}
 
 \noindent
-valor próximo de \SI{1.5}{\percent}, estimado analiticamente antes da simulação
-pela combinação da solução de Lévêque com a cinética de parede.
+valor próximo da estimativa analítica de \SI{1.5}{\percent}, obtida antes da
+simulação pela combinação do coeficiente médio de transferência de massa da
+Equação~\eqref{eq:kmmedio} com a cinética de parede da Equação~\eqref{eq:rw}. A
+concordância situa-se dentro da precisão que uma estimativa dessa natureza
+permite, e serve de verificação de ordem de grandeza, não de validação.
 
 O valor baixo não constitui deficiência do catalisador, e sim consequência
 direta da relação entre o comprimento do canal e o comprimento de entrada
 mássica. Com os parâmetros da Tabela~\ref{tab:propriedades},
 
 \begin{align}
-Re &= \frac{\rho\,\bar{u}\,D_h}{\mu} = 0{,}182 \nonumber\\
-Sc &= \frac{\mu}{\rho\,D} = \num{1.73e5} \nonumber\\
-Pe &= Re \cdot Sc = \num{3.1e4} \nonumber
+\Rey &= \frac{\rho\,\bar{u}\,D_h}{\mu} = \num{0.182} \nonumber\\
+\Sch &= \frac{\mu}{\rho\,D} = \num{1.73e5} \nonumber\\
+\Pec &= \Rey \cdot \Sch = \num{3.1e4} \nonumber
 \end{align}
 
 \noindent
 de modo que a Equação~\eqref{eq:entrada} fornece
 
 \begin{equation}
-L_e \approx 0{,}05 \times \SI{2.2e-3}{\meter} \times \num{3.1e4} = \SI{3.46}{\meter}
+L_e \approx \num{0.05} \times \SI{2.2e-3}{\meter} \times \num{3.1e4} = \SI{3.46}{\meter}
 \end{equation}
 
 \noindent
@@ -335,10 +435,10 @@ escoamento deixa o canal praticamente na composição de alimentação.
 Trata-se, a rigor, do resultado de projeto mais consequente obtido até aqui. O
 número de Schmidt elevado, característico de óleos vegetais, implica que um
 canal curto opera permanentemente na região de entrada mássica. Elevar a
-conversão por passe exige atuar sobre $Pe$ ou sobre $L$, seja por meio de canais
+conversão por passe exige atuar sobre $\Pec$ ou sobre $L$, seja por meio de canais
 mais longos, de velocidade superficial menor ou de reciclo. Aumentar
 isoladamente a carga de catalisador tem retorno decrescente, uma vez que, já em
-$Da = \num{0.76}$, o transporte externo responde por \SI{43}{\percent} da queda
+$\Da = \num{0.76}$, o transporte externo responde por \SI{43}{\percent} da queda
 de concentração disponível.
 
 \section{Considerações metodológicas sobre a leitura de grandezas de fronteira}
@@ -367,14 +467,25 @@ Grandeza & Base de avaliação & Comportamento \\
 \midrule
 Média volumétrica de $Y_i$              & célula (região)        & correta \\
 Integral de superfície de $J_i$         & função de campo        & correta \\
-Média de superfície de $Y_i$ na parede  & face de fronteira      & retornou $Y_{\text{ent}}$ \\
-Média ponderada por vazão na saída      & face de fronteira      & erro de fator \num{19} \\
-Sonda de linha de $Y_i$                 & objeto derivado        & retornou $Y_{\text{ent}}$ \\
+Média de superfície de $Y_i$ na parede  & face de fronteira      & retornou $Y_{\mathrm{ent}}$ \\
+Média ponderada por vazão na saída      & face de fronteira      & subestimou em \num{19}$\times$ \\
+Sonda de linha de $Y_i$                 & objeto derivado        & retornou $Y_{\mathrm{ent}}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O caso da média ponderada por vazão na saída possui, além da falha numérica, uma
+O fator de dezenove atribuído à média ponderada por vazão merece ser
+explicitado, por ser o desvio de maior magnitude da tabela. Na corrida B, cuja
+alimentação é $Y_{\mathrm{TG}} = \num{0.8194}$, o relatório forneceu
+\num{0.81893} na saída, ao passo que a integração numérica do perfil transversal
+na mesma seção forneceu \num{0.81066}. Os déficits convectivos correspondentes
+são de \SI{2.24e-11}{\kilogram\per\second} pelo relatório e de
+\SI{4.17e-10}{\kilogram\per\second} pelo perfil, razão de dezenove. O valor
+reportado situava-se \SI{0.06}{\percent} abaixo da composição especificada no
+array da própria fronteira de saída, indício de que era essa composição, e não o
+escoamento, que o relatório estava lendo.
+
+Esse caso possui, além da falha numérica, uma
 fragilidade de natureza física já antecipada na Seção~\ref{sec:camadalimite}: o
 fluido mais empobrecido é o mais lento, de modo que a região portadora da
 informação de conversão quase não pesa na média, e o resultado fica à mercê de
@@ -393,7 +504,7 @@ marcha a partir de um arquivo salvo, o relatório passou a retornar o valor exat
 da composição de alimentação, \num{0.819400}, permanecendo congelado por três
 mil passos de tempo, ao passo que a integral do fluxo sobre a mesma parede
 seguia correta e fornecia, pela cadeia de funções de campo,
-$Y_{TG}|_{\text{parede}} = \num{0.4521}$. Uma sonda de linha criada após a
+$Y_{\mathrm{TG}}|_{\mathrm{parede}} = \num{0.4521}$. Uma sonda de linha criada após a
 retomada apresentou o mesmo defeito.
 
 A prática que se consolidou ao longo do trabalho, e que se recomenda a quem
@@ -404,7 +515,9 @@ funções de campo construídas sobre o próprio campo. A verificação cruzada 
 detecta os três casos é barata e deve ser executada de rotina:
 
 \begin{equation}
-\text{média volumétrica de } Y_i \;\;\stackrel{!}{=}\;\; \frac{m_i}{\rho\, V}
+\bar{Y}_i \;=\; \frac{1}{V}\int_V Y_i\,\mathrm{d}V
+\qquad \text{deve igualar} \qquad
+\frac{m_i}{\rho\, V}
 \label{eq:cruzada}
 \end{equation}
 

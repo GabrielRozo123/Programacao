@@ -4,10 +4,11 @@
 %
 %  Formatação reproduzindo o padrão da qualificação do Prof. Raphael Suppino
 %  (2008), com citações e referências em ABNT (NBR 10520 / NBR 6023) via
-%  abntex2cite.
+%  biblatex-abnt.
 %
-%  Compilar: pdflatex -> bibtex -> pdflatex -> pdflatex
-%  No Overleaf: selecionar pdfLaTeX e compilador de bibliografia BibTeX.
+%  Compilar: pdflatex -> biber -> pdflatex -> pdflatex
+%  No Overleaf: pdfLaTeX com compilador de bibliografia Biber (NAO BibTeX).
+%  O Overleaf detecta o Biber automaticamente a partir do \addbibresource.
 % =============================================================================
 
 \documentclass[12pt,a4paper,oneside]{report}
@@ -38,6 +39,16 @@
 \usepackage{siunitx}
 \sisetup{output-decimal-marker={,}, per-mode=power, group-separator={\,},
           separate-uncertainty=true}
+
+% --- Grupos adimensionais ----------------------------------------------------
+% Simbolos de duas letras precisam de \mathit: em modo matematico puro, $Re$ e
+% composto como o produto R x e, com espacamento entre letras incorreto.
+% A ISO 80000-11 grafa os numeros caracteristicos em italico, de onde \mathit
+% e nao \mathrm.
+\newcommand{\Da}{\mathit{Da}}
+\newcommand{\Rey}{\mathit{Re}}
+\newcommand{\Sch}{\mathit{Sc}}
+\newcommand{\Pec}{\mathit{Pe}}
 
 % --- Figuras -----------------------------------------------------------------
 \usepackage{graphicx}

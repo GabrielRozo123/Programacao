@@ -105,7 +105,7 @@ Há uma dificuldade anterior a todas as mencionadas, e que independe da natureza
 do catalisador. Óleo vegetal e metanol têm polaridades muito distintas e
 apresentam lacuna de miscibilidade: a mistura inicial de reagentes não é uma
 solução, e sim um sistema líquido-líquido de duas fases, uma rica em óleo e
-outra rica em álcool \cite{Muller2019}.
+outra rica em álcool \parencite{Muller2019}.
 
 A consequência é que a taxa global passa a depender da transferência de massa
 através da interface entre as fases, que é lenta em comparação com a reação
@@ -321,11 +321,11 @@ todo o catalisador depositado trabalha na concentração da superfície externa.
 a reação for rápida, o reagente é consumido nas primeiras camadas e o interior
 permanece ocioso.
 
-Para uma camada plana de espessura $\delta_{wc}$ com reação de primeira ordem, a
+Para uma camada plana de espessura $\delta_{\mathrm{wc}}$ com reação de primeira ordem, a
 razão entre as duas escalas de tempo é medida pelo módulo de Thiele,
 
 \begin{equation}
-\phi = \delta_{wc}\sqrt{\frac{k_v}{D_p}}
+\phi = \delta_{\mathrm{wc}}\sqrt{\frac{k_v}{D_p}}
 \label{eq:thiele}
 \end{equation}
 
@@ -344,12 +344,12 @@ que tende à unidade para $\phi \ll 1$ e decai como $1/\phi$ para $\phi \gg 1$.
 
 A consequência prática dessa dependência merece ser explicitada, por ser
 frequentemente mal interpretada. A massa de catalisador por área de parede
-cresce linearmente com $\delta_{wc}$, ao passo que $\eta$ decai; o produto dos
+cresce linearmente com $\delta_{\mathrm{wc}}$, ao passo que $\eta$ decai; o produto dos
 dois, que é o que determina a taxa observada, não passa por máximo. Substituindo
 $\eta$ na taxa por área,
 
 \begin{equation}
-r_{obs} = \eta\, k_v\, \delta_{wc}\, C = C \sqrt{k_v D_p}\, \tanh \phi
+r_{\mathrm{obs}} = \eta\, k_v\, \delta_{\mathrm{wc}}\, C = C \sqrt{k_v D_p}\, \tanh \phi
 \label{eq:rsat}
 \end{equation}
 
@@ -396,7 +396,7 @@ u(y) \approx \gamma\, y,
 em que $y$ é medido a partir da parede e $\gamma$ é a taxa de cisalhamento ali.
 O transporte da espécie na camada é governado pela equação de
 convecção-difusão em regime permanente, na qual a difusão axial é desprezível
-frente à convecção para $Pe \gg 1$:
+frente à convecção para $\Pec \gg 1$:
 
 \begin{equation}
 \gamma\, y\, \frac{\partial C}{\partial x} = D\, \frac{\partial^2 C}{\partial y^2}
@@ -421,24 +421,26 @@ A solução exata confirma o expoente e fornece a constante. Adotando-se a
 variável de similaridade
 
 \begin{equation}
-\eta = y \left( \frac{\gamma}{9\,D\,x} \right)^{1/3}
+\zeta = y \left( \frac{\gamma}{9\,D\,x} \right)^{1/3}
 \label{eq:similaridade}
 \end{equation}
 
 \noindent
-a Equação~\eqref{eq:cdleveque} reduz-se à equação diferencial ordinária
-$f'' + 3\eta^{2} f' = 0$, cuja solução que satisfaz $C = C_w$ na parede e
+em que se emprega $\zeta$, e não o $\eta$ habitual na literatura de camada-limite,
+para não colidir com o fator de efetividade da Equação~\eqref{eq:efetividade}.
+Com ela, a Equação~\eqref{eq:cdleveque} reduz-se à equação diferencial ordinária
+$f'' + 3\zeta^{2} f' = 0$, cuja solução que satisfaz $C = C_w$ na parede e
 $C \to C_b$ longe dela é
 
 \begin{equation}
 \frac{C - C_w}{C_b - C_w}
-= \frac{1}{\Gamma(4/3)} \int_{0}^{\eta} \mathrm{e}^{-\xi^{3}}\, \mathrm{d}\xi,
+= \frac{1}{\Gamma(4/3)} \int_{0}^{\zeta} \mathrm{e}^{-\xi^{3}}\,\mathrm{d}\xi,
 \qquad
-\Gamma(4/3) = \int_{0}^{\infty} \mathrm{e}^{-\xi^{3}}\, \mathrm{d}\xi \approx 0{,}8930
+\Gamma(4/3) = \int_{0}^{\infty} \mathrm{e}^{-\xi^{3}}\,\mathrm{d}\xi \approx 0{,}8930
 \label{eq:perfilleveque}
 \end{equation}
 
-O fluxo na parede segue da derivada em $\eta = 0$, e o coeficiente de
+O fluxo na parede segue da derivada em $\zeta = 0$, e o coeficiente de
 transferência de massa local resulta
 
 \begin{equation}
@@ -472,6 +474,21 @@ A dependência com $x^{1/3}$ é lenta, o que significa que a camada demora a
 crescer e que o comprimento necessário para que ela preencha a seção pode ser
 muito maior do que a intuição sugere.
 
+Esse comprimento é o comprimento de entrada mássica, estimado por
+
+\begin{equation}
+L_e \approx 0{,}05\, D_h\, \Rey\, \Sch
+\label{eq:entrada}
+\end{equation}
+
+\noindent
+com $\Rey = \rho\,\bar{u}\,D_h/\mu$ e $\Sch = \mu/(\rho D)$. O produto $\Rey\,\Sch$ é o
+número de Péclet mássico, e é nele que reside a particularidade do sistema
+estudado: enquanto o número de Reynolds é pequeno, da ordem de \num{0.2}, o
+número de Schmidt de um óleo vegetal ultrapassa \num{1e5}, de modo que o produto
+permanece elevado. O Capítulo~\ref{cap:resultados} mostra as consequências
+disso para a geometria simulada.
+
 \subsection{Coeficiente médio e o efeito de fatiar o canal}
 \label{sec:kmmedio}
 
@@ -481,7 +498,7 @@ Equação~\eqref{eq:kmleveque},
 
 \begin{equation}
 \bar{k}_m(L)
-= \frac{1}{L} \int_{0}^{L} k_m(x)\, \mathrm{d}x
+= \frac{1}{L} \int_{0}^{L} k_m(x)\,\mathrm{d}x
 = \frac{1}{L} \cdot \frac{3}{2}\, L^{2/3}
   \cdot \frac{1}{\Gamma(4/3)} \left( \frac{\gamma\, D^{2}}{9} \right)^{1/3}
 = \frac{3}{2}\, k_m(L)
@@ -514,21 +531,6 @@ perda de carga praticamente inalterada. O ganho não é gratuito: ele exige que
 haja de fato redistribuição do escoamento entre os segmentos, condição
 discutida na Seção~\ref{sec:geomreal}.
 
-Esse comprimento é o comprimento de entrada mássica, estimado por
-
-\begin{equation}
-L_e \approx 0{,}05\, D_h\, Re\, Sc
-\label{eq:entrada}
-\end{equation}
-
-\noindent
-com $Re = \rho\,\bar{u}\,D_h/\mu$ e $Sc = \mu/(\rho D)$. O produto $Re\,Sc$ é o
-número de Péclet mássico, e é nele que reside a particularidade do sistema
-estudado: enquanto o número de Reynolds é pequeno, da ordem de \num{0.2}, o
-número de Schmidt de um óleo vegetal ultrapassa \num{1e5}, de modo que o produto
-permanece elevado. O Capítulo~\ref{cap:resultados} mostra as consequências
-disso para a geometria simulada.
-
 \section{Número de Damköhler e regimes de operação}
 \label{sec:damkohler}
 
@@ -538,32 +540,32 @@ avaliada na concentração do seio do fluido e o fluxo máximo que o transporte
 externo é capaz de sustentar,
 
 \begin{equation}
-Da = \frac{r_w(C_b)}{k_m\,C_b}
+\Da = \frac{r_w(C_b)}{k_m\,C_b}
 \label{eq:damkohler}
 \end{equation}
 
 \noindent
 em que $k_m$ é o coeficiente de transferência de massa. Para reação de primeira
 ordem na parede, o balanço em regime permanente entre o que o transporte entrega
-e o que a reação consome conduz a uma relação direta entre $Da$ e as
+e o que a reação consome conduz a uma relação direta entre $\Da$ e as
 concentrações medidas,
 
 \begin{equation}
-\frac{C_w}{C_b} = \frac{1}{1 + Da}
+\frac{C_w}{C_b} = \frac{1}{1 + \Da}
 \qquad \Longleftrightarrow \qquad
-Da = \frac{C_b}{C_w} - 1
+\Da = \frac{C_b}{C_w} - 1
 \label{eq:cwcb}
 \end{equation}
 
 \noindent
-expressão que será empregada no Capítulo~\ref{cap:resultados} para extrair $Da$
+expressão que será empregada no Capítulo~\ref{cap:resultados} para extrair $\Da$
 diretamente do campo simulado, sem a necessidade de estimar $k_m$ por correlação.
 
-Três regimes são distinguidos. Quando $Da \ll 1$, a reação é lenta em comparação
+Três regimes são distinguidos. Quando $\Da \ll 1$, a reação é lenta em comparação
 com o transporte, a concentração junto à parede é praticamente igual à do seio
 do fluido e o sistema opera sob controle cinético; nessa situação não há
 gradiente apreciável a vencer, e aumentar a área de contato não altera o
-desempenho. Quando $Da \gg 1$, a reação consome o reagente assim que ele chega,
+desempenho. Quando $\Da \gg 1$, a reação consome o reagente assim que ele chega,
 a concentração na parede tende a zero e o desempenho passa a ser ditado
 exclusivamente pelo transporte. Entre os dois extremos situa-se o regime misto,
 no qual as duas resistências são comparáveis e ambas precisam ser consideradas

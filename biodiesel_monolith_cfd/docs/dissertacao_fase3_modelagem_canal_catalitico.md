@@ -199,15 +199,28 @@ segundos de simulação.
 
 ### 2.2 Verificação do campo de velocidade
 
-A queda de pressão calculada é 5,463 Pa, contra 5,207 Pa da solução analítica de
-Poiseuille plano (ΔP = 12 μ ū L / H²), diferença de 4,9%.
+A queda de pressão calculada é 5,463 Pa na malha com camadas prismáticas e
+5,430 Pa na malha sem elas, contra 5,207 Pa da solução analítica de Poiseuille
+plano (ΔP = 12 μ ū L / H²), ou seja, excessos de 4,9% e 4,3%.
+
+**Correção de registro.** Uma versão anterior desta nota afirmava "ΔP idêntico a
+sete dígitos em malhas com e sem camadas prismáticas". Isso está errado e é
+contradito pelo próprio log de corridas (`starccm_fase3_CaO_procedimento.md`,
+§12.3), que registra 5,430 Pa e 5,463 Pa. Os valores diferem em 0,6%.
 
 Registre-se que **ΔP não serve como indicador de qualidade de malha neste
-problema**: a solução desenvolvida é um perfil parabólico, que um esquema de
-volumes finitos de segunda ordem integra exatamente em qualquer malha. Obteve-se
-ΔP idêntico a sete dígitos em malhas com e sem camadas prismáticas. O valor
-confirma que o campo de velocidade está correto e convergido, mas é insensível ao
-refino.
+problema**: a solução desenvolvida é um perfil parabólico e ΔP fica determinado
+pelo balanço global de forças (ΔP·H = 2·τ_w·L), de modo que um refino de 18 vezes
+junto à parede (50 µm → 2,8 µm) deslocou o valor em apenas 0,6% — e *afastou-o*
+do analítico, em lugar de aproximá-lo.
+
+**Hipótese sobre o resíduo de 4,9%.** Um campo de velocidade correto a 0,15% nas
+três grandezas cinemáticas (todas lidas sobre células) não pode sustentar um ΔP
+errado por 4,9%, porque τ_w decorre do próprio perfil. O relatório de ΔP é
+avaliado sobre faces de fronteira, e esta mesma Fase 3 documenta três relatórios
+de face de fronteira que retornaram valores incorretos enquanto as grandezas de
+célula permaneciam corretas. ΔP é o quarto candidato dessa classe. Segue
+registrado como hipótese, não como resultado: falta verificação independente.
 
 ### 2.3 Marcha temporal
 
