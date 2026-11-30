@@ -110,12 +110,41 @@ A resistência difusional dentro do washcoat foi tratada pelo módulo de Thiele
 para placa plana:
 
 ```
-φ = δ_wc √(k_v/D_h) = 1,44        η = tanh(φ)/φ = 0,62     para δ_wc = 10 µm
+k_v = k_cat · ρ_wc = 9,01 × 10⁻² s⁻¹
+φ   = δ_wc √(k_v/D_p) = 1,43       η = tanh(φ)/φ = 0,62     para δ_wc = 10 µm
 ```
 
-Com D_h na faixa reportada por Fonseca (2026) para CaO e CaO/Al₂O₃
-(3 × 10⁻¹³ a 4,4 × 10⁻¹² m² s⁻¹), **38% da atividade nominal já se perde por
+> **Correção de registro.** Uma versão anterior escrevia `√(k_v/D_h)`. O
+> denominador é a difusividade efetiva **no poro** (D_p), não o diâmetro
+> hidráulico (D_h). A conta estava certa; o símbolo, errado.
+
+Com D_p = 4,4 × 10⁻¹² m² s⁻¹, **38% da atividade nominal já se perde por
 limitação difusional interna a 10 µm de espessura**.
+
+### 4.1 O valor de D_p é o extremo superior da faixa — e isso importa
+
+A faixa reportada por Fonseca (2026) para CaO e CaO/Al₂O₃ vai de
+3 × 10⁻¹³ a 4,4 × 10⁻¹² m² s⁻¹: um **fator de 15**. O valor adotado é o extremo
+superior, de modo que η = 0,62 é um **limite superior** e φ = 1,43 um **limite
+inferior**. Propagando a faixa inteira (η entra linearmente em r_w, logo Da
+escala com η, e X com Da/(1+Da)):
+
+| D_p [m² s⁻¹] | φ | η | Da | Transporte | X_TG |
+|---|---|---|---|---|---|
+| 4,4 × 10⁻¹² (superior, adotado) | 1,43 | 0,623 | 0,76 | 43 % | 1,40 % |
+| 1,1 × 10⁻¹² (média geométrica)  | 2,80 | 0,354 | 0,43 | 30 % | 0,98 % |
+| 3,0 × 10⁻¹³ (inferior)          | 5,48 | 0,182 | 0,22 | 18 % | 0,59 % |
+
+**A conclusão de regime misto sobrevive em toda a faixa.** Da fica entre 0,22 e
+0,76, e o transporte externo responde por 18 % a 43 % da queda de concentração
+disponível: em nenhum ponto é desprezível, em nenhum ponto é dominante. O regime
+misto não é artefato da escolha de D_p.
+
+O que a faixa condiciona é a *magnitude* da conversão prevista, que varia por um
+fator de 2,4. Medir porosidade e tortuosidade do washcoat depositado é a lacuna
+experimental mais relevante em aberto — mais relevante, para a acurácia do
+número, do que a própria caracterização de ρ_wc e δ_wc, que entram apenas pelo
+produto.
 
 A taxa observada por área de parede não passa por máximo com a espessura:
 substituindo-se η, obtém-se `r_obs = C·√(k_v·D_p)·tanh(φ)`, que **satura** em
