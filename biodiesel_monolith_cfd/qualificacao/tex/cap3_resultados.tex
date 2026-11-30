@@ -272,10 +272,12 @@ vazão}
 \label{fig:camadalimite}
 \end{figure}
 
-A camada empobrecida tem espessura de \SI{324}{\micro\meter}, contra os
-\SI{179}{\micro\meter} previstos pela solução de Lévêque,
-Equação~\eqref{eq:leveque}, para regime permanente. A diferença tem origem
-cinemática. Em \SI{150}{\second} de simulação, o regime permanente ainda não se
+A camada empobrecida tem espessura de \SI{324}{\micro\meter}, medida sobre os
+centroides de célula com limiar $Y_{in} - Y > 10^{-4}$, contra os
+\SI{179}{\micro\meter} da escala de similaridade de Lévêque,
+Equação~\eqref{eq:leveque}, em regime permanente. As duas grandezas não têm
+definição idêntica, o que responde por parte da diferença, mas a origem
+dominante é cinemática. Em \SI{150}{\second} de simulação, o regime permanente ainda não se
 estabeleceu junto à parede, onde a velocidade local é muito pequena: o tempo de
 trânsito do fluido situado a \SI{20}{\micro\meter} da superfície é de
 \SI{458}{\second}, e a \SI{5}{\micro\meter}, de \SI{1833}{\second}. O tempo
