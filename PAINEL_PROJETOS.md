@@ -1,7 +1,7 @@
 # 🗼 PAINEL DE CONTROLE — Projetos CFD (Gabriel / CAEXPERTS)
 
 > **Torre de controle.** Bata o olho aqui para saber onde está tudo e **o que está pendente com quem**.
-> **Atualizado: 2026-11-18.** Cada projeto tem seu `README.md` detalhado — este painel é o resumo.
+> **Atualizado: 2026-11-30.** Cada projeto tem seu `README.md` detalhado — este painel é o resumo.
 > 🔒 Projetos com material confidencial (Petrobras) aparecem aqui só em nível de status.
 
 **Estilo dos textos para cliente, Marcus, legendas e figuras:** natural e curto; **sem travessão (—)** e **sem ponto
@@ -11,7 +11,7 @@ separador (·)**. Separar com vírgula, ponto final ou quebra de linha.
 | projeto | cliente | 🚦 | onde está |
 |---|---|---|---|
 | 🌀 **Ciclone — FEA/CHT** | Valgroup | ✅ | Encerrado pela Valgroup (16/11): R01 rodada, ΔP 40,5 mbar, campos térmico e mecânico com o Simas. |
-| 💨 **Dispersão de O₃** | LD Celulose | 🟡 | Etapa 3 (CFD). Domínio vazio aprovado (16/11). **V1a rodando** (NNE 1,9 m/s, 7,06 M células, média nas iterações na noite de 17→18/11); chaminé ≈ 16 ppm no chão no alívio pleno (preliminar, enviado ao Marcus). Interior do prédio: civil e mecânico lidos, falta o documento da LD com aberturas e tomadas dos exaustores. |
+| 💨 **Dispersão de O₃** | LD Celulose | 🟡 | Etapa 3 (CFD). 11 casos de vento + malha fina rodados e apresentados (reunião de 23/11, apresentação `_2` enviada por e-mail com link dos vídeos). **Aguardando os dados do Breno** para os cenários novos (gatilho de 1,2 e vazamentos menores, L16), o documento de aberturas (L13) e a decisão do modelo interno. Depois: sensibilidade, sensores e relatório. |
 | 🔥 **Resfriador + finos (DEM)** | Petrobras RNEST | 🟡 | Contratação em andamento (convite previsto para a semana de 20/10). Estudo de tutoriais de ebulição em curso. Detalhes no bloquinho privado. |
 | 🌊 **Misturador hiperbólico** | Nexus | ⚪ | E-mail de perguntas aguardando revisão do Marcus (desde 21/09). Sem resposta registrada. |
 | 🍺 **Tanque chiller** | GreyLogix | ✅ | Concluído. Post do blog entregue ao Otávio. Restam ajustes menores. |
@@ -41,16 +41,16 @@ separador (·)**. Separar com vírgula, ponto final ou quebra de linha.
 | L3 | Estação Zeus: o **0° é norte verdadeiro?** · ângulo do norte de projeto da planta · altura do anemômetro | Cliente |
 | L4 | Densidades de projeto das curvas dos ventiladores (0,9002 × 1,0148 kg/m³) | Cliente |
 | L5 | Faltam **1 planilha e 1 PDF** do lote 1 | Cliente |
-| L6 | Aval dos **cenários 5–6** (vento fraco estável) | Marcus |
+| L6 | Aval do **V3 estável** (vento fraco com atmosfera estável à noite). O V3 neutro já rodou (normal e emergência) | Marcus |
 | L7 | ✅ Geometria do CFD pronta (40 sólidos, escala correta) — `06`, `07`. Falta só: estruturas altas 100–300 m (Otávio) | Gabriel + Otávio |
 | L8 | Decidir se o projeto migra para repositório privado | Marcus |
-| L9 | Aval da proposta para a chaminé (CFD normalizado + régua gaussiana + vazamento contínuo pequeno), enviada em 16/11 | Marcus |
-| L10 | Rodar o **V1** com os prédios (STL v4, 5 escalares, setup do domínio vazio aprovado) | Gabriel |
+| L9 | Chaminé: CFD normalizado e régua gaussiana ✅. Falta o **caso de fuga pequena pela chaminé** (saída sem jato), que agora entra junto com o L16 | Gabriel |
+| L10 | ✅ V1 e todos os casos de vento rodados (inventário em `ld_celulose_dispersao_o3/10_rodadas_CFD.md`) | — |
 | L11 | Posição e altura das **tomadas de ar do ar-condicionado da SDCD e do CCM** (o modelo mede na fachada; dentro depende da tomada) | Cliente |
-| L12 | Aval para os campos de vento **ENE e Leste** (eventos da SDCD e das prensas) e decisão sobre o V3 estável | Marcus |
+| L12 | ✅ ENE e Leste rodados (normal, emergência e Leste fraco); V3 estável segue no L6 | — |
 | L13 | Documento da LD com janelas, venezianas e de onde cada exaustor puxa (Marcus procurando, 17/11). Pontos de vazamento internos aprovados: geradores, tubulação de O₃, PSVs | Marcus |
 | L16 | **Cenários pedidos na reunião de 23/11:** gatilho de 1,2 (ppm ou %) com alívio pela chaminé e taxas de vazamento menores. Aguardando a LD definir gatilho, vazão e duração (e-mail de envio da apresentação) | Cliente |
-| L15 | **Planos verticais pedidos pelo Marcus (23/11, vídeo):** cerca de 3 fatias alinhadas ao vento passando pelos prédios, cada uma em 2D + vista 3D mostrando onde está, escala fixa (mínimo e máximo), no estilo do relatório Syngenta/Formulação. Começar por Leste e ENE | Gabriel |
+| L15 | Planos verticais: ✅ Leste fraco (3 cortes de O₃, vista 3D e corte de velocidade na boca da 930, na apresentação). Falta o **ENE** para o relatório | Gabriel |
 | L14 | **Altura das descargas dos exaustores:** e-mail de 09/11 diz 10 m, o 3D de 16/11 dá ~6 m (o modelo usa 6 m, conservador). Perguntado no slide de pendências da reunião de 23/11 | Cliente |
 
 ### 🔥 Petrobras — `petrobras_coqueamento/` (🔒 detalhes só no bloquinho privado)
