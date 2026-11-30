@@ -74,13 +74,23 @@ passe de uma peça subiria de \SI{1.4}{\percent} para algo próximo de
 parede e volume. O comprimento de entrada mássica cairia para
 \SI{216}{\milli\meter}, ainda sete vezes o comprimento da peça.
 
-Dessa última razão decorre uma consequência de projeto. Operando na região de
-entrada, o coeficiente de transferência de massa decai com $x^{-1/3}$, de modo
-que empilhar peças curtas com desalinhamento entre elas, de forma que a
-camada-limite se reinicie a cada peça, eleva o coeficiente médio por um fator
-$N^{1/3}$ em relação a um canal contínuo de mesmo comprimento total. Para trinta
-peças, fator próximo de três. A verificação dessa estimativa por simulação da
-geometria real consta das atividades previstas.
+Dessa última razão decorre uma consequência de projeto, cuja dedução consta da
+Seção~\ref{sec:kmmedio}. Operando na região de entrada, o coeficiente local de
+transferência de massa decai com $x^{-1/3}$, conforme a
+Equação~\eqref{eq:kmleveque}, e o coeficiente médio ao longo de um canal de
+comprimento $L$ decai com $L^{-1/3}$, conforme a Equação~\eqref{eq:kmmedio}.
+Segue que empilhar $N$ peças curtas de modo que a camada-limite reinicie em
+cada uma eleva o coeficiente médio por um fator $N^{1/3}$ em relação a um canal
+contínuo de mesmo comprimento total, pela Equação~\eqref{eq:ganhofatias}. Para
+trinta peças, fator próximo de três.
+
+O ganho está condicionado a que haja redistribuição efetiva do escoamento entre
+as peças. Empilhadas com os canais alinhados e justapostas, o escoamento enxerga
+um canal contínuo, a camada-limite não reinicia e o fator desaparece. Uma
+alternativa que preserva o ganho sem introduzir caminhos preferenciais entre as
+peças é o empilhamento ordenado na seção com rotação entre camadas sucessivas.
+A verificação dessas estimativas por simulação da geometria real consta das
+atividades previstas.
 
 \subsection{Varredura paramétrica}
 

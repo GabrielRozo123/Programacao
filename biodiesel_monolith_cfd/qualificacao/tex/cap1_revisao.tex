@@ -373,21 +373,146 @@ normalizada pela assíntota $C\sqrt{k_v D_p}$}
 \label{sec:leveque}
 
 Fora do \textit{washcoat}, o reagente precisa atravessar a camada de fluido que
-se empobrece junto à parede. Em escoamento laminar plenamente desenvolvido, com
-reação iniciando-se em $x = 0$, a espessura dessa camada é dada pela solução de
-Lévêque,
+se empobrece junto à parede. Convém deduzir o comportamento dessa camada, por
+dele decorrerem duas consequências de projeto exploradas adiante.
+
+\subsection{Dedução da solução de Lévêque}
+\label{sec:deducaoleveque}
+
+Considere-se escoamento laminar plenamente desenvolvido em canal plano, com a
+reação na parede iniciando-se em $x = 0$. Enquanto a camada empobrecida for
+fina em relação à altura do canal, o perfil de velocidade pode ser linearizado
+junto à parede,
 
 \begin{equation}
-\delta_c(x) = \left( \frac{9\,D\,x}{\gamma} \right)^{1/3},
-\qquad \gamma = \frac{6\,\bar{u}}{H}
+u(y) \approx \gamma\, y,
+\qquad
+\gamma \equiv \left. \frac{\partial u}{\partial y} \right|_{y=0}
+       = \frac{6\,\bar{u}}{H}
+\label{eq:cisalhamento}
+\end{equation}
+
+\noindent
+em que $y$ é medido a partir da parede e $\gamma$ é a taxa de cisalhamento ali.
+O transporte da espécie na camada é governado pela equação de
+convecção-difusão em regime permanente, na qual a difusão axial é desprezível
+frente à convecção para $Pe \gg 1$:
+
+\begin{equation}
+\gamma\, y\, \frac{\partial C}{\partial x} = D\, \frac{\partial^2 C}{\partial y^2}
+\label{eq:cdleveque}
+\end{equation}
+
+Uma estimativa de ordem de grandeza já fornece a dependência procurada. Dentro
+da camada, $y$ é da ordem de $\delta_c$ e a concentração varia de $\Delta C$
+tanto ao longo de $\delta_c$ quanto ao longo de $x$. Os dois termos da
+Equação~\eqref{eq:cdleveque} escalam, portanto, como
+
+\begin{equation}
+\gamma\, \delta_c\, \frac{\Delta C}{x}
+\;\sim\;
+D\, \frac{\Delta C}{\delta_c^{2}}
+\qquad \Longrightarrow \qquad
+\delta_c \sim \left( \frac{D\,x}{\gamma} \right)^{1/3}
+\label{eq:escalaleveque}
+\end{equation}
+
+A solução exata confirma o expoente e fornece a constante. Adotando-se a
+variável de similaridade
+
+\begin{equation}
+\eta = y \left( \frac{\gamma}{9\,D\,x} \right)^{1/3}
+\label{eq:similaridade}
+\end{equation}
+
+\noindent
+a Equação~\eqref{eq:cdleveque} reduz-se à equação diferencial ordinária
+$f'' + 3\eta^{2} f' = 0$, cuja solução que satisfaz $C = C_w$ na parede e
+$C \to C_b$ longe dela é
+
+\begin{equation}
+\frac{C - C_w}{C_b - C_w}
+= \frac{1}{\Gamma(4/3)} \int_{0}^{\eta} \mathrm{e}^{-\xi^{3}}\, \mathrm{d}\xi,
+\qquad
+\Gamma(4/3) = \int_{0}^{\infty} \mathrm{e}^{-\xi^{3}}\, \mathrm{d}\xi \approx 0{,}8930
+\label{eq:perfilleveque}
+\end{equation}
+
+O fluxo na parede segue da derivada em $\eta = 0$, e o coeficiente de
+transferência de massa local resulta
+
+\begin{equation}
+k_m(x)
+= \frac{1}{\Gamma(4/3)} \left( \frac{\gamma\, D^{2}}{9\,x} \right)^{1/3}
+\;\propto\; x^{-1/3}
+\label{eq:kmleveque}
+\end{equation}
+
+A dependência $x^{-1/3}$, que será usada nos Capítulos~\ref{cap:resultados}
+e~\ref{cap:cronograma}, decorre portanto diretamente do balanço entre convecção
+e difusão na camada, sem nenhuma hipótese adicional.
+
+É conveniente definir uma espessura de camada a partir da
+Equação~\eqref{eq:kmleveque}. Duas definições circulam na literatura e importa
+distingui-las. A escala de similaridade da
+Equação~\eqref{eq:similaridade},
+
+\begin{equation}
+\delta_c(x) = \left( \frac{9\,D\,x}{\gamma} \right)^{1/3}
 \label{eq:leveque}
 \end{equation}
 
 \noindent
-em que $\gamma$ é a taxa de cisalhamento junto à parede e $H$ a altura do canal.
+é a usada neste trabalho. A espessura de filme efetiva, definida por
+$D/k_m$, vale $\Gamma(4/3)\,\delta_c \approx 0{,}89\,\delta_c$. As duas diferem
+por \SI{11}{\percent}, e a distinção é irrelevante para comparações entre
+geometrias, nas quais o fator se cancela.
+
 A dependência com $x^{1/3}$ é lenta, o que significa que a camada demora a
 crescer e que o comprimento necessário para que ela preencha a seção pode ser
 muito maior do que a intuição sugere.
+
+\subsection{Coeficiente médio e o efeito de fatiar o canal}
+\label{sec:kmmedio}
+
+A grandeza que governa a conversão em um canal de comprimento $L$ não é o
+coeficiente local, e sim sua média ao longo do canal. Integrando a
+Equação~\eqref{eq:kmleveque},
+
+\begin{equation}
+\bar{k}_m(L)
+= \frac{1}{L} \int_{0}^{L} k_m(x)\, \mathrm{d}x
+= \frac{1}{L} \cdot \frac{3}{2}\, L^{2/3}
+  \cdot \frac{1}{\Gamma(4/3)} \left( \frac{\gamma\, D^{2}}{9} \right)^{1/3}
+= \frac{3}{2}\, k_m(L)
+\;\propto\; L^{-1/3}
+\label{eq:kmmedio}
+\end{equation}
+
+O coeficiente médio é, portanto, uma vez e meia o valor local na saída, e decai
+com o comprimento do canal segundo a mesma potência $-1/3$.
+
+Dessa relação decorre um resultado de projeto que será empregado no
+Capítulo~\ref{cap:cronograma}. Considere-se um leito de comprimento total
+$L_T$, construído de duas maneiras: como canal contínuo único, ou como $N$
+segmentos de comprimento $L = L_T/N$ empilhados de modo que o escoamento se
+redistribua entre eles e a camada-limite reinicie em cada segmento. No primeiro
+caso o coeficiente médio vale $\bar{k}_m(L_T)$; no segundo, cada segmento opera
+com $\bar{k}_m(L_T/N)$, e essa é também a média do conjunto. A razão entre as
+duas configurações é
+
+\begin{equation}
+\frac{\bar{k}_m(L_T/N)}{\bar{k}_m(L_T)}
+= \left( \frac{L_T}{L_T/N} \right)^{1/3}
+= N^{1/3}
+\label{eq:ganhofatias}
+\end{equation}
+
+Fatiar o canal em $N$ segmentos com reinício da camada-limite eleva, assim, o
+coeficiente médio de transferência de massa por um fator $N^{1/3}$, a custo de
+perda de carga praticamente inalterada. O ganho não é gratuito: ele exige que
+haja de fato redistribuição do escoamento entre os segmentos, condição
+discutida na Seção~\ref{sec:geomreal}.
 
 Esse comprimento é o comprimento de entrada mássica, estimado por
 
