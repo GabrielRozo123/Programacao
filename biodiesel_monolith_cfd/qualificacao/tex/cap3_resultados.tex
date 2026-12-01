@@ -203,14 +203,24 @@ Registre-se, por outro lado, que as camadas prismáticas não foram introduzidas
 em nome da independência de malha, e sim por necessidade física. A
 Seção~\ref{sec:refino} mostra que, sem elas, o valor de face lido pela
 condição de contorno de espécies é uma extrapolação sem significado, e o balanço
-global de massa apresenta desvios de dezenas de pontos percentuais. O que a
-comparação acima estabelece é que a grandeza de interesse, uma vez que o balanço
-feche, já não depende apreciavelmente do refino.
+global de massa apresenta desvios de dezenas de pontos percentuais já nos
+primeiros instantes da marcha. A introdução das camadas prismáticas derrubou o
+resíduo de partida para \SI{0.18}{\percent} em $t = \SI{1}{\second}$, o que
+confirma que a resolução junto à parede era, de fato, um problema.
+
+Importa não creditar às camadas prismáticas mais do que lhes cabe. O resíduo
+que crescia ao longo da marcha, e que chegou a \SI{96}{\percent} aos
+\SI{150}{\second}, persistiu depois delas e tinha outra origem: era
+instrumentação, pelas razões documentadas na Seção~\ref{sec:reports}. São dois
+modos de falha distintos, e só o primeiro depende da malha. O que a comparação
+acima estabelece é que a grandeza de interesse, uma vez resolvida a parede, já
+não depende apreciavelmente do refino.
 
 \subsection{Balanço global de massa}
 
-O balanço global de massa, Equação~\eqref{eq:balanco}, foi verificado em regime
-permanente na corrida C. A marcha foi conduzida até \SI{303}{\second}, instante
+Os termos do balanço global de massa, Equação~\eqref{eq:balanco}, foram medidos
+na corrida B, à qual pertencem todos os valores desta subseção. A marcha foi
+conduzida até \SI{303}{\second}, instante
 em que o inventário do domínio deixa de evoluir:
 
 \begin{equation}
@@ -231,8 +241,8 @@ Tabela~\ref{tab:balanco}.
 
 \begin{table}[htb]
 \centering
-\caption{Termos do balanço global de massa do triglicerídeo, medidos de forma
-independente}
+\caption{Termos do balanço global de massa do triglicerídeo na corrida B,
+medidos de forma independente}
 \label{tab:balanco}
 \small
 \begin{tabular}{l c l}
@@ -264,6 +274,10 @@ Seção~\ref{sec:reports}, que foi o que motivou o teste, mas não constitui
 fechamento. A medida do perfil na própria seção de saída, no estado convergido,
 consta das atividades previstas no Capítulo~\ref{cap:cronograma} e é o que
 permitirá fechar o balanço na forma de regime permanente.
+
+\pendente{confirmar a qual corrida pertence a marcha até \SI{303}{\second}: os
+termos do balanço acima são da corrida B, e é preciso verificar se o instante
+de estagnação do inventário foi medido nela ou na corrida C}
 
 \section{Regime de operação}
 
@@ -631,8 +645,15 @@ Uma distinção útil emergiu da última corrida. O monitor de média de superf�
 sobre a parede, isto é, a série temporal registrada a cada passo, permaneceu
 cravado no valor da alimentação do primeiro ao último instante, ao passo que o
 relatório instantâneo da mesma grandeza, consultado ao fim da corrida, forneceu
-o valor correto de \num{0.481093}, confirmado pela integral do fluxo em seis
-algarismos. Monitor e relatório podem, portanto, divergir, e a verificação
+\num{0.481093}. Esse valor não foi aceito por vir do relatório, e sim por
+sobreviver a uma verificação independente: a integral do fluxo de parede vale
+\SI{5.834040e-10}{\kilogram\per\second} sobre
+$A_p = \SI{2.5e-6}{\meter\squared}$, e como o fluxo imposto é
+$J = \eta\,k_{\mathrm{cat}}\,w\,\rho\,Y_{\mathrm{TG}}|_{\mathrm{parede}}$,
+inverter a relação devolve
+$Y_{\mathrm{TG}}|_{\mathrm{parede}} = \num{0.481093}$, coincidindo em seis
+algarismos. É a integral de fluxo, grandeza de célula, que valida o relatório,
+e não o contrário. Monitor e relatório podem, portanto, divergir, e a verificação
 cruzada da Equação~\eqref{eq:cruzada} deve ser aplicada a ambos.
 
 O caso da média de superfície sobre a parede é inequívoco. Ao retomar-se a

@@ -557,3 +557,80 @@ Figura em `../results/fig4_camada_limite_x49mm.pdf`.
 ---
 
 *Novembro/2026 | Gabriel Rozo — FEQ/UNICAMP*
+
+---
+
+## 13. Corrida C — malha prismática, alimentação 4:1, convergida
+
+> **Por que esta seção existe.** A revisão adversarial de 2026-12-01 apontou,
+> com razão, que os números da corrida de referência da qualificação não
+> constavam de nenhum registro primário deste repositório: existiam só nas
+> mensagens trocadas durante a corrida. Ficam registrados aqui.
+
+Mesma malha da corrida B (15 camadas prismáticas, primeira a 2,8 µm, 88 000
+células) e mesma física. Muda só a alimentação, que passa a 4:1 molar, que é a
+condição em que Melo (2023) mediu k_cat.
+
+### Grandezas lidas no fim da marcha
+
+```
+Surface Integral of Flux_TG on Top_Wall      = -5,834040e-10  kg/s
+Surface Average of Mass Fraction of TG       =  4,810933e-01   (parede)
+Volume Average of Mass Fraction of TG        =  8,480426e-01   (domínio)
+Mass Flow Average of Mass Fraction of TG     =  8,713623e-01   (saída) ← NÃO USAR
+Y_TG na entrada                              =  0,8719
+```
+
+O *Mass Flow Average* da saída está listado por completude e **não deve ser
+usado**: subestima o déficit convectivo por um fator de dezenove, pelas razões
+da Nota II em `notas_metodologicas_cfd_especies.md`.
+
+### Derivados, todos reproduzíveis dos brutos acima
+
+```
+C_w/C_b   = 0,4810933 / 0,8480426          = 0,567299
+Da        = C_b/C_w − 1                    = 0,7627
+X_TG      = |Flux| / (ṁ · Y_in)            = 1,4016 %      [ṁ = 4,774e-8 kg/s]
+queda relativa no domínio                  = 2,7363 %
+```
+
+### Verificação cruzada do valor de parede
+
+O 0,4810933 vem de um *Surface Average* em face de fronteira, classe de report
+que esta mesma fase documenta como não confiável. Ele foi aceito porque a
+integral de fluxo, que é grandeza de célula, o reproduz:
+
+```
+J   = 5,834040e-10 / 2,5e-6                = 2,333616e-04 kg/(m²·s)
+Y_w = J / (η · k_cat · w · ρ)              = 0,481093
+      com η = 0,62 (valor entrado na field function), k_cat = 5,302e-5,
+      w = 1,70e-2 kg/m², ρ = 868 kg/m³
+```
+
+Coincide em seis algarismos. **É a integral de fluxo que valida o report, e não
+o contrário.**
+
+### Comparação com a corrida B (teste de invariância)
+
+```
+                      B (6:1)      C (4:1)
+Y_TG entrada          0,8194       0,8719
+Y_TG parede           0,452120     0,4810933
+Y_TG domínio          0,796979     0,8480426
+C_w/C_b               0,567292     0,567299
+Da                    0,7628       0,7627
+queda relativa        2,7363 %     2,7363 %
+```
+
+O escalonamento entre as duas é o previsto pela linearidade de pseudo-primeira
+ordem, mas **não é exato**: 0,452120 × (0,8719/0,8194) = 0,4810879 contra
+0,4810933 medido. A diferença de 5e-6 é a assinatura de duas medidas
+independentes, e não de um valor derivado do outro por regra de três.
+
+### Pendência
+
+```
+□ A marcha até 303 s com dM/dt = −2,21e-14 kg/s: confirmar a qual corrida
+   pertence. Os termos do balanço global (§3.3 da dissertação) são da corrida
+   B; a qualificação atribui a marcha longa à C.
+```

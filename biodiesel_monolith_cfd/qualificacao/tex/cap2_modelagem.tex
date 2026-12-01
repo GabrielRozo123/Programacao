@@ -584,10 +584,32 @@ A massa específica e a viscosidade foram tomadas como constantes.
 triglicerídeo uma fase inicial de inibição da reação, o que indicaria
 dependência da taxa com a composição.
 
-No presente caso a hipótese é defensável precisamente pelo resultado obtido:
-com conversão por passe de \SI{1.4}{\percent}, a composição do meio percorre
-faixa estreita ao longo do canal, e as propriedades não chegam a variar de forma
-apreciável. A hipótese deixaria de valer em configurações de conversão elevada.
+Convém separar as duas propriedades, porque a hipótese se sustenta por razões
+distintas em cada caso, e em um deles não se sustenta inteiramente.
+
+Para a massa específica a justificativa é sólida. Entre o triglicerídeo
+(\SI{890}{\kilogram\per\meter\cubed}) e o éster
+(\SI{850}{\kilogram\per\meter\cubed}) a variação é de cerca de
+\SI{4}{\percent}, irrelevante para o campo de velocidade. Há ainda uma razão
+numérica: com regras de mistura ativas, erros na solução das espécies
+realimentavam a massa específica, que realimentava a velocidade, produzindo
+refluxo espúrio na fronteira de saída. Fixar as propriedades desacopla o
+escoamento da composição e elimina esse modo de falha.
+
+Para a viscosidade a justificativa é mais fraca, e convém dizê-lo. Seria
+tentador invocar a conversão por passe de \SI{1.4}{\percent}, mas esse é um
+número integral, ao passo que a viscosidade que importa é a local junto à
+parede, e ali a composição não percorre faixa estreita: o
+Capítulo~\ref{cap:resultados} mostra $Y_{\mathrm{TG}}$ caindo de \num{0.8719} na
+entrada para \num{0.481093} na superfície catalítica, com o éster respondendo
+por quase \SI{40}{\percent} da massa nessa região. Como o éster é bem menos
+viscoso que o óleo, a viscosidade junto à parede é menor que o valor único
+adotado, e a taxa de cisalhamento $\gamma = 6\bar{u}/H$, que fixa a espessura de
+Lévêque e portanto $k_m$, é afetada em medida que não foi quantificada.
+
+A viscosidade dependente da composição soma-se, por isso, à lista de extensões
+previstas no Capítulo~\ref{cap:cronograma}, ao lado da formulação de
+Maxwell-Stefan e da cinética de Arrhenius.
 
 \item \textbf{Cinética irreversível.}
 
