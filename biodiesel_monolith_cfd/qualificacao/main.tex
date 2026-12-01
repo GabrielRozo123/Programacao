@@ -38,7 +38,7 @@
 \usepackage{array}
 \usepackage{siunitx}
 \sisetup{output-decimal-marker={,}, per-mode=power, group-separator={\,},
-          separate-uncertainty=true}
+          separate-uncertainty=true, range-phrase={ a }, range-units=single}
 
 % --- Grupos adimensionais ----------------------------------------------------
 % Simbolos de duas letras precisam de \mathit: em modo matematico puro, $Re$ e
@@ -52,6 +52,10 @@
 
 % --- Figuras -----------------------------------------------------------------
 \usepackage{graphicx}
+% xcolor precisa vir ANTES do tikz: o tikz o carrega internamente sem opcoes,
+% e um \usepackage[table]{xcolor} posterior daria "Option clash for package
+% xcolor". A opcao table e necessaria para o \cellcolor do cronograma.
+\usepackage[table]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{patterns,arrows.meta,decorations.pathreplacing}
 % paleta comum as figuras do documento
@@ -138,7 +142,6 @@
 % --- Marcador de pendência ---------------------------------------------------
 % Trechos que ainda dependem de dado experimental ou de referência a confirmar.
 % Para a versão final, trocar a definição por \newcommand{\pendente}[1]{}
-\usepackage[table]{xcolor}
 \newcommand{\pendente}[1]{\textcolor{red}{\textbf{[PENDENTE:} #1\textbf{]}}}
 
 % --- Ajustes finais ----------------------------------------------------------
