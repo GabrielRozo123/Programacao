@@ -232,7 +232,11 @@ cinética por volume de \textit{washcoat} resulta de
 $k_v = k_{\mathrm{cat}}\,\rho_{\mathrm{wc}} = \SI{9.01e-2}{\per\second}$, e a
 difusividade efetiva no poro foi tomada de \textcite{Fonseca2026}, que a reporta
 para CaO e CaO/Al$_2$O$_3$ na faixa de
-\SIrange{3e-13}{4.4e-12}{\meter\squared\per\second}. Adotou-se
+\SIrange{3e-13}{4.4e-12}{\meter\squared\per\second}. Registre-se que essa faixa
+foi obtida na rota etílica, a \SI{70}{\celsius}, e que a difusividade no poro
+depende do par soluto-solvente e da temperatura; transpô-la para a metanólise a
+\SI{65}{\celsius} é aproximação cuja magnitude não se conhece, e que se soma à
+dispersão da própria faixa. Adotou-se
 $D_p = \SI{4.4e-12}{\meter\squared\per\second}$, que é o extremo superior dessa
 faixa, escolha cuja consequência se examina na Seção~\ref{sec:sensibilidade}.
 Com $\delta_{\mathrm{wc}} = \SI{10}{\micro\meter}$, obtém-se
@@ -284,7 +288,8 @@ $\eta = 0{,}62$ como se fosse um número conhecido.
 A propagação é direta. O fator de efetividade entra linearmente na taxa de
 parede da Equação~\eqref{eq:rw}, e esta no número de Damköhler, de modo que
 $\Da$ escala com $\eta$; a conversão por passe, por sua vez, escala com
-$\Da/(1+\Da)$, conforme se deduz no Capítulo~\ref{cap:resultados}. A
+$\Da/(1+\Da)$, visto que o fluxo de parede vale $k_m\,C_b\,\Da/(1+\Da)$ quando
+se substitui a Equação~\eqref{eq:cwcb} em $k_m(C_b - C_w)$. A
 Tabela~\ref{tab:sensibilidade} percorre a faixa inteira.
 
 \begin{table}[htb]
@@ -495,7 +500,7 @@ acúmulo de FAME e de consumo de triglicerídeo no domínio deve igualar a razã
 mássica estequiométrica,
 
 \begin{equation}
-\frac{\mathrm{d}m_{\mathrm{FAME}}/\mathrm{d}t}{\mathrm{d}m_{\mathrm{TG}}/\mathrm{d}t}
+\left| \frac{\mathrm{d}m_{\mathrm{FAME}}/\mathrm{d}t}{\mathrm{d}m_{\mathrm{TG}}/\mathrm{d}t} \right|
 = \frac{876}{872} = 1{,}004587
 \label{eq:esteq}
 \end{equation}

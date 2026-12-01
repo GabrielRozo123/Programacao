@@ -65,7 +65,8 @@ comparado à solução analítica de Poiseuille para canal plano}
 \label{fig:poiseuille}
 \end{figure}
 
-A concordância é satisfatória nas três grandezas integrais verificadas. A
+A concordância é satisfatória nas três grandezas verificadas, das quais duas
+são integrais do perfil e uma é pontual. A
 velocidade máxima medida vale \SI{1.5001}{\milli\meter\per\second}, contra
 $\num{1.5}\,\bar{u} = \SI{1.5000}{\milli\meter\per\second}$ previstos, diferença de
 \SI{0.005}{\percent}. A integração do perfil fornece velocidade média de
@@ -306,6 +307,70 @@ resistência ao transporte externo são da mesma ordem de grandeza, e a
 concentração de triglicerídeo junto à superfície catalítica é \SI{43}{\percent}
 menor que a do seio do fluido. Existe um gradiente substancial a ser vencido, e
 é esse gradiente que confere função à geometria monolítica.
+
+\subsection{O número de Damköhler como valor efetivo}
+\label{sec:dalocal}
+
+A Equação~\eqref{eq:cwcb} é uma relação local: $C_w$, $C_b$ e $k_m$ nela figuram
+avaliados na mesma posição axial. A Tabela~\ref{tab:daresultado} a alimenta,
+porém, com duas médias tomadas sobre domínios distintos, a saber uma média de
+área sobre toda a parede catalítica e uma média volumétrica sobre todo o
+domínio. O número resultante é, por isso, um valor efetivo do canal inteiro, e
+não a medida de um Damköhler local. Convém dimensionar o que se perde nessa
+agregação, até porque a dedução do Capítulo~\ref{cap:revisao} fornece a
+resposta.
+
+Como $k_m \propto x^{-1/3}$ pela Equação~\eqref{eq:kmleveque}, e a cinética de
+parede não depende da posição, segue que $\Da \propto x^{1/3}$: o número de
+Damköhler cresce monotonicamente ao longo do canal. Com os parâmetros da
+Tabela~\ref{tab:propriedades}, a constante cinética de parede vale
+$k_s = \eta\,k_{\mathrm{cat}}\,w = \SI{5.62e-7}{\meter\per\second}$, e a
+Tabela~\ref{tab:dalocal} percorre o canal.
+
+\begin{table}[htb]
+\centering
+\caption{Número de Damköhler local ao longo do canal, calculado da
+Equação~\eqref{eq:kmleveque} com os parâmetros da
+Tabela~\ref{tab:propriedades}}
+\label{tab:dalocal}
+\small
+\begin{tabular}{c c c c}
+\toprule
+$x$ & $k_m$ & $\Da(x)$ & Transporte \\
+\si{\milli\meter} & \si{\meter\per\second} & -- & \si{\percent} \\
+\midrule
+\num{1}  & \num{1.61e-6} & \num{0.35} & \num{26} \\
+\num{10} & \num{7.47e-7} & \num{0.75} & \num{43} \\
+\num{25} & \num{5.51e-7} & \num{1.02} & \num{51} \\
+\num{50} & \num{4.37e-7} & \num{1.28} & \num{56} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O canal não opera, portanto, em um ponto, e sim atravessa uma faixa. Perto da
+entrada a cinética domina, com o transporte externo respondendo por pouco mais
+de um quarto da queda de concentração disponível; na saída a situação se
+inverte, e o transporte responde por mais da metade. O valor efetivo de
+\num{0.76} extraído da simulação corresponde ao Damköhler local em torno de
+$x = \SI{10}{\milli\meter}$.
+
+Três consequências decorrem disso, e convém separá-las.
+
+A primeira é de precisão declarada. Os valores de \num{0.7627} e \num{0.7628}
+da Tabela~\ref{tab:daresultado} são razões entre grandezas medidas e, como tais,
+reproduzem-se em seis algarismos. Não são, porém, a precisão com que se conhece
+o número de Damköhler do canal, e é por isso que a
+Equação~\eqref{eq:daresultado} adota dois algarismos.
+
+A segunda é que a conclusão de regime misto sai reforçada, e não enfraquecida.
+Em nenhuma posição do canal o Damköhler local cai abaixo de \num{0.3} ou
+ultrapassa \num{1.3}. Não há trecho sob controle cinético estrito, nem trecho
+sob controle por transporte: a faixa inteira é de regime misto.
+
+A terceira é de projeto. Como o transporte pesa mais na saída do que na entrada,
+o ganho obtido ao fatiar o canal, deduzido na Seção~\ref{sec:kmmedio}, atua
+justamente onde a resistência externa é maior. Isso reforça o argumento
+retomado no Capítulo~\ref{cap:cronograma}.
 
 Convém contrastar esse valor com o que se obtinha na etapa anterior do trabalho.
 Utilizando-se os parâmetros cinéticos de \textcite{Allain2016}, determinados
