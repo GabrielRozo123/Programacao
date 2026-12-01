@@ -507,8 +507,11 @@ mássica estequiométrica,
 
 \noindent
 restrição exata, independente da malha, do passo de tempo e do estado de
-convergência. É o único teste que flagra a violação de conservação descrita na
-Seção~\ref{sec:difusividades}.
+convergência. É o teste mais sensível à violação de conservação descrita na
+Seção~\ref{sec:difusividades}, e o mais barato de aplicar: a razão pode ser lida
+a cada passo de tempo, ao passo que o balanço global, onde aquela violação
+também se manifestou como erro de \SI{374}{\percent}, exige medir três termos de
+forma independente.
 
 O segundo é a \textbf{independência de malha}, verificada pela reprodução do
 resultado central em configurações distintas de discretização.
@@ -533,6 +536,16 @@ avaliado pela média de fração mássica ponderada por vazão na fronteira de s
 pelas razões documentadas na Seção~\ref{sec:reports}. Em seu lugar, emprega-se a
 integração numérica de um perfil transversal medido por sonda de linha, ou
 calcula-se a conversão diretamente pela integral do fluxo de parede.
+
+A prescrição da sonda de linha exige uma condição, sob pena de contradizer a
+Tabela~\ref{tab:reports}, que a lista entre os objetos que falharam. A distinção
+observada é o instante de criação: a sonda criada antes do início da marcha
+forneceu perfil correto, cuja média ponderada por vazão vale \num{0.81066} e
+concorda com o balanço, ao passo que a sonda criada após a retomada da marcha a
+partir de um arquivo salvo retornou a composição de alimentação. A recomendação,
+portanto, é criar a sonda antes de iniciar a marcha e, de todo modo, submetê-la
+à verificação cruzada da Equação~\eqref{eq:cruzada} antes de usar seus
+valores.
 
 \section{Limitações declaradas do modelo}
 \label{sec:limitacoes}

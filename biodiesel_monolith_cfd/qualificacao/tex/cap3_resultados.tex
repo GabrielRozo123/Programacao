@@ -192,10 +192,25 @@ $C_w/C_b = \num{0.574}$ na malha com elas, ou seja, concordância de
 \num{0.743}, concordância de \SI{1.8}{\percent}.
 
 O refino da primeira célula por um fator de dezoito desloca, assim, o resultado
-central em menos de dois pontos percentuais. Convém não superestimar o alcance
-desse teste: ele compara duas malhas, e não uma sequência de refinamentos, de
-modo que fornece indicação de insensibilidade e não uma ordem de convergência
-observada. A construção de uma sequência de três malhas, com extrapolação de
+central em menos de dois pontos percentuais. Convém, porém, não superestimar o
+alcance desse teste, e há três razões para isso.
+
+A primeira é que ele compara duas malhas, e não uma sequência de refinamentos,
+de modo que fornece indicação de insensibilidade e não uma ordem de convergência
+observada.
+
+A segunda é que o valor de parede da corrida A provém de média de superfície em
+face de fronteira, isto é, da mesma classe de grandeza que a
+Seção~\ref{sec:reports} documenta como não confiável. O valor lido naquela
+corrida, \num{0.4910}, não apresenta a assinatura do defeito, que é retornar a
+composição de alimentação, e por isso foi aceito; mas a verificação cruzada da
+Equação~\eqref{eq:cruzada} não lhe foi aplicada.
+
+A terceira é que a malha da corrida A é justamente aquela que a
+Seção~\ref{sec:refino} declara insuficiente para a condição de contorno de
+espécies. Comparar o resultado obtido nela com o de uma malha adequada mede,
+quando muito, que o erro assim introduzido é pequeno na razão $C_w/C_b$; não
+estabelece independência no sentido pleno. A construção de uma sequência de três malhas, com extrapolação de
 Richardson e cálculo do índice de convergência de malha, consta das atividades
 previstas no Capítulo~\ref{cap:cronograma}.
 
@@ -338,7 +353,7 @@ Como $k_m \propto x^{-1/3}$ pela Equação~\eqref{eq:kmleveque}, e a cinética d
 parede não depende da posição, segue que $\Da \propto x^{1/3}$: o número de
 Damköhler cresce monotonicamente ao longo do canal. Com os parâmetros da
 Tabela~\ref{tab:propriedades}, a constante cinética de parede vale
-$k_s = \eta\,k_{\mathrm{cat}}\,w = \SI{5.62e-7}{\meter\per\second}$, e a
+$k_s = \eta\,k_{\mathrm{cat}}\,w = \SI{5.59e-7}{\meter\per\second}$, com o $\eta = 0{,}62$ efetivamente empregado na condição de contorno,, e a
 Tabela~\ref{tab:dalocal} percorre o canal.
 
 \begin{table}[htb]
@@ -412,7 +427,8 @@ Uma ressalva de leitura é necessária. O valor de $\Da = \num{0.003}$ da primei
 linha não descreve o sistema de \textcite{Allain2016}, e sim o canal monolítico
 aqui simulado operando com os parâmetros cinéticos daqueles autores
 extrapolados para \SI{65}{\celsius}. No sistema que eles próprios estudaram,
-um leito fixo de partículas em temperatura muito superior, a conclusão foi de
+um reator com catalisador sólido de ZnAl$_2$O$_4$ operando em temperatura muito
+superior, a conclusão foi de
 limitação conjunta por difusão e cinética. A discrepância, portanto, não é
 entre este trabalho e a fonte, e sim entre duas configurações de reator
 distintas alimentadas pela mesma cinética.
@@ -553,11 +569,16 @@ X_{\mathrm{TG}} = \frac{\left| \oint_{A_p} J_{\mathrm{TG}}\,\mathrm{d}A \right|}
 \end{equation}
 
 \noindent
-valor próximo da estimativa analítica de \SI{1.5}{\percent}, obtida antes da
-simulação pela combinação do coeficiente médio de transferência de massa da
-Equação~\eqref{eq:kmmedio} com a cinética de parede da Equação~\eqref{eq:rw}. A
-concordância situa-se dentro da precisão que uma estimativa dessa natureza
-permite, e serve de verificação de ordem de grandeza, não de validação.
+valor a confrontar com a estimativa analítica obtida antes da simulação. O
+coeficiente médio de transferência de massa da Equação~\eqref{eq:kmmedio} vale
+$\bar{k}_m = \SI{6.55e-7}{\meter\per\second}$ para o canal de
+\SI{50}{\milli\meter}, e a cinética de parede da Equação~\eqref{eq:rw} fornece
+$k_s = \SI{5.59e-7}{\meter\per\second}$, donde $\Da = 0{,}85$ e, pela fração
+$\Da/(1+\Da)$, conversão prevista de \SI{1.37}{\percent}. A simulação forneceu
+\SI{1.40}{\percent}, diferença de \SI{2}{\percent}. A concordância serve de
+verificação de ordem de grandeza, e não de validação, porque a estimativa e a
+simulação compartilham cinética, propriedades e geometria; o que ela de fato
+confirma é que o campo resolvido se comporta como a solução de Lévêque prevê.
 
 O valor baixo não constitui deficiência do catalisador, e sim consequência
 direta da relação entre o comprimento do canal e o comprimento de entrada
