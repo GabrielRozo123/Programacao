@@ -29,9 +29,11 @@ C & \SI{2.8}{\micro\meter}, 15 prismas  & \num{4}:\num{1} & convergida          
 
 A corrida C é a de referência: emprega a malha descrita na
 Seção~\ref{sec:refino} e a alimentação de \num{4}:\num{1} em que
-\textcite{Melo2023} determinou a constante cinética. A corrida B difere dela
-apenas na alimentação, e foi conduzida antes de se constatar a condição em que
-aquela constante havia sido medida. A corrida A, mais antiga, empregava malha
+\textcite{Melo2023} determinou a constante cinética. A corrida B difere dela apenas
+na alimentação, e foi conduzida com \num{6}:\num{1} no curso da investigação do
+balanço de massa descrita na Seção~\ref{sec:reports}, quando a razão de
+alimentação ainda não havia sido fixada pela condição em que a constante
+cinética fora medida. A corrida A, mais antiga, empregava malha
 sem camadas prismáticas e foi interrompida a \SI{150}{\second}.
 
 Dessa estrutura decorre a ordem em que a verificação é apresentada. Compara-se
@@ -232,6 +234,7 @@ acima estabelece é que a grandeza de interesse, uma vez resolvida a parede, já
 não depende apreciavelmente do refino.
 
 \subsection{Balanço global de massa}
+\label{sec:balanco}
 
 Os termos do balanço global de massa, Equação~\eqref{eq:balanco}, foram medidos
 na corrida B, à qual pertencem todos os valores desta subseção. A marcha foi
@@ -520,7 +523,7 @@ planejamento de simulações futuras e para a interpretação de ensaios
 experimentais em regime transiente.
 
 Ela obriga, ainda, a qualificar o estado de convergência declarado na
-Seção~\ref{sec:malha}, e convém fazê-lo sem rodeios. O critério ali empregado,
+Seção~\ref{sec:balanco}, e convém fazê-lo sem rodeios. O critério ali empregado,
 a estagnação do inventário do domínio, é um indicador global, e o inventário é
 dominado pelo seio do fluido, que se renova em \SI{50}{\second}. Uma camada
 delgada junto à parede pode continuar a evoluir sem que isso apareça na
@@ -542,7 +545,7 @@ A concordância de seis algarismos entre B e C não resolve a questão, e import
 dizer por quê: as duas corridas compartilham malha e passo de tempo, de modo que
 uma deriva temporal residual as afetaria de modo idêntico. O que aquela
 concordância estabelece é a invariância com a alimentação, não a convergência no
-tempo. Atribui-se, por isso, ao valor de $\Da$ reportado adiante uma incerteza
+tempo. Atribui-se, por isso, ao valor de $\Da$ adotado na Equação~\eqref{eq:daresultado} uma incerteza
 temporal residual da ordem de poucos pontos percentuais, inferior à incerteza
 proveniente de $D_p$ discutida na Seção~\ref{sec:sensibilidade}, e que não
 desloca a conclusão de regime misto. A marcha prolongada até a estabilização do
