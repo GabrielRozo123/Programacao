@@ -217,10 +217,52 @@ em que o inventário do domínio deixa de evoluir:
 \end{equation}
 
 \noindent
-valor que corresponde a \SI{0.004}{\percent} do fluxo de parede. Nessa condição a Equação~\eqref{eq:balanco} reduz-se à forma
-$\dot{m}\,(Y_{\mathrm{ent}} - Y_{\mathrm{sai}}) = |\oint J\,\mathrm{d}A|$, e o
-fechamento foi confirmado pela integração do perfil transversal apresentado na
-Seção~\ref{sec:camadalimite}.
+valor que corresponde a \SI{0.004}{\percent} do fluxo de parede. Nessa condição
+a Equação~\eqref{eq:balanco} reduz-se à forma
+$\dot{m}\,(Y_{\mathrm{ent}} - Y_{\mathrm{sai}}) = |\oint J\,\mathrm{d}A|$.
+
+O fechamento dessa forma reduzida, contudo, ainda não foi obtido, e convém
+declará-lo com precisão em lugar de dá-lo por satisfeito. O termo convectivo não
+pode ser lido do relatório de média ponderada por vazão na saída, pelas razões
+da Seção~\ref{sec:reports}, e precisa ser obtido por integração numérica de um
+perfil transversal. Os valores de que se dispõe são os da
+Tabela~\ref{tab:balanco}.
+
+\begin{table}[htb]
+\centering
+\caption{Termos do balanço global de massa do triglicerídeo, medidos de forma
+independente}
+\label{tab:balanco}
+\small
+\begin{tabular}{l c l}
+\toprule
+Termo & Valor (\si{\kilogram\per\second}) & Origem \\
+\midrule
+Fluxo de parede, $|\oint J\,\mathrm{d}A|$              & \num{5.545e-10} & integral de função de campo \\
+Termo convectivo, $\dot{m}(Y_{\mathrm{ent}}-Y_{\mathrm{sai}})$ & \num{4.17e-10}  & perfil medido em $x = \SI{49}{\milli\meter}$ \\
+Acúmulo, $\mathrm{d}m_{\mathrm{TG}}/\mathrm{d}t$       & \num{4.23e-11}  & média volumétrica \\
+\midrule
+Resíduo                                                 & \num{9.5e-11}   & \SI{17}{\percent} do fluxo de parede \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Duas causas do resíduo estão identificadas e são de natureza instrumental, não
+física. A primeira é que a sonda de linha se encontra a \SI{1}{\milli\meter} a
+montante da saída, de modo que o perfil integrado não contabiliza a reação
+ocorrida no último milímetro de parede catalítica. A segunda é que esse perfil
+foi medido a \SI{150}{\second}, instante em que o acúmulo ainda valia
+\SI{7.6}{\percent} do fluxo de parede, e não no estado convergido a
+\SI{303}{\second}.
+
+O que se pode afirmar, portanto, é que os três termos do balanço são da mesma
+ordem de grandeza e consistentes dentro de \SI{17}{\percent}, com as duas
+discrepâncias remanescentes atribuídas a causas identificadas. Isso é bastante
+para descartar os modos de falha de ordens de grandeza descritos na
+Seção~\ref{sec:reports}, que foi o que motivou o teste, mas não constitui
+fechamento. A medida do perfil na própria seção de saída, no estado convergido,
+consta das atividades previstas no Capítulo~\ref{cap:cronograma} e é o que
+permitirá fechar o balanço na forma de regime permanente.
 
 \section{Regime de operação}
 
@@ -340,38 +382,66 @@ vazão}
 
 O perfil apresentado foi extraído da corrida B a \SI{150}{\second} de marcha. A
 camada empobrecida tem espessura de \SI{324}{\micro\meter}, medida sobre os
-centroides de célula com limiar $Y_{\mathrm{ent}} - Y > \num{1e-4}$, contra os
-\SI{179}{\micro\meter} que a escala de similaridade de Lévêque,
-Equação~\eqref{eq:leveque}, prevê para o regime permanente. As duas grandezas
-não têm definição idêntica, o que responde por parte da diferença, mas a origem
-dominante é cinemática, e o sentido do desvio é informativo: a camada medida é
-mais espessa, e não mais fina, do que a prevista.
+centroides de célula com limiar $Y_{\mathrm{ent}} - Y > \num{1e-4}$, ao passo que
+a escala de similaridade de Lévêque, Equação~\eqref{eq:leveque}, vale
+\SI{179}{\micro\meter} nessa seção. Comparar os dois números diretamente seria
+um erro, porque medem coisas diferentes: o primeiro é a posição em que o
+empobrecimento cai abaixo de um limiar arbitrado, e o segundo é a escala de
+similaridade, isto é, a posição $\zeta = 1$.
 
-A razão está nos tempos de trânsito junto à parede. O fluido situado a
-\SI{20}{\micro\meter} da superfície leva \SI{458}{\second} para percorrer o
-canal, e o situado a \SI{5}{\micro\meter}, \SI{1833}{\second}. Em
-\SI{150}{\second} de marcha, portanto, o fluido que ocupa a região lenta em
-$x = \SI{49}{\milli\meter}$ não veio da entrada: provém da condição inicial do
-próprio domínio e permaneceu junto à parede catalítica desde o início,
-empobrecendo-se por mais tempo do que o balanço de regime permanente admite. O
-empobrecimento assim acumulado difunde-se transversalmente para além da espessura
-de Lévêque, e a camada aparece mais espessa.
+A comparação correta aplica o mesmo limiar ao perfil analítico. Com o salto de
+fração mássica entre a parede e o seio do fluido medido na corrida B,
+$Y_b - Y_w = \num{0.3673}$, o limiar de \num{1e-4} corresponde a
+$1 - f(\zeta) = \num{2.72e-4}$ no perfil da Equação~\eqref{eq:perfilleveque}.
+Resolvendo-se para $\zeta$,
 
-Segue daí que o tempo característico do problema não é o tempo de residência
-médio, igual a $L/\bar{u} = \SI{50}{\second}$, mas o tempo de trânsito na região
-lenta, uma a duas ordens de grandeza maior. A observação é relevante para o
+\begin{equation}
+\frac{1}{\Gamma(4/3)} \int_{0}^{\zeta} \mathrm{e}^{-\xi^{3}}\,\mathrm{d}\xi
+= 1 - \num{2.72e-4}
+\qquad \Longrightarrow \qquad
+\zeta = 1{,}81
+\label{eq:limiarleveque}
+\end{equation}
+
+\noindent
+de modo que a espessura prevista sob o mesmo critério de medida é
+$1{,}81 \times \SI{179}{\micro\meter} = \SI{324}{\micro\meter}$, contra os
+\SI{324}{\micro\meter} medidos. A concordância é de \SI{0.1}{\percent}.
+
+Não há, portanto, excesso de espessura a explicar: a camada-limite calculada
+reproduz a solução de Lévêque dentro do erro de leitura, e essa é a verificação
+mais direta de que o transporte de espécies no modelo está correto. Registre-se
+que uma versão anterior desta análise atribuía a diferença entre \num{324} e
+\num{179} a um efeito transiente; a conta acima mostra que a diferença é
+inteiramente de definição.
+
+Os tempos de trânsito junto à parede merecem registro à parte, por outra razão.
+O fluido situado a \SI{20}{\micro\meter} da superfície leva \SI{458}{\second}
+para percorrer o canal, e o situado a \SI{5}{\micro\meter}, \SI{1833}{\second}.
+O tempo característico do problema não é, portanto, o tempo de residência médio,
+igual a $L/\bar{u} = \SI{50}{\second}$, mas o tempo de trânsito na região lenta,
+uma a duas ordens de grandeza maior. A observação é relevante para o
 planejamento de simulações futuras e para a interpretação de ensaios
 experimentais em regime transiente.
 
-Essa mesma constatação obriga a qualificar o estado de convergência declarado na
+Ela obriga, ainda, a qualificar o estado de convergência declarado na
 Seção~\ref{sec:malha}, e convém fazê-lo sem rodeios. O critério ali empregado,
 a estagnação do inventário do domínio, é um indicador global, e o inventário é
 dominado pelo seio do fluido, que se renova em \SI{50}{\second}. Uma camada
 delgada junto à parede pode continuar a evoluir sem que isso apareça na
 derivada do inventário, e os tempos de trânsito acima mostram que é o que
-ocorre. A evidência disso está nos próprios números: entre \SI{150}{\second} e o
-estado tomado como convergido, o número de Damköhler da corrida B deslocou-se de
-\num{0.743} para \num{0.7628}, variação de \SI{2.7}{\percent}.
+ocorre.
+
+O sentido do efeito é previsível e serve de aferição. Em regime permanente, o
+fluido que ocupa a posição $y = \SI{20}{\micro\meter}$ em
+$x = \SI{49}{\milli\meter}$ veio da entrada e esteve exposto à parede catalítica
+por \SI{458}{\second}. Aos \SI{150}{\second} de marcha, nenhuma porção do fluido
+acumulou exposição superior a esse tempo decorrido, de modo que a parede está
+\emph{menos} empobrecida do que estará em regime permanente. Disso decorre
+$Y_w$ mais alto, $C_w/C_b$ mais alto e $\Da$ mais baixo, e é o que se observa:
+entre \SI{150}{\second} e o estado tomado como convergido, o número de Damköhler
+da corrida B subiu de \num{0.743} para \num{0.7628}, variação de
+\SI{2.7}{\percent} no sentido previsto.
 
 A concordância de seis algarismos entre B e C não resolve a questão, e importa
 dizer por quê: as duas corridas compartilham malha e passo de tempo, de modo que
@@ -444,8 +514,9 @@ de concentração disponível.
 \section{Considerações metodológicas sobre a leitura de grandezas de fronteira}
 \label{sec:reports}
 
-O fechamento do balanço de massa descrito na Equação~\eqref{eq:balanco} exigiu
-esforço desproporcional à sua aparente simplicidade, e as dificuldades
+A tentativa de fechar o balanço de massa descrito na
+Equação~\eqref{eq:balanco} exigiu esforço desproporcional à sua aparente
+simplicidade, e as dificuldades
 encontradas têm interesse que ultrapassa o presente trabalho. Registram-se aqui
 por constituírem modos de falha que não se manifestam em nenhum dos indicadores
 usuais de convergência.
