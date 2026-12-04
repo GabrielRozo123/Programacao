@@ -37,6 +37,17 @@
 
 **Mecanismo H2/O2 sugerido:** Burke et al. (2012), *Comprehensive H2/O2 kinetic model for high-pressure combustion* (Int. J. Chem. Kinet. 44, 444–474), validado a alta pressão.
 
+## Lote 3: dimensões da tabela, correntes e gráficos
+
+| Página | O que traz | Uso no caso |
+|---|---|---|
+| Table Dimensions Reference | FGM com duas correntes: razão de perda de calor, Z, variância de Z, c, variância de c (útil em pré-mistura). Grade adaptativa por tolerância ou número fixo de pontos (Z agrupado perto da estequiometria). Variâncias com mais de 1 ponto ativam as equações de transporte | Z adaptativo; variância de Z com ~11 a 21 pontos; c com ~21 a 51; **variância de c = 1 ponto** (chama difusiva); tabela adiabática para começar |
+| Fluid Streams Reference | 2 ou 3 correntes; componentes, composição (massa ou mol) e **temperatura de cada corrente** | Oxidante: O2 puro a **85 K**. Combustível: H2 puro a **287 K** |
+| Flamelet Table XY Plots | Gráficos de qualquer variável tabelada (temperatura, **densidade**, cp, viscosidade, condutividade, termo fonte de c) contra Z, c etc. | **Teste da tabela:** a densidade em Z = 0 deve dar ~1 181 kg/m³ (O2 a 85 K e 60 bar pelo SRK). Se der ~87 kg/m³ (gás ideal), a tabela não está usando gás real |
+| Coherent Flame Model / TFC | Modelos de chama pré-misturada | Não se aplicam (chama difusiva) |
+
+Números do caso: Z estequiométrico do H2/O2 = 1/(1 + 8) = **0,111**; com 100 g/s de O2 e 70 g/s de H2, **O/F = 1,43** (muito rico) e Z global = **0,41**.
+
 ## Falta (próximos lotes)
 1. Teoria das equações cúbicas no STAR: regras de mistura, parâmetro de interação binária, volume translation.
 2. Viscosidade e condutividade a alta pressão (Chung ou equivalente) para mistura real.
