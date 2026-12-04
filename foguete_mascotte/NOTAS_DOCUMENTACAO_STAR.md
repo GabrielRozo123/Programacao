@@ -86,3 +86,13 @@ Números do caso: Z estequiométrico do H2/O2 = 1/(1 + 8) = **0,111**; com 100 g
 3. Página nova do 2612: **Real Gas compatibility with FGM** (a tabela é gerada com gás real? a densidade vem da tabela ou da equação de estado?).
 4. Table Dimensions Reference e Fluid Streams Reference.
 5. Teoria do FGM (integração com PDF presumida, normalização da entalpia).
+
+## Teste do 2π (Mass Flow Inlet em axissimétrico), 1 iteração no 2612
+
+Na face Entrada_O2: ρ = 234,1 kg/m³ e u = 263,5 m/s. Logo, ρ·u·A(360°) = 234,1 × 263,5 × 1,018e-5 = 0,628 kg/s = 2π × 0,1.
+**Conclusão:** no axissimétrico, o STAR lê a vazão do Mass Flow Inlet **por radiano**. Entrar ṁ/2π:
+O₂ 0,1/2π = 0,015915 kg/s; H₂ 0,07/2π = 0,011141 kg/s. Os relatórios de Mass Flow também são por radiano.
+
+As densidades das faces depois de 1 iteração (O₂ 234, H₂ 12,97 kg/m³) ainda misturam a T de contorno com a
+composição inicial da célula (Z = 0,41, PV = 1). A 287 K, essa composição dá ρ ≈ 12 kg/m³, compatível com a face do H₂.
+Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 J/(kg·K) a 85 K; H₂ 4,89 kg/m³ a 287 K, CoolProp).
