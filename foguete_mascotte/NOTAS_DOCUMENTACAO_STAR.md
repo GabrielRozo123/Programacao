@@ -24,7 +24,22 @@
 - H2 a 287 K e 60 bar: 4,89 kg/m³, Z = 1,04 (quase ideal).
 - Decisão provisória: **SRK**; testar PR como sensibilidade.
 
+## Lote 2: FGM
+
+| Página | O que traz | Uso no caso |
+|---|---|---|
+| Flamelet Generated Manifold Model Reference | Exige **Multi-Component Gas** + Reacting + Flamelet. Transporta fração de mistura Z e sua variância, variável de progresso c e sua variância. Massa molar e cp vêm da tabela. Schmidt turbulento separado por equação. Ignitor de variável de progresso. Fontes de usuário nas equações de Z e c | Material multicomponente gasoso (o LOX é tratado como "gás" denso pela equação de estado real) |
+| FGM Table Reference | Mecanismo Chemkin (química + termo + transporte opcional). **Reatores de flamelet: 0D Ignition (reator de pressão constante; rápido e estável, superestima OH e CO), 1D Premixed Strained, 1D Premixed Freely Propagating**. Não há flamelet difusivo de contrafluxo. Variável de progresso: pesos manuais, entalpia química ou **ótimos**; para H2 o padrão é peso 1 no H2O. **Pressão absoluta única da tabela.** Faixa de razão de perda de calor (não adiabático). Temperatura mínima da tabela. Precisão simples ou dupla. Exporta e reimporta a tabela (.tbl) | Tabela a **60 bar**, correntes H2 a 287 K e O2 a 85 K; **temperatura mínima ≤ 85 K**; reator **0D Ignition** para começar (o mais robusto; a chama é difusiva e a dimensão Z cobre a mistura) e 1D Premixed Strained como comparação; variável de progresso com H2O (testar pesos ótimos) |
+| FGM Reaction / FGM Kinetic Rate | Constante de dissipação, número de correntes; o FGM Reaction ativa **equação de estado ideal ou real**. Kinetic Rate: fonte de c vinda da tabela, recomendada para LES e quando ignição e extinção importam | Kinetic Rate |
+| Restoring the Premixed FGM | Compatibilidade com versões antigas | Não se aplica |
+
+**Atenção às propriedades de transporte:** se o arquivo de transporte do Chemkin for importado, viscosidade, condutividade e difusividade são tabeladas pela teoria cinética dos gases, que não vale para o LOX denso (viscosidade real a 85 K e 60 bar ~2e-4 Pa·s, ordens de grandeza acima da estimativa de gás). Em RANS de alto Reynolds a viscosidade turbulenta domina longe das paredes, mas é preciso verificar como o STAR trata isso com gás real.
+
+**Mecanismo H2/O2 sugerido:** Burke et al. (2012), *Comprehensive H2/O2 kinetic model for high-pressure combustion* (Int. J. Chem. Kinet. 44, 444–474), validado a alta pressão.
+
 ## Falta (próximos lotes)
 1. Teoria das equações cúbicas no STAR: regras de mistura, parâmetro de interação binária, volume translation.
 2. Viscosidade e condutividade a alta pressão (Chung ou equivalente) para mistura real.
-3. FGM: geração da tabela com gás real (novidade do 2612) e limitações.
+3. Página nova do 2612: **Real Gas compatibility with FGM** (a tabela é gerada com gás real? a densidade vem da tabela ou da equação de estado?).
+4. Table Dimensions Reference e Fluid Streams Reference.
+5. Teoria do FGM (integração com PDF presumida, normalização da entalpia).
