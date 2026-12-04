@@ -71,6 +71,15 @@ Números do caso: Z estequiométrico do H2/O2 = 1/(1 + 8) = **0,111**; com 100 g
 2. **Flamelet gerado com gás real ou ideal muda a chama:** com flamelet ideal a temperatura máxima e o ângulo de abertura da chama são maiores. Ou seja, é essencial saber se a tabela FGM do 2612 é gerada com gás real.
 3. A química detalhada importa (esquemas reduzidos erram o atraso de ignição a baixa temperatura).
 
+## Lote 5: malha adaptativa (AMR)
+
+| Página | O que traz | Uso no caso |
+|---|---|---|
+| Adaptive Mesh General Workflow | **"AMR works for all the 3D volume mesh types, but not for 2D meshes or 2D axisymmetric analyses."** A malha inicial só é refinada (nunca engrossada abaixo do tamanho inicial); a superfície vem da tesselação inicial. Critérios: definidos pelo usuário (ex.: `mag(grad(${MachNumber}))*${AdaptionCellSize}` para choques) ou por modelo, inclusive **Mesh Adaption for Reacting Flows** | **Não serve para a etapa 2D axissimétrica**: lá a malha é refinada estaticamente. Entra na **etapa 3D** (câmara quadrada real), com o critério de escoamento reativo |
+| Adaptive Mesh Model Reference | Refinamento por subdivisão; malha inicial trimmed, poliédrica, **2.5D** (uma célula de espessura); largura de transição; tamanho mínimo de célula; refinamento de prismas (isotrópico, tangente, normal); reconstrução de contorno; **critério para escoamento reativo com indicador de erro em espécies, temperatura, Z e c** | 3D: critério reativo em T e Z, tamanho mínimo ~0,05 mm junto ao lábio |
+| Adaptive Mesh Solver Reference | Disparo por passo de tempo, intervalo de tempo ou evento; Refine/Coarsen Once; Evaluate Refinement Status; Clear Adaption | Em RANS permanente: disparo por iteração |
+| Trimmed Cell Mesh Support | Células trimmed com níveis de octree diferentes lado a lado ficam sem refinamento; checar com Adaption Refinement Status = 4 | Se usar trimmed no 3D, conferir as células não refináveis |
+
 ## Falta (próximos lotes)
 1. (Documentação não traz) regras de mistura e transporte a alta pressão: verificar na GUI.
 2. Viscosidade e condutividade a alta pressão (Chung ou equivalente) para mistura real.
