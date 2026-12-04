@@ -43,13 +43,36 @@
 |---|---|---|
 | Table Dimensions Reference | FGM com duas correntes: razão de perda de calor, Z, variância de Z, c, variância de c (útil em pré-mistura). Grade adaptativa por tolerância ou número fixo de pontos (Z agrupado perto da estequiometria). Variâncias com mais de 1 ponto ativam as equações de transporte | Z adaptativo; variância de Z com ~11 a 21 pontos; c com ~21 a 51; **variância de c = 1 ponto** (chama difusiva); tabela adiabática para começar |
 | Fluid Streams Reference | 2 ou 3 correntes; componentes, composição (massa ou mol) e **temperatura de cada corrente** | Oxidante: O2 puro a **85 K**. Combustível: H2 puro a **287 K** |
-| Flamelet Table XY Plots | Gráficos de qualquer variável tabelada (temperatura, **densidade**, cp, viscosidade, condutividade, termo fonte de c) contra Z, c etc. | **Teste da tabela:** a densidade em Z = 0 deve dar ~1 181 kg/m³ (O2 a 85 K e 60 bar pelo SRK). Se der ~87 kg/m³ (gás ideal), a tabela não está usando gás real |
+| Flamelet Table XY Plots | Gráficos de qualquer variável tabelada (temperatura, **densidade**, cp, viscosidade, condutividade, termo fonte de c) contra Z, c etc. | **Teste da tabela:** a densidade em Z = 0 deve dar ~1 181 kg/m³ (O2 a 85 K e 60 bar pelo SRK). Se der ~272 kg/m³ (O2 a 85 K e 60 bar como gás ideal: ρ = pM/RT), a tabela não está usando gás real |
 | Coherent Flame Model / TFC | Modelos de chama pré-misturada | Não se aplicam (chama difusiva) |
 
 Números do caso: Z estequiométrico do H2/O2 = 1/(1 + 8) = **0,111**; com 100 g/s de O2 e 70 g/s de H2, **O/F = 1,43** (muito rico) e Z global = **0,41**.
 
+## Lote 4: equações de estado (teoria) e o caso (Coclite et al., arXiv 1502.05360)
+
+**STAR:** a teoria traz as formas de Van der Waals, PR, RK, SRK e SRK modificado **para substância pura**; não documenta regras de mistura, parâmetro de interação binária, volume translation nem viscosidade e condutividade a alta pressão. Existe **User Defined EOS** (densidade e derivadas por field function), saída caso o SRK não baste. Conferir regras de mistura e transporte na GUI (propriedades da mistura do Multi-Component Gas).
+
+**Caso RCM-3 (Coclite et al.):**
+
+| Item | Valor |
+|---|---|
+| O2 | 0,1 kg/s, 85 K, 1 177,8 kg/m³, 4,35 m/s na saída do duto, intensidade turbulenta 5 %, escala 4 mm |
+| H2 | 0,07 kg/s, 287 K, 5,51 kg/m³, 236 m/s, 5 %, 4 mm |
+| Injetor | duto de O2 divergente de 3,6 para 5 mm; anel de H2 de 5,6 a 10 mm; 50 mm de comprimento |
+| Câmara | 50 × 50 mm, modelada como cilindro de raio 28,21 mm; pressão 6 MPa; comprimento não informado no texto |
+| Malha deles | ~18 000 células, 2D axissimétrica, 24 blocos estruturados |
+| Mecanismo | Li et al. (9 espécies, 25 reações, válido até 9 MPa) |
+| Termodinâmica | PR com regras de mistura clássicas (a = ΣΣ xi xj aij, b = Σ xi bi); viscosidade de Chung (Cho e Chung) e condutividade de Ely–Hanley |
+| Tabela | 125 pontos em Z e C, 25 nas variâncias |
+| Validação | **temperatura (CARS) em x = 15, 50 e 100 mm**, só 4 raios (4, 8, 12, 16 mm); imagem de OH (Abel): **chama fechando em x ≈ 90 mm** |
+
+**Conclusões deles que importam aqui:**
+1. Com equação de estado de gás ideal, o O2 a 85 K e 60 bar sai com 271,7 kg/m³ contra 1 177,8 e a vazão de O2 cai para 0,023 kg/s: inviável.
+2. **Flamelet gerado com gás real ou ideal muda a chama:** com flamelet ideal a temperatura máxima e o ângulo de abertura da chama são maiores. Ou seja, é essencial saber se a tabela FGM do 2612 é gerada com gás real.
+3. A química detalhada importa (esquemas reduzidos erram o atraso de ignição a baixa temperatura).
+
 ## Falta (próximos lotes)
-1. Teoria das equações cúbicas no STAR: regras de mistura, parâmetro de interação binária, volume translation.
+1. (Documentação não traz) regras de mistura e transporte a alta pressão: verificar na GUI.
 2. Viscosidade e condutividade a alta pressão (Chung ou equivalente) para mistura real.
 3. Página nova do 2612: **Real Gas compatibility with FGM** (a tabela é gerada com gás real? a densidade vem da tabela ou da equação de estado?).
 4. Table Dimensions Reference e Fluid Streams Reference.
