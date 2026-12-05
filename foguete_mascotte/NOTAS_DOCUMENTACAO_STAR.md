@@ -171,3 +171,13 @@ com Mixture Fraction, Progress Variable e Temperature.
 - Sem piso: 1,23 → 2,90 → 11,7 M em 2 níveis. Piso de 1 mm: 1,244 M (os cilindros estáticos já tinham
   1 mm ou menos). **Piso de 0,5 mm: 1,533 → 1,551 M (escolhido).**
 - Evaluate Refinement Status + Threshold de Adaption Refinement Status [1, 100]: vazia (malha trimmed 100% refinável).
+
+## 3D: divergente do bocal inviável com SRK + FGM (segregado)
+
+RANS 3D estacionário convergiu na câmara (64,4 bar, ṁ 0,170 kg/s, Tmax 3 525 K), mas o divergente
+(ε = 4) produziu estados não físicos: faixas com T → 60 K, velocidade do som colapsando e Mach até 14,8
+(o isentrópico daria Ma ≈ 2,8 e ~750 K na saída). No estacionário isso só quebrou na iteração 1 467; no
+transiente (URANS ou LES) a compressibilidade 1/c² entra na equação da pressão e diverge na 1ª iteração.
+Parede no-slip: faces a 4 000 K; slip: faces a 60 K (o sintoma muda, a causa não).
+**Decisão:** cortar o domínio na garganta (x = 478 mm, r = 4,5 mm), saída subsônica com Ma ≈ 0,9:
+p_saida ≈ 41 bar abs (−1,9e6 Pa gauge com referência de 60 bar), câmara ≈ 66 bar (γ ≈ 1,3, c* = 2 469 m/s).
