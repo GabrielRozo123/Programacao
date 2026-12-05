@@ -155,3 +155,19 @@ com parede adiabática).
 Formato do bocal não publicado: convergente cônico de 30° a partir de x = 435,73 mm, arco de garganta com
 R = 4,5 mm e divergente de 15° até ε = 4 (saída em x = 495,39 mm, R = 9 mm, Ma ≈ 2,8).
 **Sem rampa de vazão**: com a garganta bloqueada, a pressão da câmara acompanha a vazão (2% de vazão daria ~1 bar).
+
+## AMR no LES 3D (STAR 2612): calibração da prévia
+
+Modelo Adaptive Mesh: Mid-Point Subdivision, Initial Mesh = Trimmed (HEX), Transition Width = 2,
+Boundary Reconstruction = Smoothing. Critério Mesh Adaption for Reacting Flows (Max Refinement Level 3)
+com Mixture Fraction, Progress Variable e Temperature.
+
+- **Smoothing só funciona se a malha for gerada com o modelo Adaptive Mesh já ativo** (senão: "mesh is
+  missing edges", e é preciso gerar a malha de novo). Também não pode ser ligado depois da 1ª adaptação.
+- **Error Indicator Limits** = [engrossa abaixo, refina acima]. Padrões (T [2, 10] K; Z e PV
+  [0,001, 0,01]) refinaram ~40% da malha no 1º nível: 1,23 → 4,77 M. Usados: T [50, 200], Z e PV [0,01, 0,05].
+- **Min Adaption Cell Size vale para o diâmetro da esfera envolvente da célula filha** (aresta × √3), e só
+  atua com Limit Cell Size marcado. 1e-3 m → aresta mínima de 1 mm; 6e-4 m → 0,5 mm.
+- Sem piso: 1,23 → 2,90 → 11,7 M em 2 níveis. Piso de 1 mm: 1,244 M (os cilindros estáticos já tinham
+  1 mm ou menos). **Piso de 0,5 mm: 1,533 → 1,551 M (escolhido).**
+- Evaluate Refinement Status + Threshold de Adaption Refinement Status [1, 100]: vazia (malha trimmed 100% refinável).
