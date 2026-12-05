@@ -126,3 +126,19 @@ Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 
   com 15 iterações internas.
 - Para mudar as espécies da tabela (Parameters > Species For Tabulation), foi preciso apagar a tabela antes.
   Os componentes foram recriados e as propriedades críticas tiveram de ser digitadas de novo. A solução não foi apagada.
+
+## URANS até 6,2 ms (Δt = 1e-6 s, 1ª ordem, 13 núcleos): diagnóstico
+
+- Tmax: média ~3 450 K, máximo 3 620 K. Fisicamente coerente (limite de 3 621 K).
+- T_Saida: subiu de 1 650 para 1 702 K. **A saída ainda vê o gás inicial**: a lavagem não terminou
+  (tempo de residência estimado em ~9 ms).
+- mdot_Saida: média de 0,016 a 0,021 kg/s/rad (entrada: 0,02706), desvio-padrão de 0,014, com refluxo instantâneo.
+  **Pico em ~1,2 kHz** (Welch; resolução de 244 Hz). O Tmax oscila no mesmo pico.
+- 1º modo longitudinal de 1/4 de onda (fechado no injetor, aberto no Pressure Outlet): c = 1 885 m/s
+  (produtos de Z = 0,41 a 1 610 K, γ = 1,305) dá 1 178 Hz para L = 0,40 m. **É ressonância acústica do contorno**:
+  o Pressure Outlet a p constante reflete totalmente a onda. A chama responde a ela (acoplamento termoacústico artificial).
+- Correção física: incluir o bocal com garganta bloqueada (saída supersônica, que não reflete para montante).
+  c* = 2 469 m/s → d* = 9,44 mm para 0,17 kg/s a 60 bar (confirmar o valor do Mascotte, ~9 mm).
+  Com razão de áreas 4, Ma_saída = 2,78 e p_e/p0 = 0,036 (≈ 2,1 bar).
+- Courant máximo: ~40 em média com Δt = 1e-6 s. Continuidade cai ~2× por passo; "Temperature did not converge"
+  em 8 a 24 células.
