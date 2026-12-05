@@ -104,3 +104,16 @@ Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 
 - T adiabática em Z = 0,41 (global): 1 610 K. A condição inicial de 1 650 K está só 40 K acima e não explica Tmax ≈ 3 800 K.
 - Partida estável: Clear Solution; 1ª ordem; URF V 0,3, p 0,1, energia 0,3, FGM 0,5, k-ω 0,5;
   rampa nas vazões min(1, max(0,02, Iteration/500)); T entre 60 e 4 000 K.
+
+## Diagnóstico do Tmax ≈ 3 750 K (tabela FGM exportada, 0D Ignition adiabática)
+
+- A tabela está certa. Ordem dos dados no .tbl (File Version 5): Z externo, depois variância de Z, depois PV
+  (`tabela_fgm/le_tabela_fgm.py`). T(Z) com PV = 1 e variância nula reproduz o equilíbrio com LOX de entalpia
+  **ideal**: pico de 3 638 K contra 3 639 K no Cantera. Entalpia do O₂ a 85 K na tabela: −193 967 J/kg (ideal).
+- **Causa do excesso:** a tabela guarda só 5 espécies (H, H2, H2O, O2, OH). No pico, O, HO2 e H2O2 somam
+  1,6 a 2,2% em massa, quase tudo O (h_f ≈ +15,6 MJ/kg). A CFD reconstrói a entalpia, e daí a T pelo SRK, com
+  as 5 espécies renormalizadas. A energia química do O "some" e vira calor sensível:
+  ΔT ≈ Y_O·(h_f,O − h̄_f,outras)/cp ≈ 0,016 × 25,4e6 / 3 250 ≈ +125 K em Z_st e ≈ +190 K em Z = 0,08.
+  Isso bate com a dispersão da CFD: +130 K de mediana no lado pobre e pico de 3 753 K.
+- **Correção:** guardar as 8 espécies na tabela (incluir O, HO2 e H2O2), regenerar e dar propriedades críticas
+  aos novos componentes (O como O2; HO2 e H2O2 com 728 K, 22,0 MPa, ω = 0,358).
