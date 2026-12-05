@@ -142,3 +142,16 @@ Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 
   Com razão de áreas 4, Ma_saída = 2,78 e p_e/p0 = 0,036 (≈ 2,1 bar).
 - Courant máximo: ~40 em média com Δt = 1e-6 s. Continuidade cai ~2× por passo; "Temperature did not converge"
   em 8 a 24 células.
+
+## Geometria fiel do A-60 (`mascotte_rcm3_A60_bocal.step`)
+
+Fonte principal: Hannemann et al. (DLR), Mascotte A-10 e A-60, Progress in Propulsion Physics / EUCASS
+(elib.dlr.de/118198): câmara quadrada de 50 mm; **478 mm do plano de injeção à garganta**; garganta de 15 mm no
+A-10 e "6 mm menor", **9 mm, no A-60**; A-60 com O₂ 100 g/s e H₂ 70 g/s, 60 bar, O/F 1,4, J = 13,8;
+tubo de O₂ de 5 mm e anel de H₂ de 5,6/10 mm. Poste de LOX: 3,6 → 5 mm com divergência de 10°
+(tabela de injetor do arXiv 2311.15034, interpretado como meio-ângulo; trecho divergente de 3,97 mm).
+O c* do Cantera (2 469 m/s) dá d* = 9,44 mm a 60 bar, coerente com os 9 mm (pressão prevista de ~63 a 66 bar
+com parede adiabática).
+Formato do bocal não publicado: convergente cônico de 30° a partir de x = 435,73 mm, arco de garganta com
+R = 4,5 mm e divergente de 15° até ε = 4 (saída em x = 495,39 mm, R = 9 mm, Ma ≈ 2,8).
+**Sem rampa de vazão**: com a garganta bloqueada, a pressão da câmara acompanha a vazão (2% de vazão daria ~1 bar).
