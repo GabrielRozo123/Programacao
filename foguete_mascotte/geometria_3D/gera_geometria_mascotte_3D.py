@@ -31,6 +31,13 @@ X_TRANS = g2d.P_CONV[0] - (R_TRANS - g2d.P_CONV[1]) / math.tan(math.radians(g2d.
 X_QUAD = X_TRANS - L_LOFT            # fim da seção quadrada
 TOL = 1e-3
 
+# Corte na garganta (dez/2026): o divergente supersônico (ε = 4) gerou estados não físicos com SRK + FGM
+# (T -> 60 K, Mach até 14,8) e derrubou o transiente. O domínio termina num trecho reto de L_EXT mm com o
+# raio da garganta; a saída fica subsônica (Ma ≈ 0,9, p ≈ 41 bar abs) e o bocal mantém o papel acústico.
+ATE_GARGANTA = True
+L_EXT = 5.0
+X_FIM = g2d.X_GARGANTA + L_EXT if ATE_GARGANTA else g2d.X_SAIDA
+
 
 def ws_x(x):
     """Plano de trabalho perpendicular ao eixo x, em x dado (normal +x)."""
@@ -51,9 +58,16 @@ def revolve_perfil(pontos, arco=None):
 def monta():
     camara = ws_x(0).rect(LADO, LADO).extrude(X_QUAD)
     transicao = (ws_x(X_QUAD).rect(LADO, LADO).workplane(offset=L_LOFT).circle(R_TRANS).loft(ruled=False))
-    bocal = revolve_perfil([(X_TRANS, 0), (X_TRANS, R_TRANS), g2d.P_CONV, "ARCO",
-                            (g2d.X_SAIDA, g2d.R_SAIDA), (g2d.X_SAIDA, 0)],
-                           arco=((g2d.X_GARGANTA, g2d.R_GARG), g2d.P_DIV))
+    if ATE_GARGANTA:
+        yc = g2d.YC
+        meio = (g2d.X_GARGANTA - g2d.RC_GARG * math.sin(g2d.tc / 2), yc - g2d.RC_GARG * math.cos(g2d.tc / 2))
+        bocal = revolve_perfil([(X_TRANS, 0), (X_TRANS, R_TRANS), g2d.P_CONV, "ARCO",
+                                (X_FIM, g2d.R_GARG), (X_FIM, 0)],
+                               arco=(meio, (g2d.X_GARGANTA, g2d.R_GARG)))
+    else:
+        bocal = revolve_perfil([(X_TRANS, 0), (X_TRANS, R_TRANS), g2d.P_CONV, "ARCO",
+                                (g2d.X_SAIDA, g2d.R_SAIDA), (g2d.X_SAIDA, 0)],
+                               arco=((g2d.X_GARGANTA, g2d.R_GARG), g2d.P_DIV))
     duto_o2 = revolve_perfil([(-g2d.L_INJ, 0), (-g2d.L_INJ, g2d.R_O2_IN), (g2d.X_TAPER, g2d.R_O2_IN),
                               (0, g2d.R_O2_OUT), (0, 0)])
     anel_h2 = revolve_perfil([(-g2d.L_INJ, g2d.R_POSTE), (-g2d.L_INJ, g2d.R_H2_EXT),
@@ -75,7 +89,7 @@ def nome_da_face(f):
     if plana_x:
         if abs(x + g2d.L_INJ) < TOL:
             return "Entrada_O2" if r < g2d.R_POSTE else "Entrada_H2"
-        if abs(x - g2d.X_SAIDA) < TOL:
+        if abs(x - X_FIM) < TOL:
             return "Saida"
         if abs(x) < TOL:
             return "Ponta_Poste" if r < g2d.R_POSTE + TOL else "Placa_Injetora"
@@ -94,7 +108,7 @@ def nome_da_face(f):
 def main():
     solido = monta()
     print(f"seção quadrada até x = {X_QUAD:.2f} mm; loft até x = {X_TRANS:.2f} mm (R = {R_TRANS});"
-          f" garganta em x = {g2d.X_GARGANTA}; saída em x = {g2d.X_SAIDA:.2f} mm")
+          f" garganta em x = {g2d.X_GARGANTA}; saída em x = {X_FIM:.2f} mm")
     print(f"válido: {solido.isValid()}  volume = {solido.Volume()/1e3:.1f} cm³  faces = {len(solido.Faces())}")
     grupos = {}
     for f in solido.Faces():
@@ -106,7 +120,7 @@ def main():
             assy.addSubshape(f, name=nome)
         area = sum(ff.Area() for ff in faces)
         print(f"{nome:22s} {len(faces):2d} face(s)  área = {area:10.2f} mm²")
-    out = Path(__file__).parent / "mascotte_A60_3D.step"
+    out = Path(__file__).parent / ("mascotte_A60_3D_garganta.step" if ATE_GARGANTA else "mascotte_A60_3D.step")
     assy.save(str(out), exportType="STEP")
     print("salvo:", out.name)
 
