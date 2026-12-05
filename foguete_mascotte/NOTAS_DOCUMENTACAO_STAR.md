@@ -96,3 +96,11 @@ O₂ 0,1/2π = 0,015915 kg/s; H₂ 0,07/2π = 0,011141 kg/s. Os relatórios de M
 As densidades das faces depois de 1 iteração (O₂ 234, H₂ 12,97 kg/m³) ainda misturam a T de contorno com a
 composição inicial da célula (Z = 0,41, PV = 1). A 287 K, essa composição dá ρ ≈ 12 kg/m³, compatível com a face do H₂.
 Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 J/(kg·K) a 85 K; H₂ 4,89 kg/m³ a 287 K, CoolProp).
+
+## Referências de temperatura (Cantera, Burke 2012, 60 bar; LOX 85 K, GH₂ 287 K)
+
+- Afastamento de entalpia real − ideal do LOX a 85 K (CoolProp): −216 kJ/kg.
+- T adiabática máxima: 3 621 K (entalpia real do LOX) e 3 639 K (ideal), ambas em Z ≈ 0,115 (≈ Z_st).
+- T adiabática em Z = 0,41 (global): 1 610 K. A condição inicial de 1 650 K está só 40 K acima e não explica Tmax ≈ 3 800 K.
+- Partida estável: Clear Solution; 1ª ordem; URF V 0,3, p 0,1, energia 0,3, FGM 0,5, k-ω 0,5;
+  rampa nas vazões min(1, max(0,02, Iteration/500)); T entre 60 e 4 000 K.
