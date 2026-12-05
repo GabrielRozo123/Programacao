@@ -117,3 +117,12 @@ Reavaliar depois de algumas iterações (esperado: O₂ 1 178 kg/m³ e cp 1 666 
   Isso bate com a dispersão da CFD: +130 K de mediana no lado pobre e pico de 3 753 K.
 - **Correção:** guardar as 8 espécies na tabela (incluir O, HO2 e H2O2), regenerar e dar propriedades críticas
   aos novos componentes (O como O2; HO2 e H2O2 com 728 K, 22,0 MPa, ω = 0,358).
+
+## Tabela com 8 espécies: correção confirmada (URANS, passo 67, t = 0,134 ms)
+
+- Tmax = 3 342,7 °C = 3 615,9 K, contra 3 621 K do equilíbrio com LOX real. Com 5 espécies eram 3 752 K.
+- ρ na face da Entrada_H2 = 4,84 kg/m³ (CoolProp: 4,89). Entradas somam 0,02706 kg/s por radiano (rampa completa).
+- Courant máximo = 74 com Δt = 2e-6 s: localizar as células. A continuidade cai pouco dentro de cada passo,
+  com 15 iterações internas.
+- Para mudar as espécies da tabela (Parameters > Species For Tabulation), foi preciso apagar a tabela antes.
+  Os componentes foram recriados e as propriedades críticas tiveram de ser digitadas de novo. A solução não foi apagada.
