@@ -198,3 +198,17 @@ p_saida ≈ 41 bar abs (−1,9e6 Pa gauge com referência de 60 bar), câmara �
   Limiting Acoustic-CFL (Per-Model; "larger values damp more spurious oscillations"), Unsteady Flux
   Dissipation Corrections = On, e Upwind Blending Factor do BCD acima de 0,15.
 - **Decisão para o vídeo:** produção em URANS SST, 1ª ordem, Δt = 2e-7, 1 ms, com AMR e hardcopy.
+
+### Produção URANS: divergência com AMR e passo de tempo adaptativo
+
+- **1ª tentativa (AMR a cada 50 passos, Δt fixo 2e-7):** divergiu no passo 258 (t ≈ 44 µs), 7 passos
+  depois da adaptação do passo 250. Hardcopies dos passos 200/225/250 mostravam campo saudável → explosão
+  súbita (Y-momentum 610, Mach 11 → faces da Ponta_Poste a 4000 K → erro não-finito em Sdr).
+  Sanidade: o "blob" de densidade > 500 kg/m³ a jusante era artefato (LOX a ~8 m/s anda 0,1 mm em 14 µs).
+- **Correção adotada:** AMR desligado durante a corrida (malha já adaptada mantida) +
+  **Adaptive Time-Step** com provider **Convective CFL**: Target Mean 0,5, **Target Max 5,0**, Cut-off 0;
+  teto = Time-Step do Implicit Unsteady (2e-7); Minimum Time-Step 2e-8; Change Factor Bounds 0,5/1,2;
+  Verbosity on. CFL máximo medido no estado saudável: 5,43 → Δt proposto 1,84e-7 (confirmado na corrida).
+- "Refresh Time-Step Proposals" fica cinza até rodar um passo com o modelo ativo.
+- Com Δt variável, as cenas usam Update por **Delta Time = 5e-6 s** (200 quadros em 1 ms).
+- Monitor do Δt: Expression Report `$TimeStep` → Create Monitor and Plot (eixo X em Physical Time).
