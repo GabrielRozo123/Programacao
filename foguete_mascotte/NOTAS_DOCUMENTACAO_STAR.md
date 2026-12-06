@@ -181,3 +181,20 @@ transiente (URANS ou LES) a compressibilidade 1/c² entra na equação da press�
 Parede no-slip: faces a 4 000 K; slip: faces a 60 K (o sintoma muda, a causa não).
 **Decisão:** cortar o domínio na garganta (x = 478 mm, r = 4,5 mm), saída subsônica com Ma ≈ 0,9:
 p_saida ≈ 41 bar abs (−1,9e6 Pa gauge com referência de 60 bar), câmara ≈ 66 bar (γ ≈ 1,3, c* = 2 469 m/s).
+
+## Transiente 3D (garganta cortada): o que funcionou e o que não
+
+- RANS estacionário (1ª ordem): 66,5 bar, ṁ 0,170, Mach_max 0,88, Tmax 3 525 K.
+- Steady → Implicit Unsteady: os nós do solver voltam ao padrão (Δt = 0,01 s!): ajustar DEPOIS da troca.
+- **URANS SST estável** só com **convecção de 1ª ordem em tudo** e Δt = 2e-7 s (10 iterações internas),
+  entrando por uma escada 1e-8 → 5e-8 → 2e-7. Com 2ª ordem na energia/FGM: faces de parede do injetor
+  a 4 000 K e centenas de milhares de células travadas em 60 K (sobre/subelongação na interface LOX/gás),
+  divergência em ~90 passos. Δt = 5e-7 diverge mesmo assim. Malha verificada (Face Validity 1,
+  Volume Change mín. 0,011): não é a causa. No URANS estável o Mach_max fica em 1 a 2 (picos locais).
+- **LES WALE falhou** em todas as variantes (BCD, 2ª ordem upwind, tudo em 1ª ordem): sem o μt do SST,
+  surgem oscilações espúrias na interface LOX/gás no lábio do poste (Mach_max 20 a 45; 128 células com
+  Mach > 5, todas no lábio). Problema conhecido de LES transcrítico com EOS cúbica (literatura usa
+  esquemas "double-flux"). Candidatos para tentar depois (Segregated Flow > Expert, ver Flow Models Reference):
+  Limiting Acoustic-CFL (Per-Model; "larger values damp more spurious oscillations"), Unsteady Flux
+  Dissipation Corrections = On, e Upwind Blending Factor do BCD acima de 0,15.
+- **Decisão para o vídeo:** produção em URANS SST, 1ª ordem, Δt = 2e-7, 1 ms, com AMR e hardcopy.
