@@ -212,3 +212,17 @@ p_saida ≈ 41 bar abs (−1,9e6 Pa gauge com referência de 60 bar), câmara �
 - "Refresh Time-Step Proposals" fica cinza até rodar um passo com o modelo ativo.
 - Com Δt variável, as cenas usam Update por **Delta Time = 5e-6 s** (200 quadros em 1 ms).
 - Monitor do Δt: Expression Report `$TimeStep` → Create Monitor and Plot (eixo X em Physical Time).
+
+### Produção URANS (2ª tentativa): "balão" de turbulência no fluido denso
+
+- Com Δt adaptativo e sem AMR, não divergiu, mas a partir de **~45 µs** (mesmo instante da explosão da
+  1ª tentativa → AMR inocente) a chama inchou até ocupar a câmara, p_camara foi de 0,67 a 2,4 MPa gauge,
+  "Turbulent viscosity limited" passou de ~9 para ~171 mil células e ~190 células/iteração batiam na T mínima.
+- Threshold Turbulent Viscosity Ratio > 1e4 e Threshold Density > 300 kg/m³ mostram o **mesmo bloco**,
+  colado no poste de LOX → μt = ρk/ω amplificado ~100× pela densidade do oxigênio denso (realimentação:
+  μt alto → mistura exagerada → mais fluido frio/denso → mais μt).
+- Opções da doc K-Omega: Durbin (já é padrão, não resolve), Compressibility Correction (dilatação, não se
+  aplica), Free-Shear Modification (só Wilcox). Usada: **Turbulent Viscosity User Scaling** (modelo opcional;
+  aparece em Physics Values > User Turbulent Viscosity Scaling, Method = Field Function) com
+  `escala_mut = min(1, 100/${Density})` (Dimensionless). Mínimo medido 0,0842 (LOX a ~1 190 kg/m³).
+- Reinício a partir de `@03000` (t ≈ 32 µs), salvo como `chama_URANS_v2.sim`, Auto Save com 5 arquivos.
