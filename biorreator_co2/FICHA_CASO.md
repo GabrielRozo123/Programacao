@@ -176,3 +176,39 @@ Po: no 3 L, o valor de 5,5 para RT+PB só faz sentido como soma dos dois impelid
 - Na faixa de 30 a 47 rpm, P/V vai de 33 a 128 W/m³.
 
 Henry adimensional a 37 °C (c_gás/c_líq): O2 = 36,4; CO2 = 1,56. O N2 é tratado como inerte (não dissolve no modelo).
+
+## 8. Física de transferência de massa no STAR 2612 (Dissolution)
+
+O que diz a documentação:
+- **Equilíbrio na interface:** X*_gás = K0·X*_líq, em **frações molares** (eq. 2469).
+- **Henry:** K0 = H0/p_abs (eq. 2471), com H0 em Pa na base de fração molar. O valor padrão de 4,2e9 Pa é para O2 em água a ~25 °C.
+- **Taxa (dois filmes):**
+  - lado líquido: ṁ_l = k_l·a·ρ_l·(Y*_l − Y_l);
+  - lado gás: ṁ_g = k_g·a·ρ_g·(Y*_g − Y_g).
+  - k_l e k_g vêm de Sherwood; a é a densidade de área interfacial.
+- **Sherwood:** dois métodos, Ranz-Marshall ou Armenante-Kirwan. No Armenante-Kirwan, α, β, γ e δ são editáveis.
+
+Valores a 37 °C (convertidos do Frontiers usando c_água = 55 138 mol/m³):
+
+| Espécie | H0 (Pa, base fração molar) | K0 a 1 atm | Sc no líquido (D) |
+|---|---|---|---|
+| O2 | 5,18e9 | 51 100 | 232 (D = 3,0e-9 m²/s) |
+| CO2 | 2,22e8 | 2 190 | 279 (D = 2,5e-9 m²/s) |
+
+O K0 cai ~30% no fundo do tanque (p_abs ≈ 1,41 bar). O STAR faz essa correção sozinho, desde que a gravidade e a pressão de referência estejam corretas.
+
+### Escolha do Sherwood do lado líquido
+
+Ranz-Marshall é uma correlação de esfera rígida. Para d = 5 mm e deslizamento de 0,2 m/s, dá kL ≈ 0,8e-4 m/s.
+Higbie e Lamont-Scott (interface móvel, a prática em tanque agitado) dão 3,5 a 5e-4 m/s, ou seja, ~4,5× mais.
+- **Decisão:** usar Armenante-Kirwan configurado como eddy cell (Lamont-Scott).
+  - Lamont-Scott: kL = 0,4·Sc^-0,5·(εν)^0,25, o que equivale a Sh = 0,4·Re_t^0,75·Sc^0,5, com Re_t = ε^(1/3)·d^(4/3)/ν.
+  - Parâmetros: α = 0,4, β = 0,75, γ = 0,5 e δ = 0.
+  - **Pendente:** confirmar a forma da eq. 2733 (se tem o termo "2 +" e qual Reynolds usa).
+- **Lado gás:** Ranz-Marshall, porque a resistência do lado gás é desprezível.
+
+### Componentes
+- **Líquido (Multi-Component Liquid):** H2O, O2 e CO2. Nas espécies dissolvidas, copiar a densidade e a viscosidade da água e manter só a massa molar, para evitar artefatos de propriedades de O2 e CO2 em estado líquido puro.
+- **Gás (Multi-Component Gas):** O2, N2 e CO2, como gás ideal.
+- **Transferidos (Phase 0 Components):** O2 e CO2; o N2 fica inerte.
+- **Energia:** sem modelo de energia (isotérmico a 37 °C).
