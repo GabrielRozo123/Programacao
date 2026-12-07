@@ -226,3 +226,19 @@ p_saida ≈ 41 bar abs (−1,9e6 Pa gauge com referência de 60 bar), câmara �
   aparece em Physics Values > User Turbulent Viscosity Scaling, Method = Field Function) com
   `escala_mut = min(1, 100/${Density})` (Dimensionless). Mínimo medido 0,0842 (LOX a ~1 190 kg/m³).
 - Reinício a partir de `@03000` (t ≈ 32 µs), salvo como `chama_URANS_v2.sim`, Auto Save com 5 arquivos.
+
+### Testes de solver contra a deriva de pressão (todos a partir de 31,6 µs, com escala de μt)
+
+| Variante | p_camara ~44 µs | Observação |
+|---|---|---|
+| SIMPLE, 10 iterações internas | ~0,74 MPa | continuidade parada (~26-31) dentro do passo |
+| SIMPLE, 20 iterações | 0,77 MPa | energia/momento convergem melhor; continuidade parada; "T did not converge" cai à metade |
+| SIMPLEC + Enhanced Stability + URF vel 0,8 + Dynamic Local URF, 15 it. | 0,78 MPa | momento converge bem melhor; pressão idêntica |
+
+- Min/Max Allowable Absolute Pressure = 1e4 / 1e8 Pa → não são a origem de "pressure corrections limited".
+- A curva de pressão é a mesma com três algoritmos → deriva determinística do modelo, não erro de convergência.
+- SIMPLEC seguiu até 74 µs: p_camara 2,6 MPa gauge e subindo mais rápido que a 1ª corrida
+  (que fez pico de 2,41 MPa em 123 µs); "T did not converge" ~10 800, pressure corrections limited ~8 000.
+- **Decisão:** encerrar o transiente 3D para o 1º post. Post 1 = RANS 3D estacionário (garganta cortada,
+  66,5 bar) com vídeo de câmera girando em volta da chama. Transiente 3D fica para a parte 2
+  (Peng-Robinson para densidade do LOX, Coupled Flow, eventualmente esquema "double-flux"/equilíbrio de fases).
