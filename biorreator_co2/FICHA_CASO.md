@@ -137,6 +137,8 @@ Serve para aprender e travar o setup Euler–Euler e a transferência de massa n
 6. Observação: as Figs. 2 a 4 da patente citam Rushton/pitched blade para o 12 kL, enquanto o Frontiers usa 3× EE
    no 15 kL. Seguimos o Frontiers para a geometria e a Tab. 1 da patente para a operação.
 
+Desgaseificação: o 2612 tem contorno Phase Permeable (tutorial "Aeration Tank Degassing"): a superfície vira saída só para o gás.
+
 Opcional: pedir os dados brutos aos autores do Frontiers (o artigo os oferece).
 
 ## 6. História do post
@@ -159,16 +161,15 @@ de uma inicialização só com líquido, no próprio caso bifásico.
 | Fundo | calota esférica com R = 1,8167 m, centro em (0, 1,8167), profundidade 0,30 m |
 | Costado | r = 1,0 m, de z = 0,30 a z = 4,124 m (superfície livre); volume total de 12,50 m³ |
 | Chicanas (4×, a 0/90/180/270°) | r de 0,80 a 1,0 m, espessura 0,02 m, z de 0,30 a 4,124 m |
-| Eixo (acionado pelo fundo) | r = 0,05 m, z de 0 a 2,805 m |
-| Cubos (3×) | r = 0,08 m, altura 0,12 m, centrados em z = 0,915 / 1,830 / 2,745 m |
-| Pás "elephant ear" aproximadas | 3 por impelidor, placa plana de r = 0,06 a 0,4575 m, corda 0,30 m, espessura 0,02 m, inclinação de 45° |
-| Aspersor de fundo (caixa) | x de 0,05 a 0,40, y de −0,0125 a 0,0125, z de 0,3375 a 0,3625; face de cima = inlet_sub (8,75e-3 m²) |
-| Aspersor lateral (caixa, encostado na chicana +x) | x de 0,70 a 0,98, y de 0,01 a 0,035, z de 2,1225 a 2,1475 (meio volume); face de cima = inlet_side (7e-3 m²) |
+| Eixo (acionado pelo fundo) | r = 0,05 m, z de 0 a 2,80 m |
+| Cubos (3×) | r = 0,10 m, altura 0,24 m, centrados em z = 0,915 / 1,830 / 2,745 m |
+| Pás "elephant ear" aproximadas | 3 por impelidor, placa plana de r = 0,07 a 0,4575 m, corda 0,30 m, espessura 0,02 m, inclinação de 45° |
+| Aspersor de fundo (caixa) | x de 0,08 a 0,40, y de −0,0125 a 0,0125, z de 0,3375 a 0,3625; face de cima = inlet_sub (8,0e-3 m²) |
+| Aspersor lateral (caixa, encostado na chicana +x) | x de 0,70 a 0,98, y de 0,010 a 0,035 (unido à chicana), z de 2,1225 a 2,1475 (meio volume); face de cima = inlet_side (7e-3 m²) |
 | Região rotativa | cilindro com r = 0,60 m, z de 0,70 a 2,96 m |
 
 Números de operação:
-- velocidade no inlet_sub: 0,229 m/s (120 L/min);
-- velocidade no inlet_side: 0,143 m/s (60 L/min);
+- entradas com fração de gás 0,5 e ar a 1,36 kg/m³: inlet_sub a 0,443 m/s (120 L/min normais = 2,408e-3 kg/s); inlet_side a 0,253 m/s (60 L/min);
 - velocidade de ponta das pás a 60 rpm: 2,87 m/s.
 
 Po: no 3 L, o valor de 5,5 para RT+PB só faz sentido como soma dos dois impelidores. Então o 5,2 do 15 kL é provavelmente a soma dos três EE (~1,7 cada).
@@ -204,7 +205,7 @@ Higbie e Lamont-Scott (interface móvel, a prática em tanque agitado) dão 3,5 
 - **Decisão:** usar Armenante-Kirwan configurado como eddy cell (Lamont-Scott).
   - Lamont-Scott: kL = 0,4·Sc^-0,5·(εν)^0,25, o que equivale a Sh = 0,4·Re_t^0,75·Sc^0,5, com Re_t = ε^(1/3)·d^(4/3)/ν.
   - Parâmetros: α = 0,4, β = 0,75, γ = 0,5 e δ = 0.
-  - **Pendente:** confirmar a forma da eq. 2733 (se tem o termo "2 +" e qual Reynolds usa).
+  - Confirmado pela eq. 2733: Sh = 2 + α·Re_T^β·Sc^γ·(Δρ/ρ)^δ, com Re_T = ε^(1/3)·L^(4/3)/ν. O termo "2 +" é desprezível (Sh ~ 900).
 - **Lado gás:** Ranz-Marshall, porque a resistência do lado gás é desprezível.
 
 ### Componentes
