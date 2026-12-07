@@ -25,7 +25,7 @@ Convenções: z para cima, origem no ponto mais baixo do fundo, unidades em m.
 | `Cubo` (3×) | Cilindro com r = 0,10, altura 0,24, centrado em z = 0,915 / 1,830 / 2,745. |
 | `Pa` (9×) | Bloco com x de 0,07 a 0,4575, y de −0,15 a 0,15, z de −0,01 a 0,01. Girar +45° em torno de X. Padrão circular em Z (3× a 120°). Transladar para z = 0,915 e fazer padrão linear em Z (3×, passo de 0,915). |
 | `Asp_Fundo` | Bloco com x de 0,08 a 0,40, y de −0,0125 a 0,0125, z de 0,3375 a 0,3625. |
-| `Asp_Lateral` | Bloco com x de 0,70 a 0,98, y de 0,010 a 0,035, z de 2,1225 a 2,1475. Unir (Unite) à chicana de +x. |
+| `Asp_Lateral` | Bloco com x de 0,70 a 0,98, y de 0,020 a 0,045 (folga de 10 mm da chicana +x), z de 2,1225 a 2,1475. |
 | `Rotor` | Cilindro com r = 0,60, z de 0,70 a 2,96. |
 
 **Conferência do sentido das pás:** na pá que aponta para +x, a borda do lado +y precisa ficar **mais alta**. Com rotação positiva em torno de +z, isso dá **bombeamento para baixo** (hipótese inicial; o tempo de residência do gás de 21 s ajuda a discriminar depois). Se ficou ao contrário, gire −45°.

@@ -165,7 +165,7 @@ de uma inicialização só com líquido, no próprio caso bifásico.
 | Cubos (3×) | r = 0,10 m, altura 0,24 m, centrados em z = 0,915 / 1,830 / 2,745 m |
 | Pás "elephant ear" aproximadas | 3 por impelidor, placa plana de r = 0,07 a 0,4575 m, corda 0,30 m, espessura 0,02 m, inclinação de 45° |
 | Aspersor de fundo (caixa) | x de 0,08 a 0,40, y de −0,0125 a 0,0125, z de 0,3375 a 0,3625; face de cima = inlet_sub (8,0e-3 m²) |
-| Aspersor lateral (caixa, encostado na chicana +x) | x de 0,70 a 0,98, y de 0,010 a 0,035 (unido à chicana), z de 2,1225 a 2,1475 (meio volume); face de cima = inlet_side (7e-3 m²) |
+| Aspersor lateral (caixa, encostado na chicana +x) | x de 0,70 a 0,98, y de 0,020 a 0,045 (10 mm de folga da chicana), z de 2,1225 a 2,1475 (meio volume); face de cima = inlet_side (7e-3 m²) |
 | Região rotativa | cilindro com r = 0,60 m, z de 0,70 a 2,96 m |
 
 Números de operação:
