@@ -148,3 +148,31 @@ Ideia de título (sem pontos nem travessões): **O scale-up que não escala**
 3. Um segundo ponto de aeração a meia altura dá +23% na remoção de CO2, mexendo pouco no O2.
 4. RANS dá a resposta de engenharia em horas; LES mostra a turbulência que o RANS suaviza.
 5. Mensagem implícita: dá para testar essa mudança no computador antes de furar um tanque de aço inox validado GMP.
+
+## 7. Geometria adotada no CAD (15 kL, z para cima, origem no ponto mais baixo do fundo)
+
+Decisão: pular o 3 L e o monofásico e ir direto ao Euler–Euler no 15 kL. A conferência do Po sai do torque
+de uma inicialização só com líquido, no próprio caso bifásico.
+
+| Peça | Dimensões |
+|---|---|
+| Fundo | calota esférica com R = 1,8167 m, centro em (0, 1,8167), profundidade 0,30 m |
+| Costado | r = 1,0 m, de z = 0,30 a z = 4,124 m (superfície livre); volume total de 12,50 m³ |
+| Chicanas (4×, a 0/90/180/270°) | r de 0,80 a 1,0 m, espessura 0,02 m, z de 0,30 a 4,124 m |
+| Eixo (acionado pelo fundo) | r = 0,05 m, z de 0 a 2,805 m |
+| Cubos (3×) | r = 0,08 m, altura 0,12 m, centrados em z = 0,915 / 1,830 / 2,745 m |
+| Pás "elephant ear" aproximadas | 3 por impelidor, placa plana de r = 0,06 a 0,4575 m, corda 0,30 m, espessura 0,02 m, inclinação de 45° |
+| Aspersor de fundo (caixa) | x de 0,05 a 0,40, y de −0,0125 a 0,0125, z de 0,3375 a 0,3625; face de cima = inlet_sub (8,75e-3 m²) |
+| Aspersor lateral (caixa, encostado na chicana +x) | x de 0,70 a 0,98, y de 0,01 a 0,035, z de 2,1225 a 2,1475 (meio volume); face de cima = inlet_side (7e-3 m²) |
+| Região rotativa | cilindro com r = 0,60 m, z de 0,70 a 2,96 m |
+
+Números de operação:
+- velocidade no inlet_sub: 0,229 m/s (120 L/min);
+- velocidade no inlet_side: 0,143 m/s (60 L/min);
+- velocidade de ponta das pás a 60 rpm: 2,87 m/s.
+
+Po: no 3 L, o valor de 5,5 para RT+PB só faz sentido como soma dos dois impelidores. Então o 5,2 do 15 kL é provavelmente a soma dos três EE (~1,7 cada).
+- Com isso, P/V a 60 rpm ≈ 267 W/m³.
+- Na faixa de 30 a 47 rpm, P/V vai de 33 a 128 W/m³.
+
+Henry adimensional a 37 °C (c_gás/c_líq): O2 = 36,4; CO2 = 1,56. O N2 é tratado como inerte (não dissolve no modelo).
