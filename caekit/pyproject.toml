@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "caekit"
+version = "0.1.0"
+description = "Kit CAExperts de automação para Simcenter STAR-CCM+: extração, check-up e relatório"
+requires-python = ">=3.9"
+dependencies = ["matplotlib>=3.5", "python-pptx>=0.6.21"]
+
+[project.optional-dependencies]
+teste = ["pytest>=7"]
+
+[project.scripts]
+caekit = "caekit.cli:main"
+
+[tool.setuptools]
+packages = ["caekit"]
+
+[tool.setuptools.package-data]
+caekit = ["macros/*.java"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

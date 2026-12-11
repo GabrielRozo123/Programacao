@@ -1,0 +1,145 @@
+# CAEKit: automação para Simcenter STAR-CCM+
+
+Kit genérico para o fim de todo projeto de CFD: **extrair → checar convergência → montar o relatório**.
+Funciona em qualquer `.sim`, sem configurar nada por projeto. Os critérios podem ser ajustados por cliente.
+
+```
+caso.sim ──(macro Java, batch)──► resumo.json + graficos/*.csv ──(Python)──► check-up + relatorio.pptx
+```
+
+## Instalação
+
+```bash
+cd caekit
+pip install -e .            # ou: pip install -e .[teste]  para rodar os testes
+```
+
+Requisitos: Python 3.9+, `matplotlib`, `python-pptx`. O STAR-CCM+ só é necessário no passo de extração.
+
+## Uso
+
+### 1. Extrair (no STAR-CCM+)
+
+Pela interface: **File > Macro > Play Macro...** e escolha `caekit/macros/ExtrairResumo.java`.
+O resultado vai para `caekit_saida/`, ao lado da macro.
+
+Em batch (o `caekit` monta o comando do manual *Running the Macro in Batch Mode*):
+
+```bash
+caekit rodar C:\projetos\tanque\tanque.sim --np 8 --relatorio tanque.pptx
+caekit rodar tanque.sim --dry-run          # só mostra o comando, não executa
+```
+
+Equivale a `starccm+ -np 8 -batch ExtrairResumo.java -jvmargs -Dcaekit.saida=... tanque.sim`.
+Se o `starccm+` não estiver no PATH, defina `CAEKIT_STARCCM` com o caminho completo, ou use `--starccm`.
+
+| Propriedade (`-D`) | Padrão | Efeito |
+|---|---|---|
+| `caekit.saida` | `caekit_saida` ao lado da macro | pasta de saída |
+| `caekit.cenas` | `false` | grava PNG de todas as cenas (`--cenas` no `caekit rodar`) |
+| `caekit.cena_largura` / `caekit.cena_altura` | 1600 / 900 | resolução dos PNG |
+
+### 2. Check-up
+
+```bash
+caekit checkup tanque_caekit --criterios criterios.json --md checkup.md
+```
+
+O código de saída indica o veredito: `0` OK, `1` ATENÇÃO, `2` PROBLEMA, `3` falha ao rodar o STAR.
+Isso permite encadear o check-up em scripts ou numa fila de jobs.
+
+Regras atuais:
+
+| Regra | O que avalia |
+|---|---|
+| `residuos` | queda em décadas; se não atingiu o critério, diz se está **estagnado**, **oscilando** ou **ainda caindo**. Em transiente, não cobra queda global. |
+| `monitores` | variação (máx−mín)/média na janela final de cada monitor. É o critério principal. Também alerta quando não há monitores. |
+| `balanco` | desbalanço entre reports (ex.: vazão de entrada × saída), configurado por projeto. |
+| `contornos` | contorno `Default` esquecido numa região (superfícies que ficaram com a condição padrão). |
+| `extracao` | o que a macro não conseguiu ler nesta versão do STAR. |
+
+Critérios (todos opcionais; os padrões estão em `caekit/checkup.py`):
+
+```json
+{
+  "queda_minima_ordens": 3.0,
+  "variacao_monitor_max": 0.01,
+  "regime": "auto",
+  "balancos": [
+    {"nome": "massa", "relatorios": ["Vazao Entrada", "Vazao Saida"], "tolerancia": 0.005}
+  ]
+}
+```
+
+### 3. Relatório
+
+```bash
+caekit relatorio tanque_caekit -o tanque.pptx --modelo PadraoCAExperts.pptx --titulo "Tanque - Estudo térmico"
+```
+
+O relatório contém: capa, regiões/contornos, física e malha, resíduos, um slide por monitor (com a janela de
+avaliação destacada), tabela de resultados, cenas (se exportadas) e o check-up.
+Com `--modelo`, os layouts e a identidade visual vêm do `.pptx` da empresa (os slides do modelo são descartados).
+
+## Exemplos para demonstração
+
+```bash
+python exemplos/gerar_exemplos.py
+caekit checkup exemplos/tanque_nao_convergido --criterios exemplos/tanque_nao_convergido/criterios.json
+caekit relatorio exemplos/tanque_nao_convergido -o demo.pptx
+```
+
+São casos sintéticos, no mesmo formato que a macro gera: `tubo_convergido` (tudo OK) e `tanque_nao_convergido`
+(resíduo estagnado, resíduo oscilando, monitor variando, `Default` esquecido e balanço de massa aberto).
+
+## Como a macro foi feita (e o que falta validar)
+
+A macro referencia diretamente só `StarMacro` e `Simulation`. Todo o resto da API é chamado **por reflexão**,
+pelo nome do método. Consequências:
+
+- **compila em qualquer versão** do STAR-CCM+, sem depender das mudanças de API de cada release
+  (ex.: *Macro API Changes 2602*);
+- o que não existir na versão instalada vira um item em `avisos_extracao` no JSON, e a extração continua;
+- um report que falha, ou um plot que não exporta, também vira aviso.
+
+`tests/test_macro_java.py` compila a macro com stubs e a roda contra uma simulação falsa. Isso valida a
+lógica (reflexão, JSON, CSV), **mas não os nomes reais da API**. Os métodos abaixo foram escritos de memória
+e precisam ser confirmados na primeira execução real:
+
+| Dado | Métodos tentados | Confiança |
+|---|---|---|
+| regiões, contornos, continuos, reports, plots | `getRegionManager/getRegions`, `getBoundaryManager/getBoundaries`, `getObjects`, `getPresentationName` | alta |
+| valor e unidade de report | `getReportMonitorValue`, `getUnits` | alta |
+| exportar plot | `export(String, String)` / `export(String)` | média |
+| iteração e tempo | `getSimulationIterator().getCurrentIteration()`, `getSolution().getPhysicalTime()` | média |
+| tipo de contorno | `getBoundaryType()` | média |
+| nº de células | `getRepresentationManager().getObject("Volume Mesh").getCellCount()` | **baixa** |
+| PNG de cena | `printAndWait(String, int, int, int, boolean, boolean)` / `(String, int, int, int)` | **baixa** |
+
+### Primeira validação (roteiro)
+
+1. Rode a macro num caso tutorial simples (sem dados de cliente) pela interface.
+2. Veja `caekit_saida/resumo.json`: a lista `avisos_extracao` mostra exatamente o que não bateu.
+3. Para cada aviso, consulte o nome certo em **Help > Java API** e ajuste a lista de métodos tentados
+   (é só acrescentar um nome em `chamarPrimeiro(...)`).
+4. Rode `caekit checkup` e `caekit relatorio` sobre a saída.
+5. Abra um plot de resíduos e um monitor plot exportados (`graficos/*.csv`) e confira se o cabeçalho segue o
+   formato esperado pelo leitor (`ler_csv_star` em `caekit/esquema.py`).
+
+## Testes
+
+```bash
+pip install -e .[teste]
+pytest
+```
+
+## Próximos passos (roadmap)
+
+1. **Validar a macro numa instalação real**, seguindo o roteiro acima.
+2. **Template `.sim` CAExperts**: monitores, reports e cenas padrão já configurados. Com isso, todo caso
+   novo já sai com o que o check-up e o relatório precisam.
+3. **Regras de malha e parede**: y+ e qualidade de células (exige exportar estatísticas de campo pela macro).
+4. **Estudos paramétricos**: a mesma macro com `-D` para variar condições, e o Python orquestrando a matriz
+   de casos e comparando os resultados.
+5. **Simulation Assistant** (fluxo visual dentro do STAR, em Java/NetBeans) para casos recorrentes de
+   cliente, usando este kit como motor.

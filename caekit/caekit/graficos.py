@@ -1,0 +1,69 @@
+"""Gráficos de convergência (PNG) a partir do resumo."""
+
+from __future__ import annotations
+
+import math
+import re
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # sem janela: funciona em batch/servidor
+import matplotlib.pyplot as plt  # noqa: E402
+
+from .checkup import CRITERIOS_PADRAO  # noqa: E402
+from .esquema import Resumo, Serie  # noqa: E402
+
+_TAMANHO = (10, 5.6)  # proporção 16:9 para slides
+
+
+def grafico_residuos(resumo: Resumo, caminho: Path) -> Path | None:
+    if not resumo.residuos:
+        return None
+    fig, ax = plt.subplots(figsize=_TAMANHO, dpi=150)
+    for serie in resumo.residuos:
+        pares = [(x, y) for x, y in zip(serie.x, serie.y) if y > 0]
+        if pares:
+            ax.semilogy([p[0] for p in pares], [p[1] for p in pares], label=serie.nome, linewidth=1.2)
+    ax.set_xlabel(resumo.residuos[0].eixo_x)
+    ax.set_ylabel("Resíduo")
+    ax.set_title("Resíduos")
+    ax.grid(True, which="both", alpha=0.3)
+    ax.legend(fontsize=8, ncol=2)
+    return _salvar(fig, caminho)
+
+
+def grafico_monitor(serie: Serie, caminho: Path, criterios: dict | None = None) -> Path:
+    c = dict(CRITERIOS_PADRAO, **(criterios or {}))
+    fig, ax = plt.subplots(figsize=_TAMANHO, dpi=150)
+    ax.plot(serie.x, serie.y, linewidth=1.4)
+    n = len(serie.x)
+    tamanho = min(n, max(c["pontos_minimos_janela"], math.ceil(c["fracao_janela_final"] * n)))
+    if n >= 2:
+        ax.axvspan(serie.x[-tamanho], serie.x[-1], alpha=0.12, label="janela de avaliação")
+        ax.legend(fontsize=8)
+    ax.set_xlabel(serie.eixo_x)
+    ax.set_title(serie.nome)
+    ax.grid(True, alpha=0.3)
+    return _salvar(fig, caminho)
+
+
+def gerar_todos(resumo: Resumo, pasta: Path, criterios: dict | None = None) -> dict[str, list[Path]]:
+    pasta.mkdir(parents=True, exist_ok=True)
+    saida: dict[str, list[Path]] = {"residuos": [], "monitores": []}
+    r = grafico_residuos(resumo, pasta / "residuos.png")
+    if r:
+        saida["residuos"].append(r)
+    for i, serie in enumerate(resumo.monitores, start=1):
+        nome = re.sub(r"[^A-Za-z0-9._-]+", "_", serie.nome)[:60]
+        saida["monitores"].append(grafico_monitor(serie, pasta / f"monitor_{i:02d}_{nome}.png", criterios))
+    return saida
+
+
+def _salvar(fig, caminho: Path) -> Path:
+    caminho = Path(caminho)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(caminho)
+    plt.close(fig)
+    return caminho
