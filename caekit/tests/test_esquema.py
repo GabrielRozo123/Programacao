@@ -96,3 +96,14 @@ def test_filtrar(exemplos):
     assert "Queda de Pressao (Pa)" in removidos and "Vazao Entrada" in removidos
     assert [s.nome for s in resumo.monitores] == ["Vazao Saida (kg/s)"]
     assert resumo.relatorio("Vazao Entrada") is None
+
+
+def test_csv_monitor_plot_formato_real(tmp_path):
+    # cabeçalho real do STAR 2602 (gráfico criado pelo PrepararCaso via createMonitorPlot)
+    arq = tmp_path / "CAE_Vazao_Outlet_Monitor_Plot.csv"
+    arq.write_text('"Iteration","CAE Vazao Outlet Monitor: CAE Vazao Outlet Monitor (kg/s)"\n'
+                   "1501.0,10.669312169429991\n1502.0,10.669312396484065\n")
+    (s,) = esquema.ler_csv_star(arq)
+    assert esquema.eh_historico(s)
+    assert s.x == [1501.0, 1502.0] and s.y[0] == 10.669312169429991
+    assert esquema.nome_curto(s.nome) == "CAE Vazao Outlet Monitor (kg/s)"
