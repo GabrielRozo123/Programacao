@@ -18,6 +18,25 @@ Requisitos: Python 3.9+, `matplotlib`, `python-pptx`. O STAR-CCM+ só é necess�
 
 ## Uso
 
+### 0. Preparar o caso (padrão CAExperts de monitores)
+
+`caekit/macros/PrepararCaso.java` aplica a **qualquer** `.sim` (inclusive os que chegam prontos do cliente)
+os reports que o check-up e o relatório usam. Para cada contorno de entrada ou saída, identificado pelo tipo
+(Velocity/Mass Flow/Stagnation Inlet, Pressure/Flow-Split Outlet), ele cria:
+
+| Report | Tipo no STAR | Quando |
+|---|---|---|
+| `CAE Vazao <contorno>` | Mass Flow | sempre |
+| `CAE Pressao <contorno>` | Surface Average de Pressure | sempre |
+| `CAE Temperatura <contorno>` | Mass Flow Average de Temperature | se houver modelo de energia |
+
+Cada report ganha monitor e gráfico. Rodar a macro de novo não duplica nada, e reports que já existem são
+mantidos. Com dois ou mais `CAE Vazao *`, o check-up monta o **balanço de massa automaticamente**, sem
+`criterios.json` (desligue com `"balanco_automatico": false`).
+
+Fluxo: abra o caso → **Play Macro** `PrepararCaso.java` → rode as iterações → `ExtrairResumo.java`.
+Os monitores só registram dali em diante; num caso já convergido, umas 100 iterações bastam.
+
 ### 1. Extrair (no STAR-CCM+)
 
 Pela interface: **File > Macro > Play Macro...** e escolha `caekit/macros/ExtrairResumo.java`.
@@ -31,6 +50,15 @@ caekit rodar tanque.sim --dry-run          # só mostra o comando, não executa
 ```
 
 Equivale a `starccm+ -np 8 -batch ExtrairResumo.java -jvmargs -Dcaekit.saida=... tanque.sim`.
+
+Pela interface não há `-jvmargs`. Nesse caso, as mesmas opções podem ir num arquivo `caekit.properties`
+ao lado da macro (há um exemplo em `caekit/macros/caekit.properties`). O que vier por `-D` prevalece:
+
+```properties
+caekit.cenas=true
+caekit.cena_largura=1600
+caekit.cena_altura=900
+```
 Se o `starccm+` não estiver no PATH, defina `CAEKIT_STARCCM` com o caminho completo, ou use `--starccm`.
 
 | Propriedade (`-D`) | Padrão | Efeito |

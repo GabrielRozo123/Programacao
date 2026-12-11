@@ -19,7 +19,7 @@ caekit = "caekit.cli:main"
 packages = ["caekit"]
 
 [tool.setuptools.package-data]
-caekit = ["macros/*.java"]
+caekit = ["macros/*.java", "macros/*.properties"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

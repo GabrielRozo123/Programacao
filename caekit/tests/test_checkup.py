@@ -93,3 +93,20 @@ def test_criterio_desconhecido(tmp_path):
     arq.write_text('{"queda_minima_ordem": 3}')
     with pytest.raises(ValueError):
         checkup.carregar_criterios(arq)
+
+
+def test_balanco_automatico_com_reports_do_preparar_caso():
+    rels = [esquema.Relatorio("CAE Vazao Inlet", -1.0), esquema.Relatorio("CAE Vazao Outlet", 0.9995),
+            esquema.Relatorio("CAE Pressao Inlet", 101.0)]
+    (a,) = _achados(_resumo(relatorios=rels), "balanco")
+    assert a.nivel == OK and "automático" in a.mensagem
+    rels[1].valor = 0.95
+    (a,) = _achados(_resumo(relatorios=rels), "balanco")
+    assert a.nivel == PROBLEMA
+    assert _achados(_resumo(relatorios=rels), "balanco", balanco_automatico=False) == []
+
+
+def test_balanco_automatico_nao_duplica_o_configurado():
+    rels = [esquema.Relatorio("CAE Vazao Inlet", -1.0), esquema.Relatorio("CAE Vazao Outlet", 1.0)]
+    b = {"nome": "massa", "relatorios": ["CAE Vazao Inlet", "CAE Vazao Outlet"]}
+    assert len(_achados(_resumo(relatorios=rels), "balanco", balancos=[b])) == 1

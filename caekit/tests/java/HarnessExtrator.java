@@ -74,6 +74,14 @@ public class HarnessExtrator {
         public PlotSemExport() { super("Plot / Estranho"); }
     }
 
+    public static class CenaFalsa extends Nomeado {
+        public CenaFalsa() { super("Vector Scene 1"); }
+        public void printAndWait(String caminho, int mag, int largura, int altura, boolean aa, boolean transp)
+                throws IOException {
+            try (FileWriter w = new FileWriter(caminho)) { w.write("png " + largura + "x" + altura); }
+        }
+    }
+
     public static class Malha extends Nomeado {
         public Malha() { super("Volume Mesh"); }
         public long getCellCount() { return 123456L; }
@@ -101,7 +109,7 @@ public class HarnessExtrator {
                     new Relatorio("Vazao Saida", -1.249, "kg/s"), new RelatorioQueFalha());
         }
         public Gerente getPlotManager() { return new Gerente(new ResidualPlot(), new PlotSemExport()); }
-        public Gerente getSceneManager() { return new Gerente(); }
+        public Gerente getSceneManager() { return new Gerente(new CenaFalsa()); }
         public void println(String s) { System.out.println("[sim] " + s); }
         // sem getStarVersion etc.: a macro precisa tolerar a ausencia
     }

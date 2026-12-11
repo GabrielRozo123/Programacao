@@ -8,6 +8,8 @@
 // Uso em batch (uma linha):
 //   starccm+ -batch ExtrairResumo.java caso.sim -jvmargs -Dcaekit.saida=C:\projetos\caso\caekit
 // Uso na interface: File > Macro > Play Macro... (grava em ./caekit_saida, ao lado da macro)
+//   Na interface nao ha -jvmargs: as mesmas opcoes podem ir num arquivo caekit.properties
+//   ao lado da macro (ex.: caekit.cenas=true). O que vier por -D prevalece sobre o arquivo.
 //
 // Propriedades opcionais (-jvmargs -Dnome=valor):
 //   caekit.saida         pasta de saida (padrao: caekit_saida ao lado da macro)
@@ -21,8 +23,11 @@
 // vira um item em "avisos_extracao" no JSON, em vez de erro de compilacao.
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -37,6 +42,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 
 import star.common.Simulation;
@@ -52,6 +58,7 @@ public class ExtrairResumo extends StarMacro {
     @Override
     public void execute() {
         Simulation sim = getActiveSimulation();
+        carregarPropriedades(sim);
 
         String saida = System.getProperty("caekit.saida");
         if (saida == null || saida.trim().isEmpty()) {
@@ -86,6 +93,30 @@ public class ExtrairResumo extends StarMacro {
         }
         log(sim, "CAEKit: resumo gravado em " + arquivo.getAbsolutePath()
                 + " (" + avisos.size() + " aviso(s) de extracao)");
+    }
+
+    /**
+     * Le caekit.properties ao lado da macro (se existir). Permite ligar opcoes pela
+     * interface, onde nao ha -jvmargs. O que vier por -D na linha de comando prevalece.
+     */
+    private void carregarPropriedades(Simulation sim) {
+        File arquivo = new File(resolvePath("caekit.properties"));
+        if (!arquivo.isFile()) {
+            return;
+        }
+        Properties props = new Properties();
+        try (Reader r = new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8)) {
+            props.load(r);
+        } catch (Exception e) {
+            avisos.add("caekit.properties: " + descrever(e));
+            return;
+        }
+        for (String chave : props.stringPropertyNames()) {
+            if (System.getProperty(chave) == null) {
+                System.setProperty(chave, props.getProperty(chave).trim());
+            }
+        }
+        log(sim, "CAEKit: opcoes lidas de " + arquivo.getAbsolutePath());
     }
 
     // ------------------------------------------------------------------ secoes

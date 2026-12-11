@@ -34,6 +34,9 @@ CRITERIOS_PADRAO: dict = {
     "regime": "auto",
     # Balanços, ex.: [{"nome": "massa", "relatorios": ["Vazao Entrada", "Vazao Saida"], "tolerancia": 0.005}]
     "balancos": [],
+    # Balanço de massa automático com os reports "CAE Vazao *" criados pela macro PrepararCaso
+    "balanco_automatico": True,
+    "tolerancia_balanco_automatico": 0.005,
     # Contornos cujo nome indica superfícies não atribuídas
     "nomes_contorno_suspeitos": ["Default"],
     # Gráficos/séries/reports/cenas que este projeto não usa (padrões: "Nusselt*", "*Shear*")
@@ -251,9 +254,24 @@ def _regra_monitores(resumo: Resumo, c: dict, transiente: bool) -> list[Achado]:
     return achados
 
 
+PREFIXO_VAZAO = "CAE Vazao "
+
+
+def _balancos(resumo: Resumo, c: dict) -> list[dict]:
+    """Balanços configurados + o de massa automático (reports 'CAE Vazao *' do PrepararCaso)."""
+    balancos = list(c["balancos"])
+    if c["balanco_automatico"]:
+        vazoes = [r.nome for r in resumo.relatorios if r.nome.startswith(PREFIXO_VAZAO)]
+        ja_usados = {n for b in balancos for n in b.get("relatorios", [])}
+        if len(vazoes) >= 2 and not ja_usados.intersection(vazoes):
+            balancos.append({"nome": "massa (automático)", "relatorios": vazoes,
+                             "tolerancia": c["tolerancia_balanco_automatico"]})
+    return balancos
+
+
 def _regra_balancos(resumo: Resumo, c: dict) -> list[Achado]:
     achados = []
-    for balanco in c["balancos"]:
+    for balanco in _balancos(resumo, c):
         nome = balanco.get("nome", "balanço")
         nomes = balanco.get("relatorios", [])
         tolerancia = balanco.get("tolerancia", 0.005)
