@@ -114,12 +114,15 @@ def _rodar(args) -> int:
     if not args.dry_run and not sim.is_file():
         print(f"Arquivo não encontrado: {sim}", file=sys.stderr)
         return 3
-    if args.dry_run:
-        macro, opcoes = Path(args.macro), props  # só mostra; não grava nada
+    if args.dry_run:  # só mostra; não grava nada
+        macro = saida.resolve() / "_macro" / Path(args.macro).name
+        print("caekit.properties que seria gravado ao lado da macro:")
+        for chave, valor in props.items():
+            print(f"  {chave}={valor}")
     else:
-        macro, opcoes = batch.preparar_macro(args.macro, saida, props), {}
+        macro = batch.preparar_macro(args.macro, saida, props)
         print(f"Opções gravadas em {macro.parent / 'caekit.properties'}")
-    cmd = batch.montar_comando(sim, macro, opcoes, starccm=args.starccm, np=args.np,
+    cmd = batch.montar_comando(sim, macro, None, starccm=args.starccm, np=args.np,
                                extras=shlex.split(args.extra, posix=os.name != "nt"))
     print("Comando:", subprocess.list2cmdline(cmd) if os.name == "nt" else " ".join(shlex.quote(c) for c in cmd))
     if args.dry_run:
