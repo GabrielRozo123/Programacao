@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("checkup", help="avalia convergência e setup a partir do resumo extraído")
     p.add_argument("resumo", help="pasta de saída da macro ou caminho do resumo.json")
     p.add_argument("--criterios", help="JSON com critérios que sobrescrevem os padrões")
+    _args_ignorar(p)
     p.add_argument("--md", help="também grava o check-up neste arquivo Markdown")
 
     p = sub.add_parser("relatorio", help="gera apresentação .pptx com setup, convergência, resultados e check-up")
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--titulo")
     p.add_argument("--subtitulo")
     p.add_argument("--criterios")
+    _args_ignorar(p)
     _args_layout(p)
 
     p = sub.add_parser("rodar", help="roda a extração em batch no STAR-CCM+ e faz o check-up")
@@ -47,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="propriedade extra passada à macro (repetível)")
     p.add_argument("--extra", default="", help="argumentos extras para o starccm+, entre aspas")
     p.add_argument("--criterios")
+    _args_ignorar(p)
     p.add_argument("--relatorio", help="também gera este .pptx ao final")
     p.add_argument("--modelo")
     _args_layout(p)
@@ -56,14 +59,29 @@ def main(argv: list[str] | None = None) -> int:
     return {"checkup": _checkup, "relatorio": _relatorio, "rodar": _rodar}[args.comando](args)
 
 
+def _carregar(args):
+    """Resumo + critérios, já sem o que o projeto mandou ignorar."""
+    resumo = esquema.carregar(args.resumo)
+    criterios = checkup.carregar_criterios(args.criterios)
+    padroes = list(criterios.get("ignorar") or []) + list(getattr(args, "ignorar", None) or [])
+    removidos = esquema.filtrar(resumo, padroes)
+    if removidos:
+        print(f"Ignorados ({len(removidos)}): {', '.join(removidos)}", file=sys.stderr)
+    return resumo, criterios
+
+
+def _args_ignorar(p) -> None:
+    p.add_argument("--ignorar", action="append", metavar="PADRAO",
+                   help="ignora gráficos/reports/cenas com este nome (aceita *, repetível): --ignorar 'Nusselt*'")
+
+
 def _args_layout(p) -> None:
     p.add_argument("--layout-capa", help="nome do layout da capa no modelo (padrão: o do 1º slide)")
     p.add_argument("--layout-conteudo", help="nome do layout dos slides de conteúdo (padrão: o mais usado)")
 
 
 def _checkup(args) -> int:
-    resumo = esquema.carregar(args.resumo)
-    criterios = checkup.carregar_criterios(args.criterios)
+    resumo, criterios = _carregar(args)
     achados = checkup.rodar_checkup(resumo, criterios)
     texto = checkup.formatar_texto(resumo, achados)
     print(texto)
@@ -73,8 +91,7 @@ def _checkup(args) -> int:
 
 
 def _relatorio(args) -> int:
-    resumo = esquema.carregar(args.resumo)
-    criterios = checkup.carregar_criterios(args.criterios)
+    resumo, criterios = _carregar(args)
     achados = checkup.rodar_checkup(resumo, criterios)
     saida = relatorio.gerar_pptx(resumo, achados, args.saida, modelo=args.modelo, titulo=args.titulo,
                                  subtitulo=args.subtitulo, criterios=criterios,

@@ -74,3 +74,11 @@ def test_cli_codigo_de_saida(exemplos):
     assert cli.main(["checkup", str(exemplos / "tubo_convergido")]) == 0
     tanque = exemplos / "tanque_nao_convergido"
     assert cli.main(["checkup", str(tanque), "--criterios", str(tanque / "criterios.json")]) == 2
+
+
+def test_cli_ignorar(exemplos, capsys):
+    tanque = exemplos / "tanque_nao_convergido"
+    # sem o monitor de temperatura e sem o balanço de massa, sobra só ATENCAO
+    codigo = cli.main(["checkup", str(tanque), "--ignorar", "Temperatura*"])
+    assert codigo == 1
+    assert "Ignorados (2)" in capsys.readouterr().err  # monitor e report de mesmo nome

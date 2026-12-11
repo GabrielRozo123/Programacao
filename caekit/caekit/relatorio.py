@@ -86,6 +86,9 @@ def gerar_pptx(
         slide = _slide_titulo(prs, layouts.conteudo, "Resultados" + sufixo, "Reports")
         _tabela(prs, slide, ["Grandeza", "Valor", "Unidade"], bloco, larguras=(0.55, 0.25, 0.2))
 
+    for nome, img in imagens["perfis"]:
+        _slide_imagem(prs, layouts.conteudo, nome, img, "Resultados: perfis")
+
     # 5. Cenas (quando exportadas com -Dcaekit.cenas=true)
     for cena in resumo.cenas:
         _slide_imagem(prs, layouts.conteudo, cena.nome, cena.arquivo, "Cenas")

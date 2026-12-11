@@ -36,6 +36,8 @@ CRITERIOS_PADRAO: dict = {
     "balancos": [],
     # Contornos cujo nome indica superfícies não atribuídas
     "nomes_contorno_suspeitos": ["Default"],
+    # Gráficos/séries/reports/cenas que este projeto não usa (padrões: "Nusselt*", "*Shear*")
+    "ignorar": [],
 }
 
 

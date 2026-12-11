@@ -56,6 +56,7 @@ Regras atuais:
 | `monitores` | variação (máx−mín)/média na janela final de cada monitor. É o critério principal. Também alerta quando não há monitores. |
 | `balanco` | desbalanço entre reports (ex.: vazão de entrada × saída), configurado por projeto. |
 | `contornos` | contorno `Default` esquecido numa região (superfícies que ficaram com a condição padrão). |
+| (perfis) | XY plots não são avaliados: vão direto para os resultados. |
 | `extracao` | o que a macro não conseguiu ler nesta versão do STAR. |
 
 Critérios (todos opcionais; os padrões estão em `caekit/checkup.py`):
@@ -78,7 +79,21 @@ caekit relatorio tanque_caekit -o tanque.pptx --modelo PadraoCAExperts.pptx --ti
 ```
 
 O relatório contém: capa, regiões/contornos, física e malha, resíduos, um slide por monitor (com a janela de
-avaliação destacada), tabela de resultados, cenas (se exportadas) e o check-up.
+avaliação destacada), tabela de resultados, um slide por XY plot (perfis ao longo de linhas/paredes), cenas
+(se exportadas) e o check-up.
+
+**O que entra é o que existe no `.sim`.** O kit não calcula grandezas: ele exporta os plots, reports e cenas
+que o caso já tem. Cada gráfico é classificado pelo eixo x: iteração/tempo é histórico de convergência
+(resíduos e monitores), e qualquer outro eixo (posição) é perfil, que vai para Resultados sem entrar no check-up.
+
+Para deixar de fora o que o projeto não usa, sem mexer no `.sim`:
+
+```bash
+caekit relatorio saida -o rel.pptx --ignorar "Nusselt*" --ignorar "*Shear*"
+```
+
+ou, fixo para o projeto, no `criterios.json`: `{"ignorar": ["Nusselt*", "*Shear*"]}`. Os padrões aceitam `*`,
+não diferenciam maiúsculas e valem para gráficos, curvas, reports e cenas.
 
 Com `--modelo`, a identidade visual vem do `.pptx` da empresa:
 
@@ -115,17 +130,17 @@ pelo nome do método. Consequências:
 - um report que falha, ou um plot que não exporta, também vira aviso.
 
 `tests/test_macro_java.py` compila a macro com stubs e a roda contra uma simulação falsa. Isso valida a
-lógica (reflexão, JSON, CSV), **mas não os nomes reais da API**. Os métodos abaixo foram escritos de memória
-e precisam ser confirmados na primeira execução real:
+lógica (reflexão, JSON, CSV), não os nomes da API. Os nomes foram validados no STAR-CCM+ 2602 com o tutorial
+*Backward Facing Step* (0 avisos de extração); os formatos reais de CSV desse caso estão nos testes:
 
 | Dado | Métodos tentados | Confiança |
 |---|---|---|
-| regiões, contornos, continuos, reports, plots | `getRegionManager/getRegions`, `getBoundaryManager/getBoundaries`, `getObjects`, `getPresentationName` | alta |
-| valor e unidade de report | `getReportMonitorValue`, `getUnits` | alta |
-| exportar plot | `export(String, String)` / `export(String)` | média |
-| iteração e tempo | `getSimulationIterator().getCurrentIteration()`, `getSolution().getPhysicalTime()` | média |
-| tipo de contorno | `getBoundaryType()` | média |
-| nº de células | `getRepresentationManager().getObject("Volume Mesh").getCellCount()` | **baixa** |
+| regiões, contornos, continuos, reports, plots | `getRegionManager/getRegions`, `getBoundaryManager/getBoundaries`, `getObjects`, `getPresentationName` | **validado na 2602** |
+| valor e unidade de report | `getReportMonitorValue`, `getUnits` | alta (o tutorial não tinha reports) |
+| exportar plot | `export(String, String)` / `export(String)` | **validado na 2602** |
+| iteração e tempo | `getSimulationIterator().getCurrentIteration()`, `getSolution().getPhysicalTime()` | **validado na 2602** |
+| tipo de contorno | `getBoundaryType()` | **validado na 2602** |
+| nº de células | `getRepresentationManager().getObject("Volume Mesh").getCellCount()` | **validado na 2602** |
 | PNG de cena | `printAndWait(String, int, int, int, boolean, boolean)` / `(String, int, int, int)` | **baixa** |
 
 ### Primeira validação (roteiro)

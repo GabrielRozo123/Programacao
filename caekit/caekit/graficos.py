@@ -48,9 +48,33 @@ def grafico_monitor(serie: Serie, caminho: Path, criterios: dict | None = None) 
     return _salvar(fig, caminho)
 
 
-def gerar_todos(resumo: Resumo, pasta: Path, criterios: dict | None = None) -> dict[str, list[Path]]:
+def graficos_perfis(resumo: Resumo, pasta: Path) -> list[tuple[str, Path]]:
+    """Um PNG por XY plot do STAR (todas as curvas do plot juntas). Devolve (nome do plot, arquivo)."""
+    grupos: dict[str, list[Serie]] = {}
+    for serie in resumo.perfis:
+        grupos.setdefault(serie.grafico or serie.nome, []).append(serie)
+    saida = []
+    for i, (nome, series) in enumerate(grupos.items(), start=1):
+        fig, ax = plt.subplots(figsize=_TAMANHO, dpi=150)
+        for serie in series:
+            ax.plot(serie.x, serie.y, linewidth=1.4, label=serie.nome)
+        if any(min(s.y) < 0 < max(s.y) for s in series):  # ex.: tensão de cisalhamento troca de sinal
+            ax.axhline(0.0, color="0.6", linewidth=0.8)
+        ax.set_xlabel(series[0].eixo_x)
+        ax.set_title(nome)
+        ax.grid(True, alpha=0.3)
+        if len(series) > 1:
+            ax.legend(fontsize=8)
+        else:
+            ax.set_ylabel(series[0].nome)
+        arquivo = pasta / f"perfil_{i:02d}_{re.sub(r'[^A-Za-z0-9._-]+', '_', nome)[:60]}.png"
+        saida.append((nome, _salvar(fig, arquivo)))
+    return saida
+
+
+def gerar_todos(resumo: Resumo, pasta: Path, criterios: dict | None = None) -> dict[str, list]:
     pasta.mkdir(parents=True, exist_ok=True)
-    saida: dict[str, list[Path]] = {"residuos": [], "monitores": []}
+    saida: dict[str, list] = {"residuos": [], "monitores": [], "perfis": graficos_perfis(resumo, pasta)}
     r = grafico_residuos(resumo, pasta / "residuos.png")
     if r:
         saida["residuos"].append(r)
