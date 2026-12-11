@@ -82,3 +82,32 @@ def test_cli_ignorar(exemplos, capsys):
     codigo = cli.main(["checkup", str(tanque), "--ignorar", "Temperatura*"])
     assert codigo == 1
     assert "Ignorados (2)" in capsys.readouterr().err  # monitor e report de mesmo nome
+
+
+def test_rodar_ponta_a_ponta_com_star_falso(tmp_path, exemplos):
+    """'caekit rodar' com um starccm+ falso: confere o comando, o caekit.properties
+    ao lado da macro (caminho com espaço e acento) e o check-up/relatório no final."""
+    import json, os, shutil, stat, sys
+    falso = tmp_path / "starccm_falso.py"
+    falso.write_text(
+        f"#!{sys.executable}\n"
+        "import sys, shutil, pathlib, json\n"
+        "a = sys.argv[1:]\n"
+        "macro = pathlib.Path(a[a.index('-batch') + 1])\n"
+        "assert '-jvmargs' not in a and a[-1].endswith('.sim')\n"
+        "props = dict(l.split('=', 1) for l in (macro.parent / 'caekit.properties').read_text(encoding='utf-8').splitlines()\n"
+        "             if l and not l.startswith('#'))\n"
+        "saida = pathlib.Path(props['caekit.saida'].encode().decode('unicode_escape'))\n"
+        f"shutil.copytree({str(exemplos / 'tubo_convergido')!r}, saida, dirs_exist_ok=True)\n"
+    )
+    falso.chmod(falso.stat().st_mode | stat.S_IEXEC)
+    pasta = tmp_path / "Área de Trabalho"
+    pasta.mkdir()
+    sim = pasta / "caso 1.sim"
+    sim.write_text("")
+    rel = tmp_path / "rel.pptx"
+    codigo = cli.main(["rodar", str(sim), "--starccm", str(falso), "--relatorio", str(rel)])
+    saida = pasta / "caso 1_caekit"
+    assert codigo == 0
+    assert (saida / "_macro" / "ExtrairResumo.java").is_file()
+    assert (saida / "checkup.md").is_file() and rel.is_file()

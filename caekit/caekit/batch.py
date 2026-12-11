@@ -8,6 +8,7 @@ e a macro lê os parâmetros com System.getProperty("nome").
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Optional
@@ -17,8 +18,41 @@ MACRO_EXTRACAO = MACROS / "ExtrairResumo.java"
 
 
 def executavel_padrao() -> str:
-    """Caminho do starccm+: variável CAEKIT_STARCCM, senão o do PATH."""
-    return os.environ.get("CAEKIT_STARCCM", "starccm+")
+    """Caminho do starccm+: variável CAEKIT_STARCCM, senão o do PATH.
+
+    No Windows o lançador é starccm+.bat: o subprocess não o acha pelo nome
+    sozinho, então resolvemos com shutil.which (que respeita o PATHEXT)."""
+    nome = os.environ.get("CAEKIT_STARCCM", "starccm+")
+    return shutil.which(nome) or nome
+
+
+def _escapar_propriedade(texto: str) -> str:
+    """Escapa um valor para o formato .properties do Java (barra invertida, não-ASCII)."""
+    saida = []
+    for ch in texto:
+        if ch == "\\":
+            saida.append("\\\\")
+        elif ord(ch) > 126:
+            saida.append(f"\\u{ord(ch):04x}")
+        else:
+            saida.append(ch)
+    return "".join(saida)
+
+
+def preparar_macro(macro: str | Path, pasta: Path, propriedades: dict[str, str]) -> Path:
+    """Copia a macro para pasta/_macro com um caekit.properties ao lado.
+
+    A macro lê o caekit.properties da pasta dela (resolvePath). Assim os parâmetros
+    não passam pela linha de comando: nada de -jvmargs repetido nem aspas quebrando
+    caminhos com espaço ou acento ("Área de Trabalho") no Windows."""
+    destino = pasta / "_macro"
+    destino.mkdir(parents=True, exist_ok=True)
+    copia = destino / Path(macro).name
+    shutil.copyfile(macro, copia)
+    linhas = ["# gerado pelo caekit rodar"]
+    linhas += [f"{chave}={_escapar_propriedade(str(valor))}" for chave, valor in propriedades.items()]
+    (destino / "caekit.properties").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    return copia
 
 
 def montar_comando(

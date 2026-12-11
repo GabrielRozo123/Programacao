@@ -8,7 +8,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -109,15 +111,21 @@ def _rodar(args) -> int:
     for item in args.props:
         chave, _, valor = item.partition("=")
         props[chave] = valor
-    cmd = batch.montar_comando(sim, args.macro, props, starccm=args.starccm, np=args.np,
-                               extras=shlex.split(args.extra))
-    print("Comando:", " ".join(shlex.quote(c) for c in cmd))
+    if not args.dry_run and not sim.is_file():
+        print(f"Arquivo não encontrado: {sim}", file=sys.stderr)
+        return 3
+    if args.dry_run:
+        macro, opcoes = Path(args.macro), props  # só mostra; não grava nada
+    else:
+        macro, opcoes = batch.preparar_macro(args.macro, saida, props), {}
+        print(f"Opções gravadas em {macro.parent / 'caekit.properties'}")
+    cmd = batch.montar_comando(sim, macro, opcoes, starccm=args.starccm, np=args.np,
+                               extras=shlex.split(args.extra, posix=os.name != "nt"))
+    print("Comando:", subprocess.list2cmdline(cmd) if os.name == "nt" else " ".join(shlex.quote(c) for c in cmd))
     if args.dry_run:
         return 0
 
-    if not sim.is_file():
-        print(f"Arquivo não encontrado: {sim}", file=sys.stderr)
-        return 3
+    print("Rodando o STAR-CCM+ em batch (pode levar alguns minutos)...", flush=True)
     log = saida / "starccm_batch.log"
     codigo = batch.rodar(cmd, log)
     if codigo != 0 or not (saida / "resumo.json").is_file():

@@ -49,7 +49,10 @@ caekit rodar C:\projetos\tanque\tanque.sim --np 8 --relatorio tanque.pptx
 caekit rodar tanque.sim --dry-run          # só mostra o comando, não executa
 ```
 
-Equivale a `starccm+ -np 8 -batch ExtrairResumo.java -jvmargs -Dcaekit.saida=... tanque.sim`.
+Equivale a `starccm+ -np 8 -batch <saida>\_macro\ExtrairResumo.java tanque.sim`. O `rodar` copia a macro
+para `<saida>/_macro/` com um `caekit.properties` ao lado (pasta de saída, cenas, `-D` extras). Assim nenhum
+parâmetro passa por `-jvmargs`, e caminhos com espaço ou acento (`Área de Trabalho`, OneDrive) não quebram
+o comando no Windows. O log do STAR fica em `<saida>/starccm_batch.log`.
 
 Pela interface não há `-jvmargs`. Nesse caso, as mesmas opções podem ir num arquivo `caekit.properties`
 ao lado da macro (há um exemplo em `caekit/macros/caekit.properties`). O que vier por `-D` prevalece:
