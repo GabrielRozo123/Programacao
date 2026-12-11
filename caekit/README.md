@@ -79,7 +79,19 @@ caekit relatorio tanque_caekit -o tanque.pptx --modelo PadraoCAExperts.pptx --ti
 
 O relatório contém: capa, regiões/contornos, física e malha, resíduos, um slide por monitor (com a janela de
 avaliação destacada), tabela de resultados, cenas (se exportadas) e o check-up.
-Com `--modelo`, os layouts e a identidade visual vêm do `.pptx` da empresa (os slides do modelo são descartados).
+
+Com `--modelo`, a identidade visual vem do `.pptx` da empresa:
+
+- a **capa** usa o layout do 1º slide do modelo;
+- o **conteúdo** usa o layout com título mais usado nos demais slides (contado pelo nome, porque o mesmo
+  layout costuma existir em vários slide masters);
+- uma faixa de texto logo abaixo do título, se o layout tiver, recebe o nome da seção (Setup, Convergência...);
+- os slides do modelo são descartados, menos os de encerramento ("Obrigado!", "Dúvidas?"). Esses vão para o
+  fim e ficam visíveis, mesmo que estejam ocultos no modelo.
+
+Se a escolha automática não servir, indique os layouts pelo nome com `--layout-capa "1-CAPA"` e
+`--layout-conteudo "1_Free Content"`. Um nome errado gera erro com a lista dos layouts disponíveis.
+O modelo da empresa **não** fica no repositório: aponte para o arquivo na rede ou no SharePoint.
 
 ## Exemplos para demonstração
 

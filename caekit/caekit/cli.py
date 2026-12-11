@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--titulo")
     p.add_argument("--subtitulo")
     p.add_argument("--criterios")
+    _args_layout(p)
 
     p = sub.add_parser("rodar", help="roda a extração em batch no STAR-CCM+ e faz o check-up")
     p.add_argument("sim", help="arquivo .sim")
@@ -48,10 +49,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--criterios")
     p.add_argument("--relatorio", help="também gera este .pptx ao final")
     p.add_argument("--modelo")
+    _args_layout(p)
     p.add_argument("--dry-run", action="store_true", help="só mostra o comando")
 
     args = parser.parse_args(argv)
     return {"checkup": _checkup, "relatorio": _relatorio, "rodar": _rodar}[args.comando](args)
+
+
+def _args_layout(p) -> None:
+    p.add_argument("--layout-capa", help="nome do layout da capa no modelo (padrão: o do 1º slide)")
+    p.add_argument("--layout-conteudo", help="nome do layout dos slides de conteúdo (padrão: o mais usado)")
 
 
 def _checkup(args) -> int:
@@ -70,7 +77,8 @@ def _relatorio(args) -> int:
     criterios = checkup.carregar_criterios(args.criterios)
     achados = checkup.rodar_checkup(resumo, criterios)
     saida = relatorio.gerar_pptx(resumo, achados, args.saida, modelo=args.modelo, titulo=args.titulo,
-                                 subtitulo=args.subtitulo, criterios=criterios)
+                                 subtitulo=args.subtitulo, criterios=criterios,
+                                 layout_capa=args.layout_capa, layout_conteudo=args.layout_conteudo)
     print(f"Relatório gravado em {saida}")
     return 0
 
