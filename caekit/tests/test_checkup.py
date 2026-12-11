@@ -50,6 +50,20 @@ def test_monitor_niveis():
     assert niveis == [OK, ATENCAO, PROBLEMA]
 
 
+def test_monitor_com_media_perto_de_zero():
+    # sustentação de corpo simétrico: partiu de 50, hoje oscila em ±1e-4 em torno de 0
+    sustentacao = _serie("Lift", lambda i: 50 * math.exp(-i / 50) + 1e-4 * math.sin(i))
+    zerado = _serie("Pressao saida", lambda i: 0.0)
+    a, b = _achados(_resumo(monitores=[sustentacao, zerado]), "monitores")
+    assert a.nivel == OK and "maior |valor|" in a.mensagem
+    assert b.nivel == OK
+
+
+def test_variacao_minuscula_nao_aparece_como_zero():
+    (a,) = _achados(_resumo(monitores=[_serie("T", lambda i: 300 + 1e-8 * math.sin(i))]), "monitores")
+    assert "0.00%" not in a.mensagem and "e-" in a.mensagem
+
+
 def test_sem_monitores_alerta():
     (a,) = _achados(_resumo(), "monitores")
     assert a.nivel == ATENCAO

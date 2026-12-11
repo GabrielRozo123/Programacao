@@ -41,11 +41,28 @@ def grafico_monitor(serie: Serie, caminho: Path, criterios: dict | None = None) 
     tamanho = min(n, max(c["pontos_minimos_janela"], math.ceil(c["fracao_janela_final"] * n)))
     if n >= 2:
         ax.axvspan(serie.x[-tamanho], serie.x[-1], alpha=0.12, label="janela de avaliação")
+        _faixa_tolerancia(ax, serie.y, serie.y[-tamanho:], c["variacao_monitor_max"])
         ax.legend(fontsize=8)
+    # sem o "1e-7 + 1.0669e1" do matplotlib: o cliente lê o valor direto no eixo
+    ax.ticklabel_format(axis="y", useOffset=False, style="plain")
     ax.set_xlabel(serie.eixo_x)
     ax.set_title(serie.nome)
     ax.grid(True, alpha=0.3)
     return _salvar(fig, caminho)
+
+
+def _faixa_tolerancia(ax, ys: list[float], janela: list[float], tolerancia: float) -> None:
+    """Faixa ±tolerância em torno da média final. Se a curva inteira cabe na faixa, o eixo
+    mostra a faixa: uma linha reta dentro dela é a leitura correta ("convergiu"), em vez de
+    ampliar ruído de 1e-8 até ocupar o gráfico todo."""
+    media = sum(janela) / len(janela)
+    meia = tolerancia * abs(media)
+    if meia <= 0:
+        return
+    ax.axhspan(media - meia, media + meia, color="tab:green", alpha=0.08,
+               label=f"média final ±{tolerancia:.0%}")
+    if max(ys) - min(ys) < 2 * meia:
+        ax.set_ylim(media - 1.25 * meia, media + 1.25 * meia)
 
 
 def graficos_perfis(resumo: Resumo, pasta: Path) -> list[tuple[str, Path]]:

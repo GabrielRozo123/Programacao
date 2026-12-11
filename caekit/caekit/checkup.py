@@ -235,9 +235,16 @@ def _regra_monitores(resumo: Resumo, c: dict, transiente: bool) -> list[Achado]:
                 )
             )
             continue
-        variacao = amplitude / abs(media) if abs(media) > 1e-30 else amplitude
+        # Média ~0 (ex.: pressão manométrica na saída, sustentação de corpo simétrico):
+        # a variação relativa à média explode; normaliza pelo maior |valor| do histórico.
+        pico = max(abs(y) for y in serie.y)
+        perto_de_zero = abs(media) < 1e-3 * pico
+        escala = pico if perto_de_zero else abs(media)
+        variacao = amplitude / escala if escala > 1e-30 else amplitude
         tolerancia = c["variacao_monitor_max"]
-        texto = f"'{serie.nome}': variação de {variacao:.2%} na janela final (média {media:.4g})."
+        referencia = "do maior |valor| do histórico" if perto_de_zero else "da média"
+        texto = (f"'{serie.nome}': variação de {_fmt_pct(variacao)} {referencia} na janela final "
+                 f"(média {media:.4g}).")
         if variacao <= tolerancia:
             achados.append(Achado(OK, "monitores", texto))
         elif variacao <= 5 * tolerancia:
@@ -286,7 +293,7 @@ def _regra_balancos(resumo: Resumo, c: dict) -> list[Achado]:
             achados.append(Achado(INFO, "balanco", f"Balanço de {nome}: todos os fluxos são zero."))
             continue
         desbalanco = abs(sum(valores)) / escala
-        valor = f"{desbalanco:.3%}" if desbalanco >= 1e-5 else f"{desbalanco * 100:.1e}%"
+        valor = _fmt_pct(desbalanco, casas=3)
         texto = f"Balanço de {nome}: desbalanço de {valor} (tolerância {tolerancia:.2%})."
         if desbalanco <= tolerancia:
             achados.append(Achado(OK, "balanco", texto))
@@ -326,6 +333,13 @@ def _inclinacao(xs: list[float], ys: list[float]) -> float:
     if sxx == 0:
         return 0.0
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+
+
+def _fmt_pct(fracao: float, casas: int = 2) -> str:
+    """Percentual legível também para valores minúsculos (3.2e-08% em vez de 0.00%)."""
+    if fracao == 0 or abs(fracao) >= 10 ** -(casas + 2):
+        return f"{fracao:.{casas}%}"
+    return f"{fracao * 100:.1e}%"
 
 
 def _fmt_int(valor) -> str:

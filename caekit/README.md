@@ -164,12 +164,14 @@ lógica (reflexão, JSON, CSV), não os nomes da API. Os nomes foram validados n
 | Dado | Métodos tentados | Confiança |
 |---|---|---|
 | regiões, contornos, continuos, reports, plots | `getRegionManager/getRegions`, `getBoundaryManager/getBoundaries`, `getObjects`, `getPresentationName` | **validado na 2602** |
-| valor e unidade de report | `getReportMonitorValue`, `getUnits` | alta (o tutorial não tinha reports) |
+| valor e unidade de report | `getReportMonitorValue`, `getUnits` | **validado na 2602** (reports do PrepararCaso) |
 | exportar plot | `export(String, String)` / `export(String)` | **validado na 2602** |
 | iteração e tempo | `getSimulationIterator().getCurrentIteration()`, `getSolution().getPhysicalTime()` | **validado na 2602** |
 | tipo de contorno | `getBoundaryType()` | **validado na 2602** |
 | nº de células | `getRepresentationManager().getObject("Volume Mesh").getCellCount()` | **validado na 2602** |
-| PNG de cena | `printAndWait(String, int, int, int, boolean, boolean)` / `(String, int, int, int)` | **baixa** |
+| PNG de cena | `printAndWait(String, int, int, int, boolean, boolean)` / `(String, int, int, int)` | **validado na 2602** |
+| reports do PrepararCaso | `MassFlowReport`, `AreaAverageReport`, `MassFlowAverageReport`, `setObjects`, `setFieldFunction` | **validado na 2602** |
+| monitor + gráfico | `createMonitorAndPlot` (cria só o monitor) + `createMonitorPlot` | **validado na 2602** (gera *Legacy Monitor plot*: funciona e exporta CSV) |
 
 ### Primeira validação (roteiro)
 
