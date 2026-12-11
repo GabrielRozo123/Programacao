@@ -74,11 +74,12 @@ def _preparar(classes, energia: bool):
     linhas = _java(classes, "HarnessPreparar", str(energia).lower()).splitlines()
     reports = [l.split("|")[1:] for l in linhas if l.startswith("REPORT|")]
     monitores = [l.split("|")[1] for l in linhas if l.startswith("MONITOR|")]
-    return reports, monitores, "\n".join(linhas)
+    graficos = [l.split("|")[1:] for l in linhas if l.startswith("PLOT|")]
+    return reports, monitores, graficos, "\n".join(linhas)
 
 
 def test_preparar_caso_com_energia(classes):
-    reports, monitores, log = _preparar(classes, energia=True)
+    reports, monitores, graficos, log = _preparar(classes, energia=True)
     nomes = [r[1] for r in reports]
     # 'Outlet' existe nas duas regiões: o rótulo ganha o nome da região
     assert nomes == [
@@ -90,13 +91,15 @@ def test_preparar_caso_com_energia(classes):
     assert tipos["CAE Vazao Inlet"] == ("MassFlowReport", "Inlet", "null")
     assert tipos["CAE Pressao Inlet"] == ("AreaAverageReport", "Inlet", "Pressure")
     assert tipos["CAE Temperatura Fluido Outlet"] == ("MassFlowAverageReport", "Outlet", "Temperature")
-    assert monitores == nomes  # um monitor + gráfico por report, sem duplicar na 2ª execução
+    assert monitores == nomes  # um monitor por report, sem duplicar na 2ª execução
+    # createMonitorAndPlot não criou gráfico: a macro cria e nomeia um por monitor
+    assert graficos == [[f"{n} Monitor Plot", f"{n} Monitor"] for n in nomes]
     assert "ja existiam (mantidos)" in log
     assert "AVISO" not in log
 
 
 def test_preparar_caso_sem_energia(classes):
-    reports, _, log = _preparar(classes, energia=False)
+    reports, _, _, log = _preparar(classes, energia=False)
     assert len(reports) == 6
     assert not any(r[1].startswith("CAE Temperatura") for r in reports)
     assert "sem modelo de energia" in log

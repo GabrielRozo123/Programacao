@@ -6,10 +6,11 @@
 //   CAE Pressao <contorno>      pressao media na area         (AreaAverageReport de Pressure)
 //   CAE Temperatura <contorno>  temperatura media na vazao    (MassFlowAverageReport de Temperature)
 //                               -> so se houver modelo de energia
-// e, para cada report, o monitor e o grafico de monitor (Create Monitor and Plot).
+// e, para cada report, o monitor ("<report> Monitor") e o grafico ("<report> Monitor Plot").
 //
 // O prefixo "CAE Vazao" faz o check-up montar o balanco de massa automaticamente.
-// Reports que ja existem com o mesmo nome sao mantidos (rodar duas vezes nao duplica).
+// Reports que ja existem com o mesmo nome sao mantidos (rodar duas vezes nao duplica);
+// se faltar o monitor ou o grafico de um report existente, eles sao criados.
 //
 // Uso: File > Macro > Play Macro... (ou starccm+ -batch PrepararCaso.java caso.sim)
 // Depois rode algumas iteracoes para os monitores terem historico.
@@ -47,6 +48,7 @@ public class PrepararCaso extends StarMacro {
     private final List<String> avisos = new ArrayList<>();
     private final List<String> criados = new ArrayList<>();
     private final List<String> existentes = new ArrayList<>();
+    private final List<String> graficosCriados = new ArrayList<>();
 
     @Override
     public void execute() {
@@ -93,6 +95,9 @@ public class PrepararCaso extends StarMacro {
         if (!existentes.isEmpty()) {
             log(sim, "CAEKit: ja existiam (mantidos): " + existentes);
         }
+        if (!graficosCriados.isEmpty()) {
+            log(sim, "CAEKit: " + graficosCriados.size() + " grafico(s) de monitor criado(s): " + graficosCriados);
+        }
         if (!energia) {
             log(sim, "CAEKit: sem modelo de energia: reports de temperatura nao criados.");
         }
@@ -135,11 +140,11 @@ public class PrepararCaso extends StarMacro {
 
     private void criarRelatorio(Simulation sim, String nome, String classe, String campo, Object contorno) {
         Object gerente = chamar(sim, "getReportManager");
-        for (Object r : lista(chamarPrimeiro(gerente, "getObjects"))) {
-            if (nome.equals(nome(r))) {
-                existentes.add(nome);
-                return;
-            }
+        Object existente = acharPorNome(gerente, nome);
+        if (existente != null) {
+            existentes.add(nome);
+            garantirMonitorEGrafico(sim, existente, nome); // repara casos preparados por versao antiga
+            return;
         }
         Class<?> tipo = carregarClasse(classe);
         if (tipo == null) {
@@ -163,12 +168,54 @@ public class PrepararCaso extends StarMacro {
         if (!ok) {
             avisos.add(nome + ": nao foi possivel selecionar o contorno '" + nome(contorno) + "'");
         }
-        Object vetor = vetorNeo(report);
-        Object monitores = chamar(sim, "getMonitorManager");
-        if (vetor == null || !tentar(monitores, "createMonitorAndPlot", vetor, true, "%1$s Plot")) {
-            avisos.add(nome + ": report criado, mas o monitor/grafico nao (crie pelo menu do report)");
-        }
         criados.add(nome);
+        garantirMonitorEGrafico(sim, report, nome);
+    }
+
+    /**
+     * Garante "<report> Monitor" e "<report> Monitor Plot". Validado no STAR 2502:
+     * createMonitorAndPlot criou o monitor mas nenhum grafico, por isso o grafico e
+     * conferido e, se faltar, criado com createMonitorPlot.
+     */
+    private void garantirMonitorEGrafico(Simulation sim, Object report, String nome) {
+        Object monitores = chamar(sim, "getMonitorManager");
+        String nomeMonitor = nome + " Monitor";
+        Object monitor = acharPorNome(monitores, nomeMonitor);
+        if (monitor == null) {
+            Object vetor = vetorNeo(report);
+            if (vetor != null) {
+                tentar(monitores, "createMonitorAndPlot", vetor, true, "%1$s Plot");
+            }
+            monitor = acharPorNome(monitores, nomeMonitor);
+        }
+        if (monitor == null) {
+            avisos.add(nome + ": monitor nao criado (crie pelo menu do report: Create Monitor and Plot)");
+            return;
+        }
+        Object graficos = chamar(sim, "getPlotManager");
+        String nomeGrafico = nomeMonitor + " Plot";
+        if (acharPorNome(graficos, nomeGrafico) != null) {
+            return;
+        }
+        Object vetor = vetorNeo(monitor);
+        Object grafico = vetor == null ? null : chamarOpcional(graficos, "createMonitorPlot", vetor, nomeGrafico);
+        if (grafico == null) {
+            avisos.add(nome + ": monitor ok, mas o grafico do monitor nao foi criado");
+            return;
+        }
+        if (!nomeGrafico.equals(nome(grafico))) {
+            tentar(grafico, "setPresentationName", nomeGrafico);
+        }
+        graficosCriados.add(nomeGrafico);
+    }
+
+    private Object acharPorNome(Object gerente, String nome) {
+        for (Object o : lista(chamarPrimeiro(gerente, "getObjects"))) {
+            if (nome.equals(nome(o))) {
+                return o;
+            }
+        }
+        return null;
     }
 
     private Object vetorNeo(Object... itens) {

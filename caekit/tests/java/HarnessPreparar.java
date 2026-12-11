@@ -57,16 +57,38 @@ public class HarnessPreparar {
         public Object getFunction(String nome) { return new Nomeado(nome); }
     }
 
-    public static class GerenteMonitores {
+    /** Como observado no STAR 2502: createMonitorAndPlot cria o monitor, mas nenhum grafico. */
+    public static class GerenteMonitores extends Gerente {
         public final List<String> criados = new ArrayList<>();
         public void createMonitorAndPlot(NeoObjectVector v, boolean comPlot, String formato) {
-            for (Object o : v.itens) criados.add(((Report) o).getPresentationName());
+            for (Object o : v.itens) {
+                String nome = ((Report) o).getPresentationName();
+                criados.add(nome);
+                objetos.add(new Nomeado(nome + " Monitor"));
+            }
+        }
+    }
+
+    public static class Grafico {
+        private String nome = "Monitor Plot 1";
+        public final Object[] monitores;
+        Grafico(Object[] monitores) { this.monitores = monitores; }
+        public String getPresentationName() { return nome; }
+        public void setPresentationName(String n) { nome = n; }
+    }
+
+    public static class GerenteGraficos extends Gerente {
+        public Grafico createMonitorPlot(NeoObjectVector v, String nome) {
+            Grafico g = new Grafico(v.itens);  // ignora o nome, para testar o setPresentationName
+            objetos.add(g);
+            return g;
         }
     }
 
     public static class SimFalsa extends Simulation {
         final GerenteReports reports = new GerenteReports();
         final GerenteMonitores monitores = new GerenteMonitores();
+        final GerenteGraficos graficos = new GerenteGraficos();
         final boolean energia;
         SimFalsa(boolean energia) { this.energia = energia; }
         public Gerente getRegionManager() {
@@ -79,6 +101,7 @@ public class HarnessPreparar {
         public GerenteReports getReportManager() { return reports; }
         public GerenteCampos getFieldFunctionManager() { return new GerenteCampos(); }
         public GerenteMonitores getMonitorManager() { return monitores; }
+        public GerenteGraficos getPlotManager() { return graficos; }
         public void println(String s) { System.out.println("[sim] " + s); }
     }
 
@@ -94,5 +117,9 @@ public class HarnessPreparar {
             System.out.println("REPORT|" + r.getClass().getSimpleName() + "|" + r.getPresentationName() + "|" + alvo + "|" + campo);
         }
         for (String m : sim.monitores.criados) System.out.println("MONITOR|" + m);
+        for (Object o : sim.graficos.objetos) {
+            Grafico g = (Grafico) o;
+            System.out.println("PLOT|" + g.getPresentationName() + "|" + ((Nomeado) g.monitores[0]).getPresentationName());
+        }
     }
 }

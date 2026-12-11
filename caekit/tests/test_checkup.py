@@ -100,6 +100,9 @@ def test_balanco_automatico_com_reports_do_preparar_caso():
             esquema.Relatorio("CAE Pressao Inlet", 101.0)]
     (a,) = _achados(_resumo(relatorios=rels), "balanco")
     assert a.nivel == OK and "automático" in a.mensagem
+    rels[1].valor = 1.0 - 4e-10  # como no tutorial real: não pode aparecer como "0.000%"
+    (a,) = _achados(_resumo(relatorios=rels), "balanco")
+    assert "e-08%" in a.mensagem
     rels[1].valor = 0.95
     (a,) = _achados(_resumo(relatorios=rels), "balanco")
     assert a.nivel == PROBLEMA

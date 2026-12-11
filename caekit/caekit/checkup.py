@@ -286,7 +286,8 @@ def _regra_balancos(resumo: Resumo, c: dict) -> list[Achado]:
             achados.append(Achado(INFO, "balanco", f"Balanço de {nome}: todos os fluxos são zero."))
             continue
         desbalanco = abs(sum(valores)) / escala
-        texto = f"Balanço de {nome}: desbalanço de {desbalanco:.3%} (tolerância {tolerancia:.2%})."
+        valor = f"{desbalanco:.3%}" if desbalanco >= 1e-5 else f"{desbalanco * 100:.1e}%"
+        texto = f"Balanço de {nome}: desbalanço de {valor} (tolerância {tolerancia:.2%})."
         if desbalanco <= tolerancia:
             achados.append(Achado(OK, "balanco", texto))
         else:

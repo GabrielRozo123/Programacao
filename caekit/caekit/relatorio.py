@@ -94,7 +94,8 @@ def gerar_pptx(
         _slide_imagem(prs, layouts.conteudo, cena.nome, cena.arquivo, "Cenas")
 
     # 6. Check-up
-    relevantes = [a for a in achados if a.nivel != OK] or achados
+    # mostra o que precisa de atenção + os balanços (evidência importante mesmo quando OK)
+    relevantes = [a for a in achados if a.nivel != OK or a.regra == "balanco"] or achados
     relevantes = sorted(relevantes, key=lambda a: -GRAVIDADE[a.nivel])
     linhas_chk = [[a.nivel, a.regra, a.mensagem] for a in relevantes]
     for i, bloco in enumerate(_blocos(linhas_chk) or [[]]):
