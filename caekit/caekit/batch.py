@@ -78,9 +78,22 @@ def montar_comando(
     return cmd
 
 
+def linha_windows_bat(cmd: list[str]) -> str:
+    """Linha para rodar um .bat no Windows com argumentos entre aspas.
+
+    O subprocess entrega .bat ao cmd.exe, que com mais de um par de aspas remove a
+    primeira e a última da linha inteira: "C:\\Program Files\\...\\starccm+.bat" -batch
+    "C:\\Projetos\\Cliente X\\caso.sim" quebra. Com /s e um par extra de aspas em volta,
+    o cmd remove só esse par e o resto chega intacto."""
+    return f'cmd.exe /d /s /c "{subprocess.list2cmdline(cmd)}"'
+
+
 def rodar(cmd: list[str], log: Path) -> int:
     """Roda o comando gravando stdout/stderr no log; devolve o código de saída."""
     log.parent.mkdir(parents=True, exist_ok=True)
+    alvo: list[str] | str = cmd
+    if os.name == "nt" and cmd[0].lower().endswith((".bat", ".cmd")):
+        alvo = linha_windows_bat(cmd)
     with open(log, "w", encoding="utf-8", errors="replace") as f:
-        processo = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT)
+        processo = subprocess.run(alvo, stdout=f, stderr=subprocess.STDOUT)
     return processo.returncode

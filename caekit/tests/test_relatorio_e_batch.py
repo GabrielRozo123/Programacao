@@ -111,3 +111,11 @@ def test_rodar_ponta_a_ponta_com_star_falso(tmp_path, exemplos):
     assert codigo == 0
     assert (saida / "_macro" / "ExtrairResumo.java").is_file()
     assert (saida / "checkup.md").is_file() and rel.is_file()
+
+
+def test_linha_windows_bat_preserva_aspas():
+    cmd = [r"C:\Program Files\Siemens\x\starccm+.bat", "-batch", r"C:\Projetos\Cliente X\_macro\M.java",
+           r"C:\Projetos\Cliente X\caso.sim"]
+    linha = batch.linha_windows_bat(cmd)
+    assert linha.startswith('cmd.exe /d /s /c ""C:\\Program Files') and linha.endswith('caso.sim""')
+    assert '"C:\\Projetos\\Cliente X\\caso.sim"' in linha

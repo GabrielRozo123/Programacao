@@ -129,10 +129,10 @@ def _rodar(args) -> int:
         return 0
 
     print("Rodando o STAR-CCM+ em batch (pode levar alguns minutos)...", flush=True)
-    log = saida / "starccm_batch.log"
-    codigo = batch.rodar(cmd, log)
+    print(f"Log do STAR (abra para acompanhar): {saida / 'starccm_batch.log'}", flush=True)
+    codigo = batch.rodar(cmd, saida / "starccm_batch.log")
     if codigo != 0 or not (saida / "resumo.json").is_file():
-        print(f"O STAR-CCM+ terminou com código {codigo}. Veja o log: {log}", file=sys.stderr)
+        print(f"O STAR-CCM+ terminou com código {codigo}. Veja o log: {saida / 'starccm_batch.log'}", file=sys.stderr)
         return 3
 
     args.resumo, args.md = str(saida), str(saida / "checkup.md")
