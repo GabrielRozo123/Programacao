@@ -50,7 +50,7 @@ separador (·)**. Separar com vírgula, ponto final ou quebra de linha.
 | L12 | ✅ ENE e Leste rodados (normal, emergência e Leste fraco); V3 estável segue no L6 | — |
 | L13 | Documento da LD com janelas, venezianas e de onde cada exaustor puxa (Marcus procurando, 17/11). Pontos de vazamento internos aprovados: geradores, tubulação de O₃, PSVs | Marcus |
 | L16 | ✅ Respondido em 07/12: alarmes 0,2 / 0,5 / 1,0 ppm, alívio de 2 300 kg/h por até 30 min, foco no piso das prensas. Falta só a LD dar números para os vazamentos menores (ou aceitar a faixa que propusermos) | Gabriel / Cliente |
-| L17 | **Transiente de 30 min** pedido pela LD (07/12): escoamento congelado e só o O₃ no tempo, ENE e Leste fraco. Decidir com o Marcus se entra no escopo e como tratar o alcance além da borda de 600 m (domínio maior ou régua gaussiana) | Marcus / Gabriel |
+| L17 | **Transiente de 30 min** pedido pela LD (07/12): escoamento congelado e só o O₃ no tempo, ENE e Leste fraco. **Marcus (14/12): domínio fica com 600 m, o foco é a área habitada**; no relatório, só registrar que a pluma do alívio pleno passa da borda | Gabriel |
 | L15 | Planos verticais: ✅ Leste fraco (3 cortes de O₃, vista 3D e corte de velocidade na boca da 930, na apresentação). Falta o **ENE** para o relatório | Gabriel |
 | L14 | **Altura das descargas dos exaustores:** e-mail de 09/11 diz 10 m, o 3D de 16/11 dá ~6 m (o modelo usa 6 m, conservador). Perguntado no slide de pendências da reunião de 23/11 | Cliente |
 
