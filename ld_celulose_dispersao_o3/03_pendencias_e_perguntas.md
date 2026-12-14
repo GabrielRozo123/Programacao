@@ -224,10 +224,31 @@ valor (conservador: descarga mais baixa chega mais concentrada ao chão). Confir
 - Continuam em aberto: os 2 300 kg/h com os 10 pontos abertos; documento de aberturas e tomadas (L13); altura das descargas
   (L14); tomadas do ar-condicionado da SDCD e do CCM (L11); decisão sobre o modelo interno.
 
+## 📥 Respostas da LD — 07/12 (e-mail do Brenno, "FUP Estudo de Dispersão de Ozônio 2")
+O e-mail de 23/11 não chegou à LD por limite de tamanho; o Brenno repassou o texto com as respostas.
+- **Alarmes (8 sensores dentro do prédio de geração de O₃, em ppm):** exaustores 910/920 ligam acima de **0,2 ppm**;
+  em **0,5 ppm** abre uma contagem de **30 min** para o intertravamento da geração; acima de **1,0 ppm** o intertravamento
+  atua na hora. O "1,2" da reunião era essa sequência de alarmes.
+- **Intertravamento:** a planta entra em purga e o gás é absorvido pelo sistema; se o consumo para, abrem as válvulas de
+  alívio **1219-HS-0433 e HS-0483** para a chaminé. A parada da planta vem depois da purga.
+- **Alívio:** manter **2 300 kg/h por até 30 min**.
+- **Vazamentos menores:** sem valores. Prioridade declarada: **piso das prensas**, onde há mais atividade e trânsito de
+  pessoas (receptores Prensas piso, E3 e E4; ventos ENE e Leste).
+- **Pedido novo: simulação transiente** de um vazamento de 30 min, para dimensionar o alcance da pluma e as concentrações.
+- Sem resposta sobre: modelo interno, documento de aberturas (L13), altura das descargas (L14), tomadas do
+  ar-condicionado (L11), norte da estação (L3).
+
+**Leitura (14/12):** os alarmes limitam a concentração da sala a cerca de 1 ppm. Com a sala a 1 ppm e a emergência
+ligada (17,3 ppm por g/s → 0,058 g/s), o ar dos exaustores chega aos receptores com no máximo ~0,03 ppm (E5/E6 com ENE);
+nas prensas e na SDCD com Leste, ~0,013 a 0,015 ppm. Antes do alarme (sala a 0,2 ppm, só 930/940), ~0,001 a 0,006 ppm.
+Ou seja: pelos exaustores, o limite é o odor (0,01 ppm), abaixo do NR-15 (0,08 ppm); o risco dimensionante é o alívio
+pela chaminé (supõe mistura completa no salão, pendente do L13).
+
 ## Log de respostas
 
 | data | item | resposta |
 |---|---|---|
+| 07/12 | E-mail do Brenno | Alarmes 0,2 / 0,5 (30 min) / 1,0 ppm; alívio pelas HS-0433/0483 com 2 300 kg/h por até 30 min; foco no piso das prensas; pedido de transiente de 30 min. |
 | 23/11 | Reunião de andamento nº 2 | 13 % em massa confirmado; rosa dos ventos nas imagens; novos cenários (gatilho de 1,2 e vazamentos menores) a definir por e-mail. |
 | 16/11 | Descargas e chaminé para Leste, capacidade das PSVs, eventos marcados | Ver seção 16/11 acima. |
 | 09/11 | Planta marcada + 4 certificados de PSV | Ver seção acima: papéis dos exaustores, chaminé no topo do bloco alto, PSVs 1219-1196/1197 (3"×4", 0,51 kgf/cm², vazando). |
