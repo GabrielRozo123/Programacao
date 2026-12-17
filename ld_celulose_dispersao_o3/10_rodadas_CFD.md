@@ -26,7 +26,7 @@
 | **Leste fraco** | E | 1,1 m/s | normal | 2500 (1500–2500) | ✅ médias estáveis em ±1 % | `LD_E_fraco_normal` |
 | Malha fina | ENE | 2,9 m/s | emergência | 2500 | ✅ 16,3 M células; independência de malha (`08`) | `LD_ENE_normal_malhafina` (é emergência) |
 | **ENE fuga pequena na chaminé** | ENE | 2,9 m/s | normal; chaminé com **10 kg/h** de corrente (`mdot_ch = 0.002778*$rampa`, ~0,03 m/s na saída, sem jato) | 2500 | ✅ 15/12 (médias estáveis); ⚠️ escoamento diferente do ENE normal de 19/11 (pluma dos exaustores girada ~10°), ver `_privado/notas_interior_O3.md`; ppm para uma fuga L em kg/h = 78 430 · φ · L/10 | `LD_ENE_fuga_chamine` |
-| **ENE normal, repetição** | ENE | 2,9 m/s | normal (igual ao ENE de 19/11) | 2500 | ⏳ solta em 15/12 às 13h na WS3, 2606, **16 processos** e máquina só para ela; testa se o ENE se reproduz (a fuga rodou com 19 processos e deu outro estado do escoamento) | `LD_ENE_normal_repeticao` |
+| **ENE normal, repetição** | ENE | 2,9 m/s | normal (igual ao ENE de 19/11) | 2500 | ✅ 16/12 (2606, 16 processos). **Reproduziu a fuga, não o 19/11**: mesma pluma girada ~10° e mesmas velocidades nos receptores. A vazão da chaminé e a partição estão descartadas; o 19/11 rodou com alguma configuração diferente do `LD_ENE_normal` salvo às 17:57 de 18/11. Comparando as condições de contorno com o `LD_ENE_emergencia` (salvo da sessão que rodou o 19/11) | `LD_ENE_normal_repeticao` |
 
 Para cada caso concluído existem em `_privado/`: CSV dos máximos médios no Plano_z1.5 (`<caso>_medias_…csv`), grade de 2 m
 dos campos médios a 1,5 m (`<caso>_grade_2m.npz`), mapas (`<caso>_chamine_ppm_1.5m.png`, `<caso>_930_diluicao_1.5m.png`,
