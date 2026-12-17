@@ -88,6 +88,13 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 **Com a LD** (não travam): norte da estação (L3), tomadas do ar-condicionado (L11), documento de aberturas (L13, só se
 houver modelo interno), altura das descargas (L14).
 
+**Migração WS3 → WS7 (pedido do Barros, 17/12):** levar da pasta `D:\Valgroup Gabriel\LD celulose` os arquivos que
+guardam resultados ou montagens certas: `LD_ENE_emergencia` (sessão do ENE de 19/11, base do ENE), `LD_ENE_emergencia_1@02500`,
+`LD_ENE_normal_malhafina_1@02500`, `LD_V1_oficial`, `LD_V1b_normal_1@02500`, `LD_V3_normal_1@03500` (V3 em emergência),
+`LD_V3_normal_v2_1@03500`, a fuga v2 em andamento e a pasta `CAD Importante`. Não precisam ir: os `.sim~`, o
+`LD_ENE_normal` (salvo com S14/S15 errados), a fuga e a repetição de 14 e 15/12 (erradas). Na WS7, instalar a **2606**
+para terminar a LD na mesma versão.
+
 **Administrativo:** registro de horas em `_privado/registro_atividades.md` (raiz do repositório); mandar um backup novo
 da pasta privada depois das rodadas de dezembro.
 
