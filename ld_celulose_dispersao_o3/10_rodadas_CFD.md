@@ -63,6 +63,33 @@ O ENE fica para o relatório (normal [0.3827, −0.9239, 0]; origens na chaminé
 | Modelo interno do prédio | sim, modelo e malha novos | civil F-C-1219 e mecânico F-M-1219 já lidos; falta o documento de aberturas (L13) |
 O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é base para nenhum dos cenários novos.
 
+## Checklist até o relatório (atualizado em 17/12)
+**Conferência de contornos** (depois do erro do arquivo salvo do ENE; entradas por direção em "Lições de operação")
+- ✅ `LD_ENE_emergencia` (sessão do ENE de 19/11): S14/S15 como saída. Vale para o ENE normal, o ENE emergência e a malha fina.
+- ✅ `LD_E_fraco_normal`: S01–S09 entrada, S10–S16 saída. Falta olhar `Vel_ABL` e `ustar` (1,1 m/s) antes de usar como base.
+- ⬜ `LD_E_normal` e `LD_E_emergencia`: S01–S09 entrada, S10–S16 saída.
+- ⬜ `LD_NE_normal`: S15, S16, S01–S07 entrada, S08–S14 saída.
+- NNE (V1a, V1b, V2, V3, V3 normal): orientação original do V1, risco baixo; conferir se der.
+
+**Rodadas**
+- ⏳ ENE, fuga pequena na chaminé (v2), WS3, desde 16/12 23:36.
+- ⬜ Leste fraco, fuga pequena na chaminé (a partir do `LD_E_fraco_normal`).
+- ⬜ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): ENE e Leste fraco.
+- ⬜ Opcional: sensibilidade ao Sc_t.
+
+**Pós-processamento sem rodada nova**
+- ⬜ Intertravamento: emergência ligada + alívio pleno, com a sala limitada a ~1 ppm pelos alarmes.
+- ⬜ Curva "ppm no piso das prensas por vazão vazada" no salão (normal e emergência) e pela chaminé (ENE e Leste fraco).
+- ⬜ Cortes verticais do ENE (o `LD_ENE_emergencia` guarda o campo do ENE normal de 19/11; abrir na 2606 e não salvar por cima).
+- ⬜ Proposta de posição dos sensores de O₃.
+- ⬜ Relatório final.
+
+**Com a LD** (não travam): norte da estação (L3), tomadas do ar-condicionado (L11), documento de aberturas (L13, só se
+houver modelo interno), altura das descargas (L14).
+
+**Administrativo:** registro de horas em `_privado/registro_atividades.md` (raiz do repositório); mandar um backup novo
+da pasta privada depois das rodadas de dezembro.
+
 ## Pendentes
 - Sensibilidade ao Sc_t (0,5 / 0,9, escoamento congelado) — para o relatório final.
 - Fuga pequena pela chaminé (confirmar a conta inversa dos eventos) — sugestão, sem aval (L9).
