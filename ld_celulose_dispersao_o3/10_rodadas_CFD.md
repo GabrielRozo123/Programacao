@@ -27,9 +27,9 @@
 | Malha fina | ENE | 2,9 m/s | emergência | 2500 | ✅ 16,3 M células; independência de malha (`08`) | `LD_ENE_normal_malhafina` (é emergência) |
 | **ENE fuga pequena na chaminé** | ENE | 2,9 m/s | normal; chaminé com **10 kg/h** de corrente (`mdot_ch = 0.002778*$rampa`, ~0,03 m/s na saída, sem jato) | 2500 | ❌ 15/12: rodou com **S14 e S15 como entrada** (erro herdado do arquivo salvo de 18/11), escoamento errado; **refazer a partir do `LD_ENE_emergencia`** (910/920 → parede); ppm para uma fuga L em kg/h = 78 430 · φ · L/10 | `LD_ENE_fuga_chamine` |
 | **ENE normal, repetição** | ENE | 2,9 m/s | normal | 2500 | ✅ 16/12 (2606, 16 processos). Reproduziu a fuga, não o 19/11. **Causa (17/12): no `LD_ENE_normal` salvo em 18/11 17:57, S14 e S15 ficaram como Velocity Inlet (herança do NNE); para ENE são saída.** A fuga e a repetição herdaram o erro; **confirmado em 17/12: no `LD_ENE_emergencia` (sessão de 19/11) S14 e S15 estão como Pressure Outlet**, então o ENE de 19/11, o ENE emergência e a malha fina estão certos | `LD_ENE_normal_repeticao` |
-| **ENE fuga pequena na chaminé, v2** | ENE | 2,9 m/s | normal; chaminé com 10 kg/h nominais; montada a partir do `LD_ENE_emergencia` (910/920 → parede), contornos conferidos | 2500 (1500–2500) | ✅ 16/12 23:36 → 1500 (WS3); retomada em 19/12 às 15h → 2500. Escoamento igual ao ENE de 19/11 (pluma dos exaustores 1,78 ha a 233,6°, contra 1,79 ha e 233,6°). **Fonte efetiva 121,5 kg/h** (12,2× a nominal; plano x = −150, exaustores fechando 99,5 %); resultados reescalados | `LD_ENE_fuga_chamine_v2` |
-| **Leste fraco fuga pequena na chaminé** | E | 1,1 m/s | normal; chaminé com 10 kg/h; contornos (S01–S09 entrada), `Vel_ABL`, `ustar` e `mdot_ch` conferidos | 2500 | ✅ terminou em 18/12 (solta em 17/12 às 10:09, máquina do Gabriel). Escoamento igual ao Leste fraco original (exaustores na SDCD idênticos), médias convergidas. O modelo soltou **55 kg/h efetivos** (5,5× os 10 nominais; saída quase parada, ~0,03 m/s, de frente para o vento: o contorno mantém concentração 1 na face e a difusão turbulenta puxa gás a mais). Medido em 18/12 por *Surface Integral* de `ρ·u·φ` no plano x = −150, validado com os exaustores (98,7 % dos 8,9 kg/s). **Resultados reescalados por 55 kg/h** | `LD_E_fraco_fuga_chamine` |
-| **Leste fraco transiente de 30 min (alívio pleno)** | E | 1,1 m/s | normal; escoamento congelado do `LD_E_fraco_normal_1@02500` (Segregated Flow, k-ε e μt *Frozen*); Implicit Unsteady 2 s, 1ª ordem, 5 iterações internas; chaminé com `[1, 0, 0, 0, 1]` (O3_910 = alívio no tempo, O3_chamine = regime permanente de referência); monitores `t_` nas 8 sondas por passo de tempo | 1 800 s (900 passos) | ⏳ solto às 19:45 (data a confirmar) na WS3, 2606 | `LD_E_fraco_transiente_30min` (pasta `Rodadas de dezembro - Resultados`) |
+| **ENE fuga pequena na chaminé, v2** | ENE | 2,9 m/s | normal; chaminé com 10 kg/h nominais; montada a partir do `LD_ENE_emergencia` (910/920 → parede), contornos conferidos | 2500 (1500–2500) | ✅ 16/12 23:36 → 1500 (WS3); retomada em 18/12 às 15h → 2500. Escoamento igual ao ENE de 19/11 (pluma dos exaustores 1,78 ha a 233,6°, contra 1,79 ha e 233,6°). **Fonte efetiva 121,5 kg/h** (12,2× a nominal; plano x = −150, exaustores fechando 99,5 %); resultados reescalados | `LD_ENE_fuga_chamine_v2` |
+| **Leste fraco fuga pequena na chaminé** | E | 1,1 m/s | normal; chaminé com 10 kg/h; contornos (S01–S09 entrada), `Vel_ABL`, `ustar` e `mdot_ch` conferidos | 2500 | ✅ terminou em 17/12 à noite (solta às 10:09, máquina do Gabriel). Escoamento igual ao Leste fraco original (exaustores na SDCD idênticos), médias convergidas. O modelo soltou **55 kg/h efetivos** (5,5× os 10 nominais; saída quase parada, ~0,03 m/s, de frente para o vento: o contorno mantém concentração 1 na face e a difusão turbulenta puxa gás a mais). Medido em 17/12 por *Surface Integral* de `ρ·u·φ` no plano x = −150, validado com os exaustores (98,7 % dos 8,9 kg/s). **Resultados reescalados por 55 kg/h** | `LD_E_fraco_fuga_chamine` |
+| **Leste fraco transiente de 30 min (alívio pleno)** | E | 1,1 m/s | normal; escoamento congelado do `LD_E_fraco_normal_1@02500` (Segregated Flow, k-ε e μt *Frozen*); Implicit Unsteady 2 s, 1ª ordem, 5 iterações internas; chaminé com `[1, 0, 0, 0, 1]` (O3_910 = alívio no tempo, O3_chamine = regime permanente de referência); monitores `t_` nas 8 sondas por passo de tempo | 1 800 s (900 passos) | ⏳ solto em 18/12 às 19:45 na WS3, 2606 | `LD_E_fraco_transiente_30min` (pasta `Rodadas de dezembro - Resultados`) |
 
 Para cada caso concluído existem em `_privado/`: CSV dos máximos médios no Plano_z1.5 (`<caso>_medias_…csv`), grade de 2 m
 dos campos médios a 1,5 m (`<caso>_grade_2m.npz`), mapas (`<caso>_chamine_ppm_1.5m.png`, `<caso>_930_diluicao_1.5m.png`,
@@ -75,12 +75,12 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 - NNE (V1a, V1b, V2, V3, V3 normal): orientação original do V1, risco baixo; conferir se der.
 
 **Rodadas**
-- ✅ ENE, fuga pequena na chaminé (v2): terminou em 19/12; fonte efetiva 121,5 kg/h; resultados reescalados.
-- ✅ Leste fraco, fuga pequena na chaminé (18/12). Análise preliminar em `_privado/notas_interior_O3.md`.
-- ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (18/12); resultados reescalados.
-- ✅ Conferência da fonte na fuga ENE v2 (19/12): 121,5 kg/h efetivos, exaustores 99,5 %.
-- ✅ Fonte do alívio pleno conferida no `LD_E_fraco_normal` (19/12): 99,7 % dos 0,639 kg/s, exaustores 98,8 %. Os resultados do alívio valem sem correção.
-- ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 19/12 pelo Leste fraco, na WS3, a partir do `LD_E_fraco_normal_1@02500` (salvo na 2602 com 7 processos na máquina do Gabriel; aberto na 2606, e o escoamento congelado não depende da versão); ENE depois.
+- ✅ ENE, fuga pequena na chaminé (v2): terminou em 18/12; fonte efetiva 121,5 kg/h; resultados reescalados.
+- ✅ Leste fraco, fuga pequena na chaminé (17/12). Análise preliminar em `_privado/notas_interior_O3.md`.
+- ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (17/12); resultados reescalados.
+- ✅ Conferência da fonte na fuga ENE v2 (18/12): 121,5 kg/h efetivos, exaustores 99,5 %.
+- ✅ Fonte do alívio pleno conferida no `LD_E_fraco_normal` (18/12): 99,7 % dos 0,639 kg/s, exaustores 98,8 %. Os resultados do alívio valem sem correção.
+- ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 18/12 pelo Leste fraco, na WS3, a partir do `LD_E_fraco_normal_1@02500` (salvo na 2602 com 7 processos na máquina do Gabriel; aberto na 2606, e o escoamento congelado não depende da versão); ENE depois.
 - ⬜ Opcional: sensibilidade ao Sc_t.
 
 **Pós-processamento sem rodada nova**
@@ -101,7 +101,7 @@ guardam resultados ou montagens certas: `LD_ENE_emergencia` (sessão do ENE de 1
 para terminar a LD na mesma versão.
 
 **Administrativo:** registro de horas em `_privado/registro_atividades.md` (raiz do repositório); backup da pasta privada
-enviado ao Gabriel em 18/12 (`_privado_backup_LD_2026-12-18.zip`); outro em 19/12 com as duas fugas (`_privado_backup_LD_2026-12-19.zip`).
+enviado ao Gabriel em 17/12 à noite (`_privado_backup_LD_2026-12-18.zip`); outro em 18/12 com as duas fugas (`_privado_backup_LD_2026-12-19.zip`). Os nomes dos zips ficaram com a data do dia seguinte.
 
 ## Pendentes
 - Sensibilidade ao Sc_t (0,5 / 0,9, escoamento congelado) — para o relatório final.
