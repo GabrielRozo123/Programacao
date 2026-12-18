@@ -106,6 +106,8 @@ enviado ao Gabriel em 18/12 (`_privado_backup_LD_2026-12-18.zip`); outro em 19/1
 - Sensibilidade ao Sc_t (0,5 / 0,9, escoamento congelado) — para o relatório final.
 - Fuga pequena pela chaminé (confirmar a conta inversa dos eventos) — sugestão, sem aval (L9).
 - V3 com atmosfera estável completa — decisão do Marcus.
+- Sensibilidade ao gás mais denso (~15 % na saída da chaminé) no Leste fraco: energia + gravidade com a chaminé numa
+  temperatura equivalente; hoje é limitação declarada do escalar passivo — decisão do Marcus.
 - Modelo interno do prédio de O₃ — aguardando o documento da LD com aberturas e tomadas dos exaustores (L13).
 
 ## Lições de operação (para não repetir)
