@@ -11,7 +11,7 @@ separador (·)**. Separar com vírgula, ponto final ou quebra de linha.
 | projeto | cliente | 🚦 | onde está |
 |---|---|---|---|
 | 🌀 **Ciclone — FEA/CHT** | Valgroup | ✅ | Encerrado pela Valgroup (16/11): R01 rodada, ΔP 40,5 mbar, campos térmico e mecânico com o Simas. |
-| 💨 **Dispersão de O₃** | LD Celulose | 🟡 | Etapa 3 (CFD). 11 casos de vento + malha fina rodados e apresentados (reunião de 23/11, apresentação `_2` enviada por e-mail com link dos vídeos). **Aguardando os dados do Breno** para os cenários novos (gatilho de 1,2 e vazamentos menores, L16), o documento de aberturas (L13) e a decisão do modelo interno. Depois: sensibilidade, sensores e relatório. |
+| 💨 **Dispersão de O₃** | LD Celulose | 🟡 | Etapa 3 (CFD). 11 casos de vento + malha fina apresentados em 23/11. Respostas da LD de 07/12 recebidas (alarmes, alívio de 30 min, foco no piso das prensas). **Fugas pequenas pela chaminé rodadas e analisadas (Leste fraco e ENE, 19/12)**, com a vazão efetiva da fonte medida e os resultados reescalados. Falta: transiente de 30 min (L17), intertravamento, curvas por vazão vazada, sensores, relatório e apresentação dos casos à LD (início de 2027). |
 | 🔥 **Resfriador + finos (DEM)** | Petrobras RNEST | 🟡 | Contratação em andamento (convite previsto para a semana de 20/10). Estudo de tutoriais de ebulição em curso. Detalhes no bloquinho privado. |
 | 🌊 **Misturador hiperbólico** | Nexus | ⚪ | E-mail de perguntas aguardando revisão do Marcus (desde 21/09). Sem resposta registrada. |
 | 🍺 **Tanque chiller** | GreyLogix | ✅ | Concluído. Post do blog entregue ao Otávio. Restam ajustes menores. |

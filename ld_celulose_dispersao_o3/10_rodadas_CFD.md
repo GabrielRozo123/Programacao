@@ -27,7 +27,7 @@
 | Malha fina | ENE | 2,9 m/s | emergência | 2500 | ✅ 16,3 M células; independência de malha (`08`) | `LD_ENE_normal_malhafina` (é emergência) |
 | **ENE fuga pequena na chaminé** | ENE | 2,9 m/s | normal; chaminé com **10 kg/h** de corrente (`mdot_ch = 0.002778*$rampa`, ~0,03 m/s na saída, sem jato) | 2500 | ❌ 15/12: rodou com **S14 e S15 como entrada** (erro herdado do arquivo salvo de 18/11), escoamento errado; **refazer a partir do `LD_ENE_emergencia`** (910/920 → parede); ppm para uma fuga L em kg/h = 78 430 · φ · L/10 | `LD_ENE_fuga_chamine` |
 | **ENE normal, repetição** | ENE | 2,9 m/s | normal | 2500 | ✅ 16/12 (2606, 16 processos). Reproduziu a fuga, não o 19/11. **Causa (17/12): no `LD_ENE_normal` salvo em 18/11 17:57, S14 e S15 ficaram como Velocity Inlet (herança do NNE); para ENE são saída.** A fuga e a repetição herdaram o erro; **confirmado em 17/12: no `LD_ENE_emergencia` (sessão de 19/11) S14 e S15 estão como Pressure Outlet**, então o ENE de 19/11, o ENE emergência e a malha fina estão certos | `LD_ENE_normal_repeticao` |
-| **ENE fuga pequena na chaminé, v2** | ENE | 2,9 m/s | normal; chaminé com 10 kg/h; montada a partir do `LD_ENE_emergencia` (910/920 → parede), contornos conferidos | 2500 | ⏸️ solta em 16/12 às 23:36 na WS3 (2606, 16 processos, Auto Save a cada 250 it.); parada e salva na it. 1500 em 18/12 para a migração; **retomada em 19/12 às 15h a partir do `LD_ENE_fuga_chamine_v2_1@01500`** (sem *Clear Solution* nem *Initialize*; médias de 1500 a 2500) | `LD_ENE_fuga_chamine_v2` |
+| **ENE fuga pequena na chaminé, v2** | ENE | 2,9 m/s | normal; chaminé com 10 kg/h nominais; montada a partir do `LD_ENE_emergencia` (910/920 → parede), contornos conferidos | 2500 (1500–2500) | ✅ 16/12 23:36 → 1500 (WS3); retomada em 19/12 às 15h → 2500. Escoamento igual ao ENE de 19/11 (pluma dos exaustores 1,78 ha a 233,6°, contra 1,79 ha e 233,6°). **Fonte efetiva 121,5 kg/h** (12,2× a nominal; plano x = −150, exaustores fechando 99,5 %); resultados reescalados | `LD_ENE_fuga_chamine_v2` |
 | **Leste fraco fuga pequena na chaminé** | E | 1,1 m/s | normal; chaminé com 10 kg/h; contornos (S01–S09 entrada), `Vel_ABL`, `ustar` e `mdot_ch` conferidos | 2500 | ✅ terminou em 18/12 (solta em 17/12 às 10:09, máquina do Gabriel). Escoamento igual ao Leste fraco original (exaustores na SDCD idênticos), médias convergidas. O modelo soltou **55 kg/h efetivos** (5,5× os 10 nominais; saída quase parada, ~0,03 m/s, de frente para o vento: o contorno mantém concentração 1 na face e a difusão turbulenta puxa gás a mais). Medido em 18/12 por *Surface Integral* de `ρ·u·φ` no plano x = −150, validado com os exaustores (98,7 % dos 8,9 kg/s). **Resultados reescalados por 55 kg/h** | `LD_E_fraco_fuga_chamine` |
 
 Para cada caso concluído existem em `_privado/`: CSV dos máximos médios no Plano_z1.5 (`<caso>_medias_…csv`), grade de 2 m
@@ -73,11 +73,10 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 - NNE (V1a, V1b, V2, V3, V3 normal): orientação original do V1, risco baixo; conferir se der.
 
 **Rodadas**
-- ⏳ ENE, fuga pequena na chaminé (v2): retomada em 19/12 às 15h na it. 1500, até a 2500. No fim: tabela XYZ e conferência do plano x = −150.
+- ✅ ENE, fuga pequena na chaminé (v2): terminou em 19/12; fonte efetiva 121,5 kg/h; resultados reescalados.
 - ✅ Leste fraco, fuga pequena na chaminé (18/12). Análise preliminar em `_privado/notas_interior_O3.md`.
 - ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (18/12); resultados reescalados.
-- ⬜ Mesma conferência na fuga ENE v2 quando terminar: plano x = −150 (região marcada em Input Parts), *Surface Integral*
-  de `fluxo_chamine` e `fluxo_exaustores` (deve dar ~ −8,9 kg/s).
+- ✅ Conferência da fonte na fuga ENE v2 (19/12): 121,5 kg/h efetivos, exaustores 99,5 %.
 - ⬜ Opcional: mesma conferência num alívio pleno (`LD_E_fraco_normal`, esperado −0,639 kg/s) para registrar no relatório.
 - ⬜ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): ENE e Leste fraco.
 - ⬜ Opcional: sensibilidade ao Sc_t.
@@ -100,7 +99,7 @@ guardam resultados ou montagens certas: `LD_ENE_emergencia` (sessão do ENE de 1
 para terminar a LD na mesma versão.
 
 **Administrativo:** registro de horas em `_privado/registro_atividades.md` (raiz do repositório); backup da pasta privada
-enviado ao Gabriel em 18/12 (`_privado_backup_LD_2026-12-18.zip`); mandar outro depois da fuga ENE v2.
+enviado ao Gabriel em 18/12 (`_privado_backup_LD_2026-12-18.zip`); outro em 19/12 com as duas fugas (`_privado_backup_LD_2026-12-19.zip`).
 
 ## Pendentes
 - Sensibilidade ao Sc_t (0,5 / 0,9, escoamento congelado) — para o relatório final.
