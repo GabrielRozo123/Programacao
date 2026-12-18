@@ -78,7 +78,7 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 - ✅ Leste fraco, fuga pequena na chaminé (18/12). Análise preliminar em `_privado/notas_interior_O3.md`.
 - ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (18/12); resultados reescalados.
 - ✅ Conferência da fonte na fuga ENE v2 (19/12): 121,5 kg/h efetivos, exaustores 99,5 %.
-- ⬜ Opcional: mesma conferência num alívio pleno (`LD_E_fraco_normal`, esperado −0,639 kg/s) para registrar no relatório.
+- ✅ Fonte do alívio pleno conferida no `LD_E_fraco_normal` (19/12): 99,7 % dos 0,639 kg/s, exaustores 98,8 %. Os resultados do alívio valem sem correção.
 - ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 19/12 pelo Leste fraco, na WS3, a partir do `LD_E_fraco_normal_1@02500` (salvo na 2602 com 7 processos na máquina do Gabriel; aberto na 2606, e o escoamento congelado não depende da versão); ENE depois.
 - ⬜ Opcional: sensibilidade ao Sc_t.
 
