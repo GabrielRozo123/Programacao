@@ -61,6 +61,7 @@ O ENE fica para o relatório (normal [0.3827, −0.9239, 0]; origens na chaminé
 | Fuga pequena pela chaminé (sem jato) | sim, uma rodada por direção | `LD_E_fraco_normal` (Leste) e `LD_ENE_normal` (ENE), só trocando a vazão da `Saida_chamine` |
 | Gatilho de 1,2 com emergência ligada e alívio pleno | não, se for isso: já existe | `LD_E_emergencia`, `LD_ENE_emergencia` |
 | Gatilho de 1,2 com outra vazão de alívio | escala linear se o jato for parecido; rodada nova se a velocidade de saída mudar muito | o caso da mesma direção |
+| Transiente de 30 min do alívio pleno (pedido de 07/12) | sim, só o O₃ no tempo sobre o escoamento congelado (2 s por passo, 5 iterações internas, 1 800 s de alívio + 900 s depois de fechar, opcional) | Leste fraco: `LD_E_fraco_normal` (alívio pleno, it. 2500). ENE: `LD_ENE_emergencia` (campo do ENE normal de 19/11) com 910/920 → parede. *Save As* antes de mexer. O escalar `O3_910` (zero no caso normal) vira a chaminé no tempo; o `O3_chamine` fica como referência do regime permanente |
 | Modelo interno do prédio | sim, modelo e malha novos | civil F-C-1219 e mecânico F-M-1219 já lidos; falta o documento de aberturas (L13) |
 O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é base para nenhum dos cenários novos.
 
@@ -78,7 +79,7 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 - ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (18/12); resultados reescalados.
 - ✅ Conferência da fonte na fuga ENE v2 (19/12): 121,5 kg/h efetivos, exaustores 99,5 %.
 - ⬜ Opcional: mesma conferência num alívio pleno (`LD_E_fraco_normal`, esperado −0,639 kg/s) para registrar no relatório.
-- ⬜ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): ENE e Leste fraco.
+- ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 19/12 pelo Leste fraco (máquina do Gabriel); ENE depois, na WS7.
 - ⬜ Opcional: sensibilidade ao Sc_t.
 
 **Pós-processamento sem rodada nova**
