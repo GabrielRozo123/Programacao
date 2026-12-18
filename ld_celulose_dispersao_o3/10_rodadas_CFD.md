@@ -28,7 +28,7 @@
 | **ENE fuga pequena na chaminé** | ENE | 2,9 m/s | normal; chaminé com **10 kg/h** de corrente (`mdot_ch = 0.002778*$rampa`, ~0,03 m/s na saída, sem jato) | 2500 | ❌ 15/12: rodou com **S14 e S15 como entrada** (erro herdado do arquivo salvo de 18/11), escoamento errado; **refazer a partir do `LD_ENE_emergencia`** (910/920 → parede); ppm para uma fuga L em kg/h = 78 430 · φ · L/10 | `LD_ENE_fuga_chamine` |
 | **ENE normal, repetição** | ENE | 2,9 m/s | normal | 2500 | ✅ 16/12 (2606, 16 processos). Reproduziu a fuga, não o 19/11. **Causa (17/12): no `LD_ENE_normal` salvo em 18/11 17:57, S14 e S15 ficaram como Velocity Inlet (herança do NNE); para ENE são saída.** A fuga e a repetição herdaram o erro; **confirmado em 17/12: no `LD_ENE_emergencia` (sessão de 19/11) S14 e S15 estão como Pressure Outlet**, então o ENE de 19/11, o ENE emergência e a malha fina estão certos | `LD_ENE_normal_repeticao` |
 | **ENE fuga pequena na chaminé, v2** | ENE | 2,9 m/s | normal; chaminé com 10 kg/h; montada a partir do `LD_ENE_emergencia` (910/920 → parede), contornos conferidos | 2500 | ⏳ solta em 16/12 às 23:36 na WS3 (2606, 16 processos, Auto Save a cada 250 it.) | `LD_ENE_fuga_chamine_v2` |
-| **Leste fraco fuga pequena na chaminé** | E | 1,1 m/s | normal; chaminé com 10 kg/h; contornos (S01–S09 entrada), `Vel_ABL`, `ustar` e `mdot_ch` conferidos | 2500 | ⏳ solta em 17/12 às 10:09 na máquina do Gabriel | `LD_E_fraco_fuga_chamine` |
+| **Leste fraco fuga pequena na chaminé** | E | 1,1 m/s | normal; chaminé com 10 kg/h; contornos (S01–S09 entrada), `Vel_ABL`, `ustar` e `mdot_ch` conferidos | 2500 | ✅ terminou em 18/12 (solta em 17/12 às 10:09, máquina do Gabriel). Escoamento igual ao Leste fraco original (exaustores na SDCD idênticos), médias convergidas. ⚠️ O balanço de massa indica que o modelo soltou **mais que 10 kg/h** (saída quase parada, ~0,03 m/s, de frente para o vento: o contorno mantém concentração 1 na face e a difusão turbulenta puxa gás a mais). Conferir o fluxo real num plano x = −150 e reescalar | `LD_E_fraco_fuga_chamine` |
 
 Para cada caso concluído existem em `_privado/`: CSV dos máximos médios no Plano_z1.5 (`<caso>_medias_…csv`), grade de 2 m
 dos campos médios a 1,5 m (`<caso>_grade_2m.npz`), mapas (`<caso>_chamine_ppm_1.5m.png`, `<caso>_930_diluicao_1.5m.png`,
@@ -74,7 +74,9 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 
 **Rodadas**
 - ⏳ ENE, fuga pequena na chaminé (v2), WS3, desde 16/12 23:36.
-- ⏳ Leste fraco, fuga pequena na chaminé, máquina do Gabriel, desde 17/12 10:09.
+- ✅ Leste fraco, fuga pequena na chaminé (18/12). Análise preliminar em `_privado/notas_interior_O3.md`.
+- ⬜ Conferir o fluxo real de O3_chamine nas duas fugas: plano x = −150 (Leste) e o equivalente a jusante no ENE,
+  *Surface Integral* de `ρ·u·φ`; validar com os exaustores (930 + 940 = 8,9 kg/s). Com o fluxo medido, reescalar ppm por kg/h.
 - ⬜ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): ENE e Leste fraco.
 - ⬜ Opcional: sensibilidade ao Sc_t.
 
@@ -110,6 +112,9 @@ da pasta privada depois das rodadas de dezembro.
   As demais são saída. O `LD_ENE_normal` foi salvo antes de S14/S15 virarem saída, e a fuga e a repetição de dezembro
   saíram dele com o erro.
 - Conferir o `Vel_ABL` e a `ustar` em todo *Save As* antes de inicializar (Leste fraco começou com vetor constante).
+- Fonte com vazão muito pequena num contorno de entrada (velocidade de saída de cm/s): o escalar fixo em 1 na face soma
+  um fluxo difusivo turbulento ao convectivo, e a fonte efetiva fica maior que a nominal. Medir o fluxo que sai num plano
+  a jusante e reescalar, ou usar fonte volumétrica.
 - Médias: criar cada *Field Mean Monitor* pelo menu, não por cópia (a cópia cria "Mean of O3_930 2" com nome errado).
 - Os monitores que fazem a média (ícone fx) começam na 1500; os "… Monitor" de report começam em 0.
 - Conferir no arquivo de partida se a 910/920 estão como parede (normal) ou entrada (emergência): a malha fina e o V3
