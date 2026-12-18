@@ -79,7 +79,7 @@ O `LD_V3_normal_v2` (NNE fraco) está concluído e salvo na it. 3500; não é ba
 - ✅ Fluxo real da fuga com Leste fraco: 55 kg/h efetivos (18/12); resultados reescalados.
 - ✅ Conferência da fonte na fuga ENE v2 (19/12): 121,5 kg/h efetivos, exaustores 99,5 %.
 - ⬜ Opcional: mesma conferência num alívio pleno (`LD_E_fraco_normal`, esperado −0,639 kg/s) para registrar no relatório.
-- ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 19/12 pelo Leste fraco (máquina do Gabriel); ENE depois, na WS7.
+- ⏳ Transiente de 30 min do alívio pleno (escoamento congelado, só o O₃): montagem começou em 19/12 pelo Leste fraco, na WS3, a partir do `LD_E_fraco_normal_1@02500` (salvo na 2602 com 7 processos na máquina do Gabriel; aberto na 2606, e o escoamento congelado não depende da versão); ENE depois.
 - ⬜ Opcional: sensibilidade ao Sc_t.
 
 **Pós-processamento sem rodada nova**
