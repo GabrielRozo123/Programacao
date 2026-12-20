@@ -55,6 +55,7 @@ O ENE fica para o relatório (normal [0.3827, −0.9239, 0]; origens na chaminé
 | reunião | arquivo | como refazer |
 |---|---|---|
 | Andamento nº 2, resultados parciais (23/11, 14h) | `_privado/LD_O3_FUP2_23-11.pptx` (23 slides, 3 vídeos, cortes verticais do Leste fraco) | `_privado/inventarios/slides_FUP2/`: `mapas_slides.py` (mapas de slide, exaustores 930+940 somados), `figs_extra.py`, `build_deck.py` (modelo CAEXPERTS) |
+| Andamento nº 3, fuga pela chaminé e alívio de 30 min (montada em 20/12, data da reunião a definir) | `_privado/apresentacao_FUP3/LD_O3_FUP3.pptx` (18 slides, 2 vídeos anotados, foco em orientação: rosa, norte, nomes) | `_privado/inventarios/fup3_*.py`: `fup3_orientacao.py`, `fup3_mapa_fuga.py`, `fup3_curvas.py`, `fup3_corte_prensas.py`, `fup3_video.py` (quadros do STAR), `fup3_deck.py` (preenche a estrutura duplicada do andamento nº 2) |
 
 ## Arquivo de partida para os cenários novos (aguardando os dados da LD, 30/11)
 | cenário pedido | precisa rodar? | partir de |
