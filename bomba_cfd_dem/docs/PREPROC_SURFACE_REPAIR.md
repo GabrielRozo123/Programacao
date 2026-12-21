@@ -117,6 +117,121 @@ aparecem como **Duplicate faces**. É esperado, porque são as faces coincidente
 formam as interfaces. **Não apague.** *Close proximity* perto da lingueta (folga de
 4,5 mm) também é esperado.
 
+**Onde os resultados são contados** (menu de entrada de cada limite no slide-out):
+- **Active Model** (padrão): as partes que entraram no reparo;
+- **Specified Part/Regions**: só as partes ou regiões escolhidas. Os contadores
+  zeram até você escolher no *Select Object* e dar OK;
+- **Displayed Set**: só o que está visível na cena. Com tudo visível, dá o mesmo
+  que Active Model. Com muitas faces, mostre menos coisas: cada mudança de exibição
+  (inclusive navegar pelos erros com *Browse*) recalcula.
+
+### Rodar e ajustar os diagnósticos (Manage)
+
+1. No slide-out *Diagnostics*, escolha **Surface** e clique em **Manage**. Abre o
+   painel *Create/Modify Thresholds*.
+2. No painel:
+   - a primeira coluna liga/desliga cada limite. *Enable All Thresholds*, no
+     cabeçalho, liga ou desliga todos;
+   - ajuste os valores de cada limite;
+   - **New Table Entry** cria um limite próprio. O tipo não muda depois de criado;
+   - **Delete Selected** apaga só limites próprios.
+3. **OK** roda o diagnóstico. Só rodam de novo os itens cujas entradas mudaram.
+
+Os erros aparecem em caixas coloridas com a contagem, e as mesmas cores marcam faces
+e arestas na cena. Enquanto você conserta, um tipo de erro pode subir quando outro
+desce. Exemplo: apagar faces que se furam aumenta, por um tempo, as arestas livres.
+
+Um diagnóstico fica **desatualizado** quando:
+- você muda as propriedades dele;
+- outro diagnóstico roda enquanto ele está desligado, mesmo que o outro esteja em dia;
+- você o desliga e clica OK.
+
+**Associação com o CAD:** toda operação de reparo que **cria faces novas** corta a
+associação com o CAD dessas faces, e às vezes das vizinhas. Com *CAD projection*
+ligado, essas faces não são projetadas no CAD. Na bomba isso pesa nas `pas` e na
+`lingueta`, que são B-splines: repare o mínimo possível e prefira corrigir no script.
+
+### Limites próprios (New Table Entry)
+
+| Campo | O que é |
+|---|---|
+| Name / Color | Nome e cor do limite |
+| Type | Ver tabela abaixo |
+| Operator | Above, Below, Between, Not Between |
+| Value/Min, Max | Valores do operador |
+| Use distance based intersection | Só para *Pierced Faces* (ver abaixo) |
+
+| Type | Seleciona |
+|---|---|
+| Global Free Edges | Arestas que pertencem a uma única face em qualquer contexto. Ao contrário da *Free Edges* comum (sempre por parte), **não** marca os contornos compartilhados entre partes. Também acha arestas de baffle que não imprimiram. |
+| Face Quality | Faces por qualidade |
+| Face Proximity | Faces por proximidade |
+| Face Area | Faces por área |
+| Edge Length | Arestas por comprimento |
+| Edge Dihedral Angle | Arestas (manifold e non-manifold) pelo ângulo entre normais. Nas non-manifold, usa as faces vizinhas mais próximas. |
+| Duplicate Faces | Triângulos com os 3 vértices iguais aos de outro, mesmo de outra parte. É um caso particular de *Face Proximity*. O par entra em *Part to part* se as faces são de partes diferentes ou estão num contato. Conserta-se com *Merge Duplicate Faces*. |
+
+**Use distance based intersection:** troca o cálculo exato de *Pierced Faces* por um
+critério de distância, que também pega faces **quase** se cruzando. Essas faces
+passam a se cruzar mais adiante no pipeline, e o mesher de volume usa esse mesmo
+critério. Ligue quando o mesher de volume reclamar de interseção e o diagnóstico
+exato não mostrar nada. O reparo automático passa a considerar os dois resultados.
+
+**Limites úteis para a bomba:**
+- *Edge Length* *Below* 0,5 mm: deve dar **zero**, porque a menor aresta do CAD é
+  1,06 mm.
+- *Global Free Edges*: deve dar zero. Na *Free Edges* comum, os contornos das
+  interfaces não devem aparecer, porque cada corpo do STEP é fechado.
+
+### Diagnóstico com várias partes (o caso da bomba)
+
+Os diagnósticos valem para o **modelo ativo** inteiro, exceto *Free Edges*, que é
+sempre por parte. Por isso, ponha as 3 partes no *Surface Repair Options* antes de
+abrir a ferramenta. Com uma parte só, erros na fronteira com a vizinha não aparecem.
+
+O manual mostra o exemplo de dois cubos encostados:
+
+| Situação | Diagnóstico | Mesher de volume | Correção |
+|---|---|---|---|
+| Dois corpos fechados, **sem** interface | Faces próximas e se furando no plano comum | Erro de superfícies que se cruzam (a menos que use malha **por parte**) | Criar interface entre as duas fronteiras |
+| Dois corpos fechados, **com** interface | Nada | Funciona (malha conforme, se o modelo suportar) | Caso ideal |
+| Um corpo aberto no plano comum | Arestas livres na parte aberta | Erro de parte aberta | Fechar o furo (*Fill*) e criar a interface. Se as partes compartilham arestas, fechar troca arestas livres por non-manifold, e a interface resolve. |
+| Os dois corpos abertos | Arestas livres nas duas | Erro | Fechar cada parte separadamente (uma por vez no modelo ativo) e criar a interface |
+
+**Na bomba** são 3 corpos fechados que se encostam em `if_succao` e `if_voluta`,
+o 1º caso da tabela. Por isso:
+- *Pierced/Close proximity/Duplicate* nas interfaces **é esperado** no modo
+  Combined e no Part to part;
+- usamos **malha por parte** (*Automated Mesh* em cada parte, interface não
+  conforme por causa do rotor que gira), então o mesher de volume não reclama;
+- as interfaces são criadas nas **regiões**, depois de *Assign Parts to Regions*.
+
+### Unir vértices (Merge adjacent vertices)
+
+Serve para fechar uma "costura" aberta (arestas livres entre dois pedaços de
+superfície que deviam estar ligados).
+
+1. Clique na caixa verde (*Free Edges*) do slide-out para selecionar as arestas livres.
+2. **Select Attached Vertices** para pegar os vértices delas, ou selecione-os com
+   *Select Zone*.
+3. Nas opções (três pontinhos ao lado de *Merge adjacent vertices/duplicate faces*):
+   - **Merge Tolerance**: a maior distância entre vértices dos dois lados da
+     costura (meça) mais 10–20%;
+   - desligue **Merge Duplicate Faces**;
+   - **Operate On = Selected Set Only**. É o modo seguro: com o modelo ativo
+     inteiro e tolerância alta, vértices vizinhos que não deviam se unir acabam
+     unidos.
+4. Clique em **Merge adjacent vertices/duplicate faces**. O Output informa quantos
+   vértices foram unidos.
+
+Com tolerância baixa demais, a união sai parcial, mas os vértices que sobram
+continuam selecionados: aumente a tolerância e repita. Regra da união: o vértice de
+número maior vai para o de número menor.
+
+**Na bomba:** não deve ser necessário. Se aparecer costura aberta, o problema está
+no STEP; corrija no script. **Nunca** una vértices nas interfaces: isso costuraria
+o rotor à voluta.
+
 ## Seleção
 
 **Filtros no rodapé da janela gráfica:**
@@ -235,8 +350,10 @@ usar *Show Selected* para inspecionar as 6 pás isoladas.
 ## Checklist para a bomba
 
 - [ ] Importar o STEP com faces nomeadas (gerado em Python).
-- [ ] Surface Repair só para diagnóstico: **Execute All** e conferir zero faces que se
-      cruzam, zero non-manifold e zero arestas livres (modo *Per-part*).
+- [ ] Surface Repair com as **3 partes** no modelo ativo, só para diagnóstico:
+      **Execute All** e conferir zero faces que se cruzam, zero non-manifold e zero
+      arestas livres (modo *Per-part*).
+- [ ] Limites próprios: *Edge Length* < 0,5 mm = 0 e *Global Free Edges* = 0.
 - [ ] Modo *Part to part*: só as **faces duplicadas** das duas interfaces (esperado).
 - [ ] Cor *Part Surface*: 19 nomes, conferindo `lingueta`, `porca` e as paredes girantes
       das câmaras (`aro`, `disco_ext`, `cubo_ext`, `eixo`).
