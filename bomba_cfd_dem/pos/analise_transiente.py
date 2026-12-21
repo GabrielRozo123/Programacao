@@ -32,12 +32,26 @@ F_ROT = RPM / 60.0            # 24.17 Hz
 F_PAS = N_PAS * F_ROT         # 145 Hz
 
 
+def col_tempo(cols):
+    """Coluna de tempo: 'Physical Time...' (gráfico) ou 'Time' (monitor)."""
+    for c in cols:
+        if "Physical Time" in c or c.strip() == "Time":
+            return c
+    return None
+
+
 def ler_csvs(caminhos):
-    """Junta todos os CSV numa tabela única indexada pelo tempo físico."""
+    """Junta todos os CSV numa tabela única, num passo de tempo uniforme.
+
+    Os monitores exportados pelo STAR podem vir com amostras ralas (o limite
+    de amostras do monitor descarta pontos) e com as iterações do MRF todas
+    no primeiro instante. Por isso cada série é reinterpolada numa grade
+    uniforme com o menor passo encontrado (o Δt da simulação).
+    """
     series = {}
     for arq in caminhos:
         df = pd.read_csv(arq)
-        col_t = next((c for c in df.columns if "Physical Time" in c), None)
+        col_t = col_tempo(df.columns)
         if col_t is None:
             print(f"[aviso] {arq}: sem coluna de tempo físico, ignorado")
             continue
@@ -51,8 +65,23 @@ def ler_csvs(caminhos):
             s = pd.Series(df[c].values, index=df[col_t].values, name=nome)
             series[nome] = s[~s.index.duplicated(keep="last")]
     if not series:
-        raise SystemExit("Nenhum CSV com 'Physical Time' encontrado.")
-    tab = pd.concat(series.values(), axis=1).sort_index()
+        raise SystemExit("Nenhum CSV com coluna de tempo encontrado.")
+    dts = [np.median(np.diff(np.sort(x.index.values))) for x in series.values()
+           if len(x) > 2]
+    dt = min(dts)
+    t_fim = max(x.index.max() for x in series.values())
+    t_u = dt * np.arange(1, int(round(t_fim / dt)) + 1)
+    cols = {}
+    for nome, x in series.items():
+        x = x.sort_index()
+        tx, vx = x.index.values, x.values
+        y = np.interp(t_u, tx, vx)
+        y[(t_u < tx[0] - 1e-12) | (t_u > tx[-1] + 1e-12)] = np.nan
+        cols[nome] = y
+        rala = np.median(np.diff(tx)) / dt
+        if rala > 1.05:
+            print(f"[info] {nome}: amostragem rala ({rala:.2f} Δt), reinterpolada")
+    tab = pd.DataFrame(cols, index=t_u)
     tab.index.name = "t (s)"
     return tab
 

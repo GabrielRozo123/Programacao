@@ -261,3 +261,59 @@ Critérios:
 **Me mande:** os gráficos de H e Mz no tempo e as médias da última volta. Com isso
 fechamos o ponto de projeto. Depois vêm a curva H-Q (0,6Q, 0,8Q, 1,2Q e 1,4Q) e a
 etapa 3 (areia).
+
+### Resultado do RBM na malha M1 (10 voltas, 21/12/2026)
+
+Rodada de 17:21 a 19:53 (≈15 min por volta, 44 núcleos, 471 mil células). Os
+dados estão em `resultados/M1_RBM/`, processados com
+`python pos/analise_transiente.py resultados/M1_RBM`.
+
+Os CSV do STAR vieram com a coluna `Time`. As iterações do MRF ficaram todas no
+primeiro instante, e o limite de amostras do monitor deixou um ponto a cada 1.6 Δt,
+menos no `p_lingueta`, que tem os 3600 passos. O script reinterpola tudo num
+passo uniforme.
+
+**Médias por volta:**
+
+| Volta | H (m) | P_eixo (W) | η | Mz_rotor (N·m) | p_lingueta (Pa) |
+|---|---|---|---|---|---|
+| 1 | 7.979 | 1758.4 | 0.844 | −11.118 | −3632 |
+| 2 | 7.846 | 1755.0 | 0.831 | −11.093 | −2831 |
+| 3 | 7.772 | 1756.1 | 0.823 | −11.099 | −2359 |
+| 4 | 7.762 | 1756.4 | 0.822 | −11.102 | −2237 |
+| 6 | 7.763 | 1756.5 | 0.822 | −11.104 | −1799 |
+| 8 | 7.757 | 1756.3 | 0.821 | −11.103 | −1946 |
+| 10 | **7.760** | **1756.3** | **0.8215** | **−11.104** | **−1949** |
+
+- **Regime periódico a partir da 4ª volta.** H, P_eixo e η variam menos de 0.1%
+  entre voltas. A média da pressão na lingueta só assenta na 6ª volta.
+- Mz_atrito (−0.463 N·m) ainda deriva 0.02% por volta: o fluido das câmaras
+  laterais demora a entrar em rotação. É desprezível, porque é 4% do torque.
+
+**Ponto de projeto (média da 10ª volta):**
+
+| Grandeza | MRF | RBM | Diferença | Projeto |
+|---|---|---|---|---|
+| H | 8.242 m | **7.760 m** | −5.8% | 8.3 m |
+| P_eixo | 1843 W | **1756 W** | −4.7% | 1.8–2.1 kW |
+| η | 0.832 | **0.821** | −1.1 pt | — |
+
+O MRF congela o rotor numa só posição em relação à lingueta. O RBM é a média real
+das posições, então **o resultado da etapa 2 é o do RBM**. Na M2 a comparação será
+RBM com RBM.
+
+**Pulsações (10ª volta, pico a pico):**
+- H: 7.05 a 8.26 m (±7.8%);
+- Mz_rotor: 0.49 N·m (4.4%);
+- P_eixo: 75 W;
+- p_lingueta: 6.8 kPa, cerca de 8% do Δp da bomba (81 kPa).
+
+**FFT (3 últimas voltas, resolução 8.1 Hz):**
+- H, Mz_rotor, P_eixo e η: pico em **144.9 Hz = 5.99 × f_rot** (passagem de pá),
+  com harmônicos em 290 e 435 Hz;
+- p_lingueta: 145, 290 e 435 Hz com amplitudes parecidas (~1.2 kPa), o maior em
+  290 Hz. A folga pá-lingueta é pequena (95.7 − 90 = 5.7 mm, 6% de r2), e por isso
+  o pulso é estreito e rico em harmônicos;
+- mdot_out: domina 290 Hz.
+
+Figuras: `resultados/M1_RBM/transiente.png` e `resultados/M1_RBM/fft.png`.
