@@ -130,6 +130,30 @@ Depois, *Mesh > Diagnostics*:
 
 **Me mande:** número de células por região e o resumo do diagnóstico.
 
+**Resultado na 2612 (malha M1):** saiu em 24 s, com estes controles:
+- Default Controls como na tabela;
+- `Fino` em `pas` e `lingueta`;
+- `Tubos` em `tubo_succao` e `tubo_saida`;
+- `Entrada_saida` em `entrada` e `saida`, com 200% e sem prisma;
+- `Interfaces` nos 4 `if_*`, sem prisma. No meshing por partes, o STAR trata tudo
+  como parede, então os prismas precisam ser desligados à mão.
+
+| Região | Células |
+|---|---|
+| Rotor | 221 176 |
+| Voluta | 225 392 |
+| Succao | 24 798 |
+| **Total** | **471 366** |
+
+Qualidade: zero volume negativo, Face Validity ≥ 0.95 em 100% das células, Volume
+Change mínimo de 9e-3. Os prismas aparecem nas pás e na lingueta (2.8 mm de
+espessura no plano médio). A folga entre o bordo de fuga (r = 90) e a interface
+(r = 90.5) é de 0.5 mm.
+
+**Estudo de malha:** a M1 serve para acertar o caso inteiro. A **M2** é a mesma
+receita com Base Size de **2 mm** (~1.3 milhão de células). Compare H e Mz entre M1
+e M2, primeiro no MRF e depois no transiente.
+
 > Sobre a etapa 3: a areia de 1 mm pede células de ~3 mm ou mais no miolo. O
 > `Fino` (1,5 mm) e as camadas de prisma ficam só junto às paredes. Vamos checar a
 > fração de vazio nessas células quando ligarmos o DEM.
