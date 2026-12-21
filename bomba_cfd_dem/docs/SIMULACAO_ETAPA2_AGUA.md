@@ -47,11 +47,15 @@ a η de 0,75 a 0,85: sem vazamento no anel, a eficiência do CFD costuma sair al
 
 Siga o checklist de `PREPROC_SURFACE_REPAIR.md`, com as **3 partes** no modelo ativo:
 - *Per-part*: zero faces que se cruzam, zero non-manifold, zero arestas livres;
-- *Part to part*: só as faces duplicadas nas interfaces. É esperado: são 3 corpos
-  fechados que se encostam, o 1º caso da tabela de várias partes;
-- limite próprio *Edge Length* < 0,5 mm → zero.
+- *Part to part*: só *Duplicate*/*Close proximity* (às vezes *Pierced*) nas
+  interfaces. É esperado: são 3 corpos fechados que se encostam, o 1º caso da tabela
+  de várias partes;
+- limite próprio *Edge Length* < 0,5 mm → zero;
+- diagnóstico *Feature*: erro ciano em junções reais (pontas das pás, lingueta) →
+  *Not a feature error*.
 
-**Não conserte nada** no Surface Repair. Só feche a ferramenta.
+**Não conserte nada** no Surface Repair. Só feche a ferramenta. Em especial, **não**
+use *Auto-repair* nem *Merge* com *Active Model*: os dois destroem as interfaces.
 
 ## 3. Regiões e interfaces
 
