@@ -85,11 +85,115 @@ de Merge/Imprint, faces escolhidas para Intersect/Boolean e Find Leak Path.
 Termine e confirme um reparo antes de trocar o conjunto de partes. Não disponível
 durante o Project Vertices.
 
+## Interface da ferramenta
+
+- **Painel da esquerda:** os modos de reparo. As opções de cada ferramenta aparecem na
+  metade de baixo ao clicar nos **três pontinhos** ao lado do ícone; clicar no ícone
+  em si **executa** a ferramenta. Os pontinhos ficam brancos quando as opções estão
+  abertas.
+- **Janela gráfica:** ferramentas embutidas de exibição, seleção e cor, que valem
+  igual nos modos Individual e Patch.
+- **Painel deslizante da direita** (não fecha, só reduz ou minimiza), com 4 modos:
+  - **Surface**: diagnósticos das superfícies tesseladas;
+  - **Feature**: diagnósticos das part curves;
+  - **Search**: filtros por predicados para achar e marcar (tag) feições;
+  - **Shapes**: seleção por formas geométricas simples (caixas etc.).
+- O botão **Close** fica desativado enquanto uma operação de reparo está rodando.
+  Espere terminar ou aborte.
+
+### Diagnósticos (Surface)
+
+Por padrão não rodam: clique **Execute All** uma vez. Depois disso, os resultados se
+atualizam sozinhos a cada mudança. **Manage** escolhe quais limites aparecem.
+Há três modos de interação:
+- **Combined** (padrão): diagnósticos de cada parte mais os entre partes;
+- **Per-part / Per-region**: só os problemas de cada parte isolada (por exemplo,
+  a parte que fura a si mesma);
+- **Part to part / Region to region**: só *Pierced faces*, *Close proximity faces*
+  e *Duplicate faces* entre partes diferentes.
+
+**Na bomba:** no modo Part to part, as interfaces `if_succao` e `if_voluta`
+aparecem como **Duplicate faces**. É esperado, porque são as faces coincidentes que
+formam as interfaces. **Não apague.** *Close proximity* perto da lingueta (folga de
+4,5 mm) também é esperado.
+
+## Seleção
+
+**Filtros no rodapé da janela gráfica:**
+- modo Individual/Patch;
+- ligar/desligar a seleção de **faces**, **arestas** e **vértices**. Cada ícone
+  mostra quantos itens estão selecionados.
+
+**Para selecionar e limpar:**
+- Ctrl + clique seleciona vários itens.
+- O X pequeno ao lado de cada filtro limpa aquele tipo; o X grande limpa tudo,
+  assim como clicar no fundo branco.
+- Clicar de novo em um item tira só ele da seleção.
+
+**Modos Individual e Patch:**
+- **Individual**: triângulos/quads da tesselação. O clique direito oferece opções
+  para crescer a seleção a partir dela.
+- **Patch**: patches com contorno vindo do CAD. A malha some, os contornos dos patches
+  aparecem em cinza fino e as part curves em preto fino. Para ver a malha:
+  *Show All Meshes*.
+- Para **arestas**, o modo Patch é mais preciso: duplo clique numa aresta segue o
+  contorno certo, enquanto no modo Individual o caminho pode desviar.
+- **Truque útil:** selecione um triângulo no modo Individual, troque para Patch e
+  use **Grow Selected**. A seleção cresce até o contorno do patch que contém o
+  triângulo.
+
+**Duplo clique (seleção inteligente):**
+- numa aresta: segue uma linha contínua de arestas com normais parecidas;
+- numa face: pega a superfície contínua limitada por part curves ou cantos vivos;
+- numa aresta livre (depois dos diagnósticos): pega todas as arestas livres ligadas.
+
+### Ferramentas de seleção embutidas
+
+- **Select Zone**: polígono na tela. Pega a face se os 3 vértices estiverem dentro.
+  Clique direito ou clique no ponto inicial para fechar.
+- **Select Specified Threshold**: seleção por limite (mínimo/máximo) de uma grandeza.
+- **Select on Part Surfaces/Curves**: seletor de objetos por part surface, curva,
+  ponto ou contato (contatos periódicos não aparecem).
+- **Grow / Shrink Selected**: cresce ou encolhe um anel de vizinhos.
+- **Multiple Grow Selected**: cresce N passos ou até o fim (Infinite).
+  - Crescimento **por aresta** (só vizinhos por aresta) ou **por vértice**
+    (mais rápido; atravessa para superfícies ligadas por um único vértice).
+  - Quebras: feature edges, arestas non-manifold, ângulo vivo.
+- **Select Attached Edges / Vertices**: pega arestas (todas, só o perímetro ou só as
+  feature edges) e vértices das faces selecionadas.
+- **Invert Selection**: inverte sobre o **modelo ativo** inteiro, respeitando os
+  filtros ligados. Sem nada selecionado, o resultado é vazio.
+
+### Exibição
+
+- **Show/Hide All**, **Show/Hide Selected**, **Show/Hide por part surface**,
+  **Grow/Shrink Displayed** (um anel de vizinhos).
+- **Depth control**: esconde as seleções que estão atrás de outras superfícies.
+  Com transparência ligada, deixa de valer.
+- **View snapshots**:
+  - *por face*: temporários, somem ao fechar ou no Reset Parts;
+  - *por patch*: persistem entre sessões e podem ser salvos no .sim.
+
+### Modos de cor (os mais úteis para a bomba)
+
+- **Part Surface**: confere se cada nome do STEP chegou certo (`pas`, `lingueta` etc.).
+- **Face Normal**: verde = normal positiva, vermelho = negativa. Num corpo fechado o
+  verde aponta para fora. Use para conferir se os 3 corpos de fluido estão orientados
+  de forma consistente.
+- **Contact/Interface**: pinta as faces das interfaces. Se aparecer cinza ou outra cor
+  no meio de `if_succao`/`if_voluta`, o contato está incompleto.
+- **CAD Association**: bege = tem CAD por trás (projeção na malha); cinza escuro =
+  sem CAD.
+- Qualquer modo diferente do *Default Color* **desliga as cores dos diagnósticos**.
+
 ## Checklist para a bomba
 
 - [ ] Importar o STEP com faces nomeadas (gerado em Python).
-- [ ] Surface Repair só para diagnóstico: zero faces que se cruzam, zero
-      non-manifold, zero arestas livres.
+- [ ] Surface Repair só para diagnóstico: **Execute All** e conferir zero faces que se
+      cruzam, zero non-manifold e zero arestas livres (modo *Per-part*).
+- [ ] Modo *Part to part*: só as **faces duplicadas** das duas interfaces (esperado).
+- [ ] Cor *Part Surface*: 14 nomes, conferindo `lingueta` e `porca`.
+- [ ] Cor *Face Normal*: os 3 corpos com verde para fora.
 - [ ] Contact Color ligado para conferir as superfícies coincidentes das
       interfaces (entrada e saída do rotor).
 - [ ] Se aparecer erro, corrigir no script Python e reimportar, em vez de
