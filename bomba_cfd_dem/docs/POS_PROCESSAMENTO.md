@@ -180,8 +180,10 @@ Depois das 10 voltas da M1 (exporte antes os CSV dos monitores):
 
 1. **Derived parts** (todos com Input = as 3 regiões):
    - `Plane Section` em z = 10.5 mm, que já existe;
-   - `Plano_meridional`: origem (0, 0, 0), normal (0, 1, 0). Mostra as câmaras
-     laterais e o olho do rotor.
+   - `Plano_meridional`: origem (0, 0, 0), normal **(1, 0, 0)**, ou seja, o plano
+     x = 0. Mostra as câmaras laterais, o olho do rotor e o tubo de sucção.
+     **Não use y = 0:** a face `lingueta` está exatamente nesse plano, e o corte
+     coincidiria com uma parede.
 2. Clique com o direito em **Solution Histories > New...** e crie `bomba_volta11`:
    - **Inputs:**
      - os 2 planos;
