@@ -216,7 +216,25 @@ Crie monitores e gráficos para `H`, `Mz_rotor` e `eta`.
 - **Esses números não são o resultado.** Anote H e torque só para comparar, e salve
   o `.sim` como `bomba_agua_MRF.sim`.
 
+### Resultado do MRF na malha M1 (1500 iterações)
+
+| Grandeza | Valor | Projeto |
+|---|---|---|
+| H | **8.242 m** | 8.3 m |
+| Mz_rotor | −11.673 N·m | — |
+| Mz_atrito | −0.462 N·m (3.8% do total) | — |
+| P_eixo | **1843 W** | 1.8–2.1 kW |
+| η | **0.832** | sem vazamento no anel de desgaste nem perdas mecânicas |
+
+Os resíduos estabilizam perto de 1e-6 por volta da iteração 600, e H e Mz ficam
+estáveis a partir de ~300 iterações.
+
 ## 6. Transiente com RBM (o resultado da etapa 2)
+
+**Sonda de pressão na lingueta:** crie um ponto em (97, −3, 10.5) mm, na Voluta,
+3 mm à frente da face `lingueta` (conferido no CAD), e um relatório de Static
+Pressure nesse ponto. Use o monitor a cada passo de tempo. A FFT dele deve mostrar
+o pico de 145 Hz da passagem das pás.
 
 1. Continuum: troque Steady por **Implicit Unsteady**, com 2ª ordem no tempo.
 2. Região `Rotor`: Motion = `Rot1450`, Reference Frame = Lab (RBM).
