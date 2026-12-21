@@ -59,18 +59,31 @@ use *Auto-repair* nem *Merge* com *Active Model*: os dois destroem as interfaces
 
 ## 3. Regiões e interfaces
 
-1. Selecione as 3 partes, clique com o direito e escolha *Assign Parts to Regions*:
+Feito assim na 2612 (conferido na tela):
+
+1. **Importação:** *File > Import > Import CAD Model into 3D-CAD*.
+   - Opções: *Import Face Names* e *Check Body Validity* ligados. *Convert CAD to
+     Faceted*, *Remove Redundant Topology* e *Simplify Geometry* desligados.
+   - Output esperado: "3 bodies", "All imported bodies are valid".
+2. **Partes:** feche o 3D-CAD. Clique com o direito em *3D-CAD Model 1* e escolha
+   *New Geometry Part*:
+   - *CAD Part with 3D-CAD Association*;
+   - **Create Part Contacts from Coincident Entities** ligado;
+   - *Sharp CAD edges* 30°;
+   - *Tessellation Fine*.
+
+   Saem 3 partes e **2 contacts in-place**: `if_succao/if_succao` e
+   `if_voluta/if_voluta`.
+3. **Regiões:** selecione as 3 partes, clique com o direito e escolha *Assign Parts
+   to Regions*:
    - **Create a Region for Each Part**;
    - **Create a Boundary for Each Part Surface**;
-   - interfaces: nenhuma por enquanto.
-2. Renomeie as regiões para `Succao`, `Rotor` e `Voluta`, se vierem com outro nome.
-3. Interfaces (*Regions*, selecione as duas fronteiras com Ctrl, clique com o direito
-   e escolha *Create Interface*):
-   - `Succao: if_succao` + `Rotor: if_succao` → `IF_succao`;
-   - `Rotor: if_voluta` + `Voluta: if_voluta` → `IF_voluta`.
+   - **Create Boundary-mode Interfaces From Contacts**. *Contact-mode* é para malha
+     conforme e não serve para o rotor deslizante.
 
-   As duas são *Internal Interface*, tipo *In-place*. São não conformes: cada
-   parte tem a própria malha, e o rotor gira.
+   Output: "3 regions, 21 boundaries, 2 interface(s)". As interfaces `Rotor/Succao` e
+   `Rotor/Voluta` saem como *Internal Interface*, *In-place*, *Connectivity
+   Imprinted*. São não conformes: cada região tem a própria malha, e o rotor gira.
 
 ## 4. Malha (Automated Mesh, por parte)
 
