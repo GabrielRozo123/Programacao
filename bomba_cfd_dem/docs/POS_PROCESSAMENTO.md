@@ -216,3 +216,34 @@ Depois das 10 voltas da M1 (exporte antes os CSV dos monitores):
 
 Tamanho esperado: alguns MB por quadro, ~1 GB por volta. Para streamlines 3D e
 isosuperfícies, use a solução final do `.sim` (um instante só) e não o `.simh`.
+
+## Vídeo com gráficos andando junto (`pos/compor_video.py`)
+
+O STAR grava o vídeo da cena; o script põe ao lado os gráficos dos monitores, com
+a curva desenhada até o instante do quadro e o valor atual em destaque. O título
+fica no topo, e a saída é um MP4 1920×1080 para o LinkedIn.
+
+1. **Cena:**
+   - no Geometry, **só as `pas`**: o `disco` fica na frente do plano e esconde o
+     campo dentro do rotor quando a câmera olha de +z;
+   - escala de cores fixa.
+2. **Vídeo da cena no STAR:** *Write Animation*, com **1080×960** (o espaço
+   reservado no quadro final), 24 fps e Animation Length = Cycle Time (7.5 s).
+3. **CSV da 11ª volta:** exporte os monitores de novo; eles agora cobrem até
+   0.4552 s.
+4. Rode:
+   ```
+   python compor_video.py cena.mp4 pasta_csvs --t-ini 0.41379 --t-fim 0.45517 \
+       --grandezas "Mz_rotor (N-m)" "p_lingueta (Pa)" -o bomba_linkedin.mp4
+   ```
+   - Grandezas aceitas: `H (m)`, `P_eixo (W)`, `eta` e `mdot_out (kg/s)`. O
+     torque aparece positivo e a pressão em kPa.
+   - Para uma gravação de tela, recorte a cena com `--crop W:H:X:Y`.
+   - Os textos do topo mudam com `--titulo` e `--subtitulo`.
+
+**Etapa 3 (DEM), gráficos "ao vivo" durante a rodada:**
+1. Em *[cena] > Attributes > Update*, ligue **Save To File**, com Trigger Time
+   Step, a frequência desejada e a resolução 1080×960. O STAR salva um PNG por
+   atualização.
+2. Passe a **pasta de PNGs** no lugar do MP4, com `--t-ini` e `--t-fim` iguais ao
+   primeiro e ao último instante salvos.
