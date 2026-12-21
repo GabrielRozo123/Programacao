@@ -1,16 +1,24 @@
-"""Bomba centrífuga end-suction (Q = 68,4 m3/h, H = 8,3 m, n = 1450 rpm): domínio de fluido.
+"""Bomba centrífuga end-suction (Q = 68,4 m3/h, H = 8,3 m, n = 1450 rpm): domínio de fluido 3D.
 
 Gera um STEP único com 3 corpos (Succao, Rotor, Voluta) e faces nomeadas, um STL de
-reserva (um 'solid' por corpo_nome) e figuras de conferência.
+reserva (um 'solid' por corpo_nome) e um relatório JSON com as conferências.
 
 Unidades: mm. Eixo de rotação: +z. Sucção vem de +z (escoamento em -z no olho).
 Rotação anti-horária vista de +z (omega = +1450 rpm em torno de +z). Pás curvadas
-para trás. Voluta anti-horária, lingueta em +x, descarga tangencial em +y.
+para trás. Voluta anti-horária, lingueta em +x, descarga em +y.
 
-Simplificações (documentadas em PROJETO_BOMBA.md): sem câmaras laterais (side rooms),
-sem folga de anel de desgaste e sem recirculação de vazamento; pás 2D (cilíndricas).
+Geometria (v2, "bomba real"):
+- rotor fechado com 6 pás 3D de dupla curvatura (tipo Francis): bordo de ataque
+  inclinado dentro do olho, beta1 variando do cubo ao disco, pá torcida;
+- voluta espiral com seção trapezoidal (flancos de 15 graus) e topo elíptico tangente,
+  área pela lei de Stepanoff (velocidade constante), lingueta com 4 mm na ponta,
+  bocal difusor da garganta até Ø100 e tubo reto;
+- câmaras laterais (side rooms) na frente do disco e atrás do cubo, com as paredes
+  girantes nomeadas à parte (disco_ext, cubo_ext, aro, eixo).
+Simplificação: anel de desgaste fechado (sem vazamento pela folga de ~0,3 mm, que não
+comporta partícula de 1 mm no DEM não resolvido).
 """
-import os, math, re, json
+import os, math, re, json, time
 import numpy as np
 import cadquery as cq
 from OCP.TDocStd import TDocStd_Document
@@ -18,15 +26,28 @@ from OCP.TCollection import TCollection_ExtendedString
 from OCP.XCAFDoc import XCAFDoc_DocumentTool
 from OCP.TDataStd import TDataStd_Name
 from OCP.STEPCAFControl import STEPCAFControl_Writer
-from OCP.STEPControl import STEPControl_AsIs
+from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader
 from OCP.Interface import Interface_Static
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.BRep import BRep_Tool
-from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
-from OCP.gp import gp_Pnt
+from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf, GeomAPI_ProjectPointOnCurve
+from OCP.gp import gp_Pnt, gp_Ax1, gp_Dir
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
+from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing, BRepBuilderAPI_MakeSolid, BRepBuilderAPI_MakeEdge
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.ShapeFix import ShapeFix_Solid
+from OCP.TopoDS import TopoDS
+from OCP.GProp import GProp_GProps
+from OCP.BRepGProp import BRepGProp
 
+T0 = time.time()
 D = os.path.dirname(os.path.abspath(__file__))
 V = cq.Vector
+
+def volume(s):
+    """Volume com integração precisa (o Volume() padrão erra em B-splines)."""
+    g = GProp_GProps(); BRepGProp.VolumeProperties_s(s.wrapped, g, 1e-7)
+    return g.Mass()
 
 # ----------------------------------------------------------------------------
 # 1. Parâmetros de projeto
@@ -34,47 +55,57 @@ V = cq.Vector
 P = dict(
     Q_m3h=68.4, H_m=8.3, n_rpm=1450.0,
     z=6,            # número de pás
-    r2=90.0,        # raio de saída do rotor (D2 = 180)
+    r2=90.0,        # raio do bordo de fuga (D2 = 180)
     b2=21.0,        # largura de saída
-    beta1B=20.0,    # ângulo de entrada da pá (graus, a partir da direção tangencial)
-    beta2B=25.0,    # ângulo de saída da pá
+    beta2B=25.0,    # ângulo de saída da pá (graus, a partir da tangencial)
+    inc=3.0,        # incidência no bordo de ataque (graus)
+    c1m=2.3,        # velocidade meridional no bordo de ataque (m/s, com bloqueio)
     e=4.0,          # espessura da pá
-    r1=52.0,        # raio do bordo de ataque
+    L_nariz=6.0,    # comprimento meridional do arredondamento do bordo de ataque
+    phi_cubo=240.0, phi_disco=200.0,   # posição do bordo de ataque nos arcos (graus)
     r_olho=47.5,    # raio do olho (D0 = 95)
     r_cubo=15.0,    # raio do cubo/porca no olho
     R_cubo=20.0,    # raio do arredondamento cubo -> disco traseiro
     R_disco=25.0,   # raio do arredondamento do disco frontal (shroud)
     z_olho=60.0,    # plano do olho (interface sucção/rotor)
-    r_if=92.0,      # interface rotor/voluta (anel sem pás r2..r_if no rotor)
+    r_if=90.5,      # interface rotor/voluta = aro dos discos
+    t_disco=5.0,    # espessura dos discos (frontal e traseiro)
+    folga=5.0,      # folga axial das câmaras laterais
+    r_eixo=20.0,    # raio da luva do eixo na câmara traseira
+    z_anel=56.0,    # face do anel de desgaste (fechado)
     r3=94.5,        # círculo de base da voluta (1,05 r2)
-    b3=45.0,        # largura (axial) da voluta retangular
-    t_ling=3.0,     # espessura da ponta da lingueta
+    b3=41.0,        # largura da voluta no círculo de base
+    flanco=15.0,    # ângulo dos flancos da seção (graus)
+    t_ling=4.0,     # espessura da ponta da lingueta
+    phi_cunha=5.0,  # setor de seção constante logo após a lingueta (graus)
     K3=0.43,        # coeficiente de velocidade da voluta (Stepanoff)
-    L_dif=40.0,     # trecho reto do bocal após a garganta
-    L_trans=150.0,  # transição retângulo -> círculo
+    L_bocal=190.0,  # comprimento do bocal difusor (garganta -> Ø100)
+    x_bocal=145.0,  # eixo do tubo de descarga (x)
     D_saida=100.0, L_saida=200.0,
     D_succ=115.0, L_cone=60.0, L_succ=230.0,
     h_porca=25.0,   # comprimento do cone da porca na sucção
 )
 g = 9.81
 Q = P["Q_m3h"] / 3600
+w_rad = 2 * math.pi * P["n_rpm"] / 60
 c3 = P["K3"] * math.sqrt(2 * g * P["H_m"])
-A_th = Q / c3 * 1e6                               # mm2
-x_t = P["r3"] + P["t_ling"]                        # face interna do bocal (lingueta)
-R_th = x_t + A_th / P["b3"]                        # parede externa na garganta
-z_c = P["b2"] / 2                                  # plano médio da saída do rotor
-z_v0, z_v1 = z_c - P["b3"] / 2, z_c + P["b3"] / 2  # faces laterais da voluta
-x_c = (x_t + R_th) / 2                             # eixo do bocal de descarga
-y_trans = P["L_dif"]; y_tubo = y_trans + P["L_trans"]; y_saida = y_tubo + P["L_saida"]
-z_topo_succ = P["z_olho"] + P["L_cone"] + P["L_succ"]
-
-# ----------------------------------------------------------------------------
-# 2. Rotor: canal meridional revolucionado menos as pás
-# ----------------------------------------------------------------------------
+A_th = Q / c3 * 1e6                               # área da garganta (mm2), além da lingueta
 rc, Rc, ro, Rd, zo, rif, b2 = (P[k] for k in ("r_cubo", "R_cubo", "r_olho", "R_disco", "z_olho", "r_if", "b2"))
+r2, e, Zp = P["r2"], P["e"], P["z"]
+td, fg = P["t_disco"], P["folga"]
 cub_c = (rc + Rc, Rc)            # centro do arco cubo (r, z)
 dis_c = (ro + Rd, b2 + Rd)       # centro do arco disco
+r3, z_c = P["r3"], b2 / 2
+B = P["b3"] / 2
+z_v0, z_v1 = z_c - B, z_c + B    # faces laterais da voluta (= fundo/topo das câmaras)
+assert abs(z_v0 - (-td - fg)) < 1e-9 and abs(z_v1 - (b2 + td + fg)) < 1e-9, "câmaras x voluta"
+y_tubo = P["L_bocal"]; y_saida = y_tubo + P["L_saida"]
+z_topo_succ = zo + P["L_cone"] + P["L_succ"]
 s2 = math.sqrt(0.5)
+
+# ----------------------------------------------------------------------------
+# 2. Rotor: canal meridional revolucionado menos 6 pás 3D
+# ----------------------------------------------------------------------------
 canal = (cq.Workplane("XZ")
          .moveTo(rc, zo).lineTo(ro, zo).lineTo(ro, dis_c[1])
          .threePointArc((dis_c[0] - Rd * s2, dis_c[1] - Rd * s2), (dis_c[0], b2))
@@ -82,40 +113,53 @@ canal = (cq.Workplane("XZ")
          .threePointArc((cub_c[0] - Rc * s2, cub_c[1] - Rc * s2), (rc, cub_c[1]))
          .close().revolve(360, (0, 0, 0), (0, 1, 0))).val()
 
-def z_disco(r):
-    """Altura do disco frontal (shroud) no raio r."""
-    if r <= ro: return zo
-    if r >= dis_c[0]: return b2
-    return dis_c[1] - math.sqrt(Rd ** 2 - (r - dis_c[0]) ** 2)
+def linha_corrente(c, R, a0, fim, n=400):
+    """Arco (centro c, raio R) de a0 até 270 graus e depois reta até 'fim'; abscissa normalizada."""
+    a = np.radians(np.linspace(a0, 270.0, n))
+    arc = np.c_[c[0] + R * np.cos(a), c[1] + R * np.sin(a)]
+    p = np.vstack([arc, np.linspace(arc[-1], fim, n)[1:]])
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    return p, L / L[-1]
 
-# linha média da pá: dtheta/dr = -1/(r tan beta), beta linear em r
-r1, r2, e = P["r1"], P["r2"], P["e"]
-rs = np.linspace(r1, r2 + 4.0, 60)
-beta = np.radians(np.interp(rs, [r1, r2], [P["beta1B"], P["beta2B"]]))
-dth = -1.0 / (rs * np.tan(beta))
-th = np.concatenate([[0.0], np.cumsum(0.5 * (dth[1:] + dth[:-1]) * np.diff(rs))])
-wrap = -math.degrees(np.interp(r2, rs, th))
-cx, cy = rs * np.cos(th), rs * np.sin(th)
-tx = np.cos(th) - rs * np.sin(th) * dth; ty = np.sin(th) + rs * np.cos(th) * dth
-tn = np.hypot(tx, ty); tx, ty = tx / tn, ty / tn
-nx, ny = -ty, tx
-lado1 = [V(x + e / 2 * a, y + e / 2 * b, 0) for x, y, a, b in zip(cx, cy, nx, ny)]
-lado2 = [V(x - e / 2 * a, y - e / 2 * b, 0) for x, y, a, b in zip(cx, cy, nx, ny)]
-frente = V(cx[0] - e / 2 * tx[0], cy[0] - e / 2 * ty[0], 0)
-wire_pa = cq.Wire.assembleEdges([
-    cq.Edge.makeSpline(lado1),
-    cq.Edge.makeLine(lado1[-1], lado2[-1]),
-    cq.Edge.makeSpline(lado2[::-1]),
-    cq.Edge.makeThreePointArc(lado2[0], frente, lado1[0]),
-])
-face_pa = cq.Face.makeFromWires(wire_pa).translate(V(0, 0, -5))
-pa = cq.Solid.extrudeLinear(face_pa, V(0, 0, zo + 15))
-pa = pa.intersect(cq.Solid.makeCylinder(r2, zo + 30, V(0, 0, -10)))
-pas = [pa.rotate(V(0, 0, 0), V(0, 0, 1), k * 360.0 / P["z"]) for k in range(P["z"])]
-rotor = canal
-for p_ in pas:
-    rotor = rotor.cut(p_)
-rotor = rotor.Solids()[0] if hasattr(rotor, "Solids") and len(rotor.Solids()) == 1 else rotor
+Hp, uH = linha_corrente(cub_c, Rc, P["phi_cubo"], (r2, 0.0))
+Sp, uS = linha_corrente(dis_c, Rd, P["phi_disco"], (r2, b2))
+NU = 61
+uu = 0.5 * (1 - np.cos(np.linspace(0, math.pi, NU)))     # refina bordo de ataque e de fuga
+Hu = np.c_[np.interp(uu, uH, Hp[:, 0]), np.interp(uu, uH, Hp[:, 1])]
+Su = np.c_[np.interp(uu, uS, Sp[:, 0]), np.interp(uu, uS, Sp[:, 1])]
+
+def secao_pa(s):
+    """Seção da pá na linha de corrente s (0 = cubo, 1 = disco; fora de [0,1] fica dentro do metal)."""
+    rz = (1 - s) * Hu + s * Su
+    m = np.r_[0, np.cumsum(np.hypot(*np.diff(rz, axis=0).T))]
+    r, z = rz[:, 0], rz[:, 1]
+    b1 = math.atan(P["c1m"] / (w_rad * r[0] / 1000)) + math.radians(P["inc"])
+    beta = b1 + (math.radians(P["beta2B"]) - b1) * m / m[-1]
+    f = 1 / (r * np.tan(beta))                              # dtheta/dm
+    th = np.r_[0, np.cumsum(0.5 * (f[1:] + f[:-1]) * np.diff(m))]
+    th = th[-1] - th                                        # theta = 0 no bordo de fuga
+    esp = e * np.sqrt(np.minimum(1, m / P["L_nariz"]))      # nariz arredondado
+    dth = esp / (2 * r * np.sin(beta))
+    pts = lambda t: [V(ri * math.cos(ti), ri * math.sin(ti), zi) for ri, ti, zi in zip(r, t, z)]
+    lado = pts(th - dth)[::-1] + pts(th + dth)[1:]          # fuga -> ataque -> fuga
+    wr = cq.Wire.assembleEdges([cq.Edge.makeSpline(lado), cq.Edge.makeLine(lado[-1], lado[0])])
+    return wr, dict(s=s, beta1=math.degrees(b1), envolvimento=math.degrees(th[0]),
+                    r_ataque=r[0], z_ataque=z[0], comprimento_m=m[-1])
+
+spans = (-0.08, 0.25, 0.5, 0.75, 1.08)
+secs = [secao_pa(s) for s in spans]
+ws_pa = [x[0] for x in secs]
+lat = cq.Solid.makeLoft(ws_pa, False)                       # só faces laterais (seções não planas)
+tampas = [cq.Face.makeNSidedSurface(w_.Edges(), []) for w_ in (ws_pa[0], ws_pa[-1])]
+sew = BRepBuilderAPI_Sewing(1e-3)
+for f in lat.Faces() + tampas: sew.Add(f.wrapped)
+sew.Perform()
+fx = ShapeFix_Solid(BRepBuilderAPI_MakeSolid(TopoDS.Shell_s(sew.SewedShape())).Solid()); fx.Perform()
+pa = cq.Solid(fx.Solid())
+pas = [pa.rotate(V(0, 0, 0), V(0, 0, 1), k * 360.0 / Zp) for k in range(Zp)]
+rotor = canal.cut(*pas)
+rotor = rotor.Solids()[0] if len(rotor.Solids()) == 1 else rotor
+print(f"rotor ok ({time.time() - T0:.1f} s)")
 
 # ----------------------------------------------------------------------------
 # 3. Sucção: tubo reto + cone redutor até o olho, com a porca (cone) no eixo
@@ -127,40 +171,136 @@ succao = (cq.Workplane("XZ")
           .close().revolve(360, (0, 0, 0), (0, 1, 0))).val()
 
 # ----------------------------------------------------------------------------
-# 4. Voluta retangular (velocidade constante, Stepanoff) + bocal de descarga
+# 4. Voluta espiral (Stepanoff) + bocal difusor + tubo + câmaras laterais
 # ----------------------------------------------------------------------------
-r3 = P["r3"]
-phis = np.linspace(0, 2 * math.pi, 121)
-Rphi = r3 + (R_th - r3) * phis / (2 * math.pi)
-esp = [V(R * math.cos(f), R * math.sin(f), 0) for R, f in zip(Rphi, phis)]
-wire_vol = cq.Wire.assembleEdges([cq.Edge.makeSpline(esp), cq.Edge.makeLine(esp[-1], esp[0])])
-face_vol = cq.Face.makeFromWires(wire_vol)
+tg = math.tan(math.radians(P["flanco"]))
+t_l = P["t_ling"]
+rho_b = rif - r3 - 1.0          # fundo da seção 1 mm abaixo da interface (cortado depois)
 
-def fatia(z0, z1):
-    s = cq.Solid.extrudeLinear(face_vol.translate(V(0, 0, z0)), V(0, 0, z1 - z0))
-    return s.cut(cq.Solid.makeCylinder(rif, z1 - z0 + 2, V(0, 0, z0 - 1)))
+def forma(rt):
+    """Seção com topo em rho = rt (rho = r - r3, zeta = z - z_c).
 
-# três fatias em z para separar a faixa da interface (0..b2) do aro (rotor)
-vol = fatia(z_v0, 0).fuse(fatia(0, b2), glue=False).fuse(fatia(b2, z_v1), glue=False)
-bocal = cq.Solid.makeBox(R_th - x_t, y_trans, P["b3"], V(x_t, 0, z_v0))
+    Lados retos zeta = +-B até rho = 0, flancos zeta = +-(B + tg*rho) até rho = h e topo
+    elíptico tangente aos flancos (círculo nas seções grandes, achatado nas pequenas).
+    Devolve h, rk (divisão do flanco) e os pontos do topo."""
+    def geo(lam):
+        b = (B + tg * rt) / (math.sqrt(1 + tg ** 2 * lam ** 2) + tg * lam)
+        a = lam * b; K = b * math.sqrt(1 + tg ** 2 * lam ** 2); rcen = rt - a
+        return a, b, rcen, rcen - tg * a * a / K
+    hmin = max(0.4 * rt, min(0.8 * rt, 1.1))   # flanco >= ~1,1 mm nas seções pequenas (sem aresta minúscula)
+    if geo(1.0)[3] >= hmin: lam = 1.0
+    else:
+        lo, hi = 1e-6, 1.0
+        for _ in range(80):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if geo(mid)[3] > hmin else (lo, mid)
+        lam = lo
+    a, b, rcen, h = geo(lam)
+    wh = B + tg * h
+    al = math.atan2(wh / b, (h - rcen) / a)
+    als = al * np.cos(np.linspace(0, math.pi, 41))    # mais pontos nas pontas (curvatura alta)
+    cap = np.c_[rcen + a * np.cos(als), b * np.sin(als)]
+    cap[0] = (h, wh); cap[-1] = (h, -wh)
+    return h, min(t_l, 0.5 * h), cap
 
-# transição retângulo -> círculo com 4 arcos alinhados aos cantos (loft regrado)
-cantos = [(x_t, z_v0), (R_th, z_v0), (R_th, z_v1), (x_t, z_v1)]
-rs_ = P["D_saida"] / 2
-ang = [math.atan2(zz - z_c, xx - x_c) for xx, zz in cantos]
-def arco_circ(a0, a1, y):
-    if a1 < a0: a1 += 2 * math.pi
-    pt = lambda a: V(x_c + rs_ * math.cos(a), y, z_c + rs_ * math.sin(a))
-    return cq.Edge.makeThreePointArc(pt(a0), pt(0.5 * (a0 + a1)), pt(a1))
+def area_acima(rt, a0):
+    """Área da seção com rho >= a0 (polígono convexo cortado por semiplano)."""
+    h, _, cap = forma(rt)
+    Pq = np.array([(rho_b, -B), (rho_b, B), (0, B)] + list(cap) + [(0, -B)])
+    out = []
+    for i in range(len(Pq)):
+        p, q = Pq[i], Pq[(i + 1) % len(Pq)]
+        if p[0] >= a0: out.append(p)
+        if (p[0] >= a0) != (q[0] >= a0):
+            out.append(p + (a0 - p[0]) / (q[0] - p[0]) * (q - p))
+    if len(out) < 3: return 0.0
+    X = np.array(out)
+    return 0.5 * abs(np.dot(X[:, 0], np.roll(X[:, 1], -1)) - np.dot(X[:, 1], np.roll(X[:, 0], -1)))
+
+def resolve(f, alvo):
+    lo, hi = 1e-3, 300.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if f(mid) < alvo else (lo, mid)
+    return 0.5 * (lo + hi)
+
+# garganta (phi = 360): área além da lingueta (rho >= t) = A_th; nas demais seções,
+# área além do círculo de base (rho >= 0) cresce linear com phi (velocidade constante)
+rt360 = resolve(lambda x: area_acima(x, t_l), A_th)
+A360 = area_acima(rt360, 0.0)
+phis = [P["phi_cunha"], 10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360]
+rts = [resolve(lambda x: area_acima(x, 0.0), A360 * f / 360) for f in phis[:-1]] + [rt360]
+
+def secao_vol(rt, phi_deg, fim=False):
+    """Seção com 6 arestas: fundo, lado, flanco, topo (spline tangente aos flancos), flanco, lado.
+    Lados e flancos são retas exatas: as faces que se tocam na lingueta coincidem sem erro."""
+    h, _, cap = forma(rt)
+    c, s = (1.0, 0.0) if fim else (math.cos(math.radians(phi_deg)), math.sin(math.radians(phi_deg)))
+    Pt = lambda rho, ze: V((r3 + rho) * c, (r3 + rho) * s, z_c + ze)
+    wh = B + tg * h
+    ed = [cq.Edge.makeLine(Pt(rho_b, -B), Pt(rho_b, B)),
+          cq.Edge.makeLine(Pt(rho_b, B), Pt(0, B)),
+          cq.Edge.makeLine(Pt(0, B), Pt(h, wh)),
+          cq.Edge.makeSpline([Pt(*q) for q in cap]),   # pontos da elipse tangente: sem forçar tangente
+          cq.Edge.makeLine(Pt(h, -wh), Pt(0, -B)),
+          cq.Edge.makeLine(Pt(0, -B), Pt(rho_b, -B))]
+    return cq.Wire.assembleEdges(ed), ed, (h, wh)
+
+eixo_z = gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1))
+ws_v = [secao_vol(r_, f)[0] for r_, f in zip(rts[:-1], phis[:-1])]
+w_fim, ed_fim, (h_g, wh_g) = secao_vol(rt360, 360, fim=True)
+ws_v.append(w_fim)
+espiral = cq.Solid.makeLoft(ws_v, False)
+# cunha de seção constante entre a lingueta (phi = 0) e o início do loft (phi_cunha)
+cunha = cq.Solid(BRepPrimAPI_MakeRevol(cq.Face.makeFromWires(ws_v[0].rotate(V(0, 0, 0), V(0, 0, 1), -phis[0])).wrapped,
+                                       eixo_z, math.radians(phis[0])).Shape())
+vol = cunha.fuse(espiral, glue=True)
+
+# bocal difusor: garganta (rho >= t, plano y = 0) -> círculo Ø100 em y = L_bocal (loft regrado).
+# Usa o topo da face final do próprio loft e os flancos aparados na lingueta (retas colineares).
+face_fim = min([f for f in espiral.Faces() if f.geomType() == "PLANE"], key=lambda f: abs(f.Center().y))
+topo_g = max(face_fim.Edges(), key=lambda e_: e_.Length())   # o loft grava tudo como B-spline
+wk_g = B + tg * t_l
+Pg = lambda rho, ze: V(r3 + rho, 0, z_c + ze)
+pts_t = [Pg(t_l, wk_g), Pg(t_l, -wk_g)]                      # [0] = lado +zeta, [1] = lado -zeta
+w_g = cq.Wire.assembleEdges([cq.Edge.makeLine(pts_t[1], pts_t[0]), cq.Edge.makeLine(pts_t[0], Pg(h_g, wh_g)),
+                             topo_g, cq.Edge.makeLine(Pg(h_g, -wh_g), pts_t[1])])
+cantos = [pts_t[1], pts_t[0], Pg(h_g, wh_g), Pg(h_g, -wh_g)]
+x_c, R_s = P["x_bocal"], P["D_saida"] / 2
+ang = [math.atan2(p_.z - z_c, p_.x - x_c) for p_ in cantos]
 def wire_circ(y):
-    return cq.Wire.assembleEdges([arco_circ(ang[i], ang[(i + 1) % 4], y) for i in range(4)])
-w_ret = cq.Wire.assembleEdges([cq.Edge.makeLine(V(cantos[i][0], y_trans, cantos[i][1]),
-                                                V(cantos[(i + 1) % 4][0], y_trans, cantos[(i + 1) % 4][1]))
-                               for i in range(4)])
-trans = cq.Solid.makeLoft([w_ret, wire_circ(y_tubo)], True)
+    eds = []
+    pt = lambda a: V(x_c + R_s * math.cos(a), y, z_c + R_s * math.sin(a))
+    for i in range(4):
+        d = (ang[(i + 1) % 4] - ang[i]) % (2 * math.pi) - 2 * math.pi   # sempre no mesmo sentido
+        eds.append(cq.Edge.makeThreePointArc(pt(ang[i]), pt(ang[i] + d / 2), pt(ang[i] + d)))
+    return cq.Wire.assembleEdges(eds)
+bocal = cq.Solid.makeLoft([w_g, wire_circ(y_tubo)], True)
 tubo = cq.Solid.extrudeLinear(cq.Face.makeFromWires(wire_circ(y_tubo)), V(0, P["L_saida"], 0))
-voluta = vol.fuse(bocal, glue=False).fuse(trans, glue=False).fuse(tubo, glue=False)
+vol = vol.fuse(bocal, glue=True).fuse(tubo, glue=True)
+
+# corte pela interface r = r_if, com o cilindro em fatias para dividir a face nos z do aro
+cortes_z = [z_v0 - 2, -td, 0.0, b2, b2 + td, z_v1 + 2]
+ferr = cq.Solid.makeCylinder(rif, cortes_z[1] - cortes_z[0], V(0, 0, cortes_z[0]))
+for z0_, z1_ in zip(cortes_z[1:-1], cortes_z[2:]):
+    ferr = ferr.fuse(cq.Solid.makeCylinder(rif, z1_ - z0_, V(0, 0, z0_)), glue=False)
+vol = vol.cut(ferr)
+
+# câmaras laterais: frente (entre o disco e a carcaça, até o anel) e trás (atrás do cubo)
+Ro, Ri = Rd - td, Rd - td - fg          # raios dos arcos externos do disco e da carcaça
+r_ext, r_car = ro + td, ro + td + fg    # pescoço do disco e da carcaça
+za = P["z_anel"]
+frente = (cq.Workplane("XZ")
+          .moveTo(r_ext, za).lineTo(r_car, za).lineTo(r_car, dis_c[1])
+          .threePointArc((dis_c[0] - Ri * s2, dis_c[1] - Ri * s2), (dis_c[0], z_v1))
+          .lineTo(rif, z_v1).lineTo(rif, b2 + td).lineTo(dis_c[0], b2 + td)
+          .threePointArc((dis_c[0] - Ro * s2, dis_c[1] - Ro * s2), (r_ext, dis_c[1]))
+          .close().revolve(360, (0, 0, 0), (0, 1, 0))).val()
+tras = (cq.Workplane("XZ").moveTo(P["r_eixo"], z_v0).lineTo(rif, z_v0).lineTo(rif, -td)
+        .lineTo(P["r_eixo"], -td).close().revolve(360, (0, 0, 0), (0, 1, 0))).val()
+voluta = vol.fuse(frente, glue=True).fuse(tras, glue=True)
 voluta = voluta.Solids()[0] if len(voluta.Solids()) == 1 else voluta
+print(f"voluta ok ({time.time() - T0:.1f} s)")
 
 # ----------------------------------------------------------------------------
 # 5. Nomes das faces
@@ -176,14 +316,14 @@ def ponto(face):
 
 class _Caixa:
     pass
-
 def caixa(face):
     """Limites da face pelos vértices da tesselação (a BoundingBox do OCC é folgada em B-splines)."""
-    vs, _ = face.tessellate(0.05, 0.1)
+    vs, _ = face.tessellate(0.3, 0.5)    # vértices de contorno são exatos; basta grosseira
     b = _Caixa()
     for k in "xyz":
         vals = [getattr(v, k) for v in vs]
         setattr(b, k + "min", min(vals)); setattr(b, k + "max", max(vals))
+    b.rmax = max(math.hypot(v.x, v.y) for v in vs)
     return b
 
 def em_arco(r, z, c, R):
@@ -202,15 +342,21 @@ def nome(face, corpo):
         if abs(p.z - z_topo_succ) < TOL: return "entrada"
         if r < rc + TOL and p.z < zo + P["h_porca"] + TOL: return "porca"
         return "tubo_succao"
-    # Voluta
+    # Voluta (inclui as câmaras laterais)
     if abs(r - rif) < TOL:
         return "if_voluta" if -TOL < p.z < b2 + TOL else "aro"
-    bb = caixa(face)          # caixa envolvente justa: não depende do ponto de amostra
-    if bb.ymax < TOL and bb.ymin > -TOL and r3 - TOL < bb.xmin and bb.xmax < x_t + TOL: return "lingueta"
+    bb = caixa(face)
+    if bb.rmax < rif + TOL:                                   # câmaras laterais
+        if abs(p.z - za) < TOL: return "anel"
+        if abs(r - P["r_eixo"]) < TOL: return "eixo"
+        if abs(p.z + td) < TOL: return "cubo_ext"
+        if abs(r - r_ext) < TOL or abs(p.z - b2 - td) < TOL or em_arco(r, p.z, dis_c, Ro): return "disco_ext"
+        return "carcaca"
+    if abs(bb.ymax) < TOL and abs(bb.ymin) < TOL and bb.xmin > r3 - TOL and bb.xmax < r3 + t_l + TOL:
+        return "lingueta"
     if bb.ymin > y_saida - TOL: return "saida"
     if bb.ymin > y_tubo - TOL: return "tubo_saida"
-    if bb.ymin > y_trans - TOL: return "bocal"                            # transição
-    if bb.ymin > -TOL and bb.xmin > x_t - TOL: return "bocal"             # trecho reto
+    if bb.ymin > -TOL and bb.ymax > y_tubo - TOL: return "bocal"
     return "voluta"
 
 corpos = {"Succao": succao, "Rotor": rotor, "Voluta": voluta}
@@ -222,21 +368,29 @@ for cn, s in corpos.items():
 # ----------------------------------------------------------------------------
 # 6. Conferências (revisão automática)
 # ----------------------------------------------------------------------------
-rel = {"parametros": P, "derivados": {}, "corpos": {}, "faces": {}, "checagens": {}}
+rel = {"parametros": P, "derivados": {}, "pas_por_linha_de_corrente": [x[1] for x in secs],
+       "voluta_secoes": [], "corpos": {}, "faces": {}, "checagens": {}}
 dv = rel["derivados"]
-w = 2 * math.pi * P["n_rpm"] / 60
-dv.update(nq=P["n_rpm"] * math.sqrt(Q) / P["H_m"] ** 0.75, wrap_graus=wrap, c3=c3,
-          A_garganta_mm2=A_th, R_garganta=R_th, x_lingueta=x_t, x_eixo_descarga=x_c,
-          z_volu=[z_v0, z_v1], b1_bordo_ataque=z_disco(r1))
-# canais entre pás (largura mínima ~ passo*sen(beta) - e)
-dv["garganta_entrada_pa_mm"] = 2 * math.pi * r1 / P["z"] * math.sin(math.radians(P["beta1B"])) - e
-dv["garganta_saida_pa_mm"] = 2 * math.pi * r2 / P["z"] * math.sin(math.radians(P["beta2B"])) - e
+dv.update(nq=P["n_rpm"] * math.sqrt(Q) / P["H_m"] ** 0.75, c3=c3, A_garganta_mm2=A_th,
+          garganta_rho_topo=rt360, garganta_r_externo=r3 + rt360,
+          garganta_area_alem_lingueta=area_acima(rt360, t_l), x_eixo_descarga=x_c)
+for f, r_ in zip(phis, rts):
+    rel["voluta_secoes"].append(dict(phi=f, rho_topo=round(r_, 2), r_externo=round(r3 + r_, 2),
+                                     area_alem_r3=round(area_acima(r_, 0.0), 1)))
+# folga mínima entre pás vizinhas e passagem na entrada (bloqueio p/ partículas)
+dd = BRepExtrema_DistShapeShape(pas[0].wrapped, pas[1].wrapped); dd.Perform()
+dv["folga_min_entre_pas_mm"] = dd.Value()
+# folga mínima lingueta x rotor (raio) e espessura mínima de metal entre bocal e espiral
+dv["folga_lingueta_mm"] = r3 - r2
 ok = True
 for cn, s in corpos.items():
     val = BRepCheck_Analyzer(s.wrapped).IsValid()
     ns = len(s.Solids()); nsh = len(s.Shells())
     rel["corpos"][cn] = dict(valido=bool(val), solidos=ns, cascas=nsh,
-                             volume_L=s.Volume() / 1e6, faces=len(s.Faces()))
+                             volume_L=volume(s) / 1e6, faces=len(s.Faces()),
+                             menor_face_mm2=round(min(f.Area() for f in s.Faces()), 2),
+                             menor_aresta_mm=round(min(e_.Length() for e_ in s.Edges()), 3))
+    ok &= rel["corpos"][cn]["menor_face_mm2"] > 5 and rel["corpos"][cn]["menor_aresta_mm"] > 1
     ok &= bool(val) and ns == 1 and nsh == 1
 for (cn, n), fs in sorted(grupos.items()):
     rel["faces"][f"{cn}:{n}"] = dict(n=len(fs), area_mm2=round(sum(f.Area() for f in fs), 2))
@@ -244,17 +398,26 @@ A = lambda k: rel["faces"].get(k, {}).get("area_mm2", -1)
 ck = rel["checagens"]
 ck["if_succao_areas"] = (A("Rotor:if_succao"), A("Succao:if_succao"), math.pi * (ro ** 2 - rc ** 2))
 ck["if_voluta_areas"] = (A("Rotor:if_voluta"), A("Voluta:if_voluta"), 2 * math.pi * rif * b2)
+ck["aro_area"] = (A("Voluta:aro"), 2 * math.pi * rif * 2 * td)
 ck["sem_OUTRO"] = not any(n == "OUTRO" for (_, n) in grupos)
-ck["interfaces_batem"] = (abs(ck["if_succao_areas"][0] - ck["if_succao_areas"][1]) < 1e-3 * ck["if_succao_areas"][2]
-                          and abs(ck["if_voluta_areas"][0] - ck["if_voluta_areas"][1]) < 1e-3 * ck["if_voluta_areas"][2]
-                          and abs(ck["if_voluta_areas"][0] - ck["if_voluta_areas"][2]) < 1e-3 * ck["if_voluta_areas"][2])
+rel_ = lambda a, b: abs(a - b) < 1e-3 * b
+ck["interfaces_batem"] = (rel_(ck["if_succao_areas"][0], ck["if_succao_areas"][2])
+                          and rel_(ck["if_succao_areas"][1], ck["if_succao_areas"][2])
+                          and rel_(ck["if_voluta_areas"][0], ck["if_voluta_areas"][2])
+                          and rel_(ck["if_voluta_areas"][1], ck["if_voluta_areas"][2])
+                          and rel_(ck["aro_area"][0], ck["aro_area"][1]))
+nomes_esperados = {"Succao": {"if_succao", "entrada", "porca", "tubo_succao"},
+                   "Rotor": {"if_succao", "if_voluta", "cubo", "disco", "pas"},
+                   "Voluta": {"if_voluta", "aro", "disco_ext", "cubo_ext", "eixo", "anel", "carcaca",
+                              "lingueta", "voluta", "bocal", "tubo_saida", "saida"}}
+ck["nomes_completos"] = all({n for (c_, n) in grupos if c_ == cn} == v for cn, v in nomes_esperados.items())
+ck["lingueta_faces"] = rel["faces"].get("Voluta:lingueta", {}).get("n")
 ck["n_pas_faces"] = rel["faces"].get("Rotor:pas", {}).get("n")
-# corpos não se sobrepõem (interseções devem ter volume ~0)
 for a_, b_ in (("Succao", "Rotor"), ("Rotor", "Voluta"), ("Succao", "Voluta")):
-    vi = corpos[a_].intersect(corpos[b_]).Volume()
+    vi = volume(corpos[a_].intersect(corpos[b_]))
     ck[f"sobreposicao_{a_}_{b_}_mm3"] = round(vi, 3)
     ok &= vi < 1.0
-ok &= ck["sem_OUTRO"] and ck["interfaces_batem"]
+ok &= ck["sem_OUTRO"] and ck["interfaces_batem"] and ck["nomes_completos"] and ck["lingueta_faces"] == 1
 ck["TUDO_OK"] = bool(ok)
 
 # ----------------------------------------------------------------------------
@@ -271,7 +434,7 @@ wr = STEPCAFControl_Writer(); wr.SetNameMode(True)
 wr.Transfer(doc, STEPControl_AsIs); wr.Write(arq)
 
 txt = open(arq).read()
-ent = dict(re.findall(r"#(\d+)\s*=\s*([A-Z_]+)\(", txt))
+ent = dict(re.findall(r"#(\d+)\s*=\s*\(?\s*([A-Z_]+)\(", txt))   # '(' = entidade complexa (B-spline)
 shells = [re.findall(r"#(\d+)", m.group(1))
           for m in re.finditer(r"CLOSED_SHELL\('[^']*',\(([^)]*)\)\)", txt)]
 assert [len(s) for s in shells] == [len(s.Faces()) for s in corpos.values()], "ordem/contagem de cascas"
@@ -305,18 +468,19 @@ for ids, cn in zip(re.findall(r"CLOSED_SHELL\('[^']*',\(([^)]*)\)\)", txt2), cor
 ck["step_corpos"] = nomes_corpo
 ck["step_nomes_batem"] = rel_step == {k: v["n"] for k, v in rel["faces"].items()}
 ck["TUDO_OK"] = bool(ck["TUDO_OK"] and ck["step_nomes_batem"] and erros == 0)
-from OCP.STEPControl import STEPControl_Reader
 rd = STEPControl_Reader(); rd.ReadFile(arq); rd.TransferRoots()
 sh = cq.Shape.cast(rd.OneShape())
 ck["step_releitura_solidos"] = len(sh.Solids())
-ck["step_releitura_volume_L"] = round(sh.Volume() / 1e6, 4)
+ck["step_releitura_validos"] = all(BRepCheck_Analyzer(x.wrapped).IsValid() for x in sh.Solids())
+ck["step_releitura_volume_L"] = round(volume(sh) / 1e6, 4)
+ck["TUDO_OK"] = bool(ck["TUDO_OK"] and ck["step_releitura_validos"] and ck["step_releitura_solidos"] == 3)
 
 # STL ASCII de reserva: um 'solid' por corpo_nome
 with open(os.path.join(D, "Bomba_nomeada.stl"), "w") as fo:
     for (cn, n), fs in sorted(grupos.items()):
         fo.write(f"solid {cn}_{n}\n")
         for f in fs:
-            vs, tris = f.tessellate(0.05, 0.1)
+            vs, tris = f.tessellate(0.1, 0.3)
             for a, b, c in tris:
                 A_, B_, C_ = vs[a], vs[b], vs[c]
                 nv = (B_ - A_).cross(C_ - A_); L = nv.Length or 1.0
@@ -327,7 +491,9 @@ with open(os.path.join(D, "Bomba_nomeada.stl"), "w") as fo:
 
 json.dump(rel, open(os.path.join(D, "relatorio_cad.json"), "w"), indent=1, default=float)
 print(json.dumps(rel["derivados"], indent=1, default=float))
+for x in rel["pas_por_linha_de_corrente"]: print({k: round(v, 2) for k, v in x.items()})
+for x in rel["voluta_secoes"]: print(x)
 print(json.dumps(rel["corpos"], indent=1))
 for k, v in rel["faces"].items(): print(f"{k:24s} {v}")
 print(json.dumps(ck, indent=1, default=float))
-
+print(f"tempo total {time.time() - T0:.1f} s")

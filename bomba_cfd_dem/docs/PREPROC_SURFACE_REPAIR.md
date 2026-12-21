@@ -164,6 +164,52 @@ formam as interfaces. **Não apague.** *Close proximity* perto da lingueta (folg
 - **Invert Selection**: inverte sobre o **modelo ativo** inteiro, respeitando os
   filtros ligados. Sem nada selecionado, o resultado é vazio.
 
+### Seleção por limite (Select Specified Threshold)
+
+Escolha a grandeza no menu *Select Threshold*. A janela *Threshold Selection* pede
+mínimo e máximo, e o menu *Select* define a faixa. As unidades podem ser diferentes
+nos dois campos.
+
+| Opção do menu *Select* | Seleciona | Campo desligado |
+|---|---|---|
+| Between Min and Max | entre mínimo e máximo | nenhum |
+| Above Min | acima do mínimo | máximo |
+| Below Max | abaixo do máximo | mínimo |
+| Below Min and Above Max | fora da faixa (abaixo do mínimo **ou** acima do máximo) | nenhum |
+
+Grandezas disponíveis:
+- **Dihedral Angle** (seleciona **arestas**): ângulo entre as normais das faces que
+  compartilham a aresta. Pega também arestas com 3 ou mais faces (non-manifold).
+  - Uso na bomba: *Above Min* = 30° marca as quinas vivas. Exemplos: bordo de fuga
+    das pás, ponta da lingueta, encontro do flanco da voluta com o anel.
+- **Face Area** (seleciona **faces**): área da face.
+  - Uso: *Below Max* bem pequeno acha triângulos degenerados. Na bomba, eles
+    aparecem no bordo de ataque das pás e na lingueta.
+- **Face Quality** (seleciona **faces**): qualidade da face.
+  - Uso: *Below Max* acha as faces ruins antes de gerar a malha de volume. Depois,
+    confira se elas estão só nas pás e na lingueta.
+- **CAD Association**: três opções.
+  - *Faces on CAD Face*: faces ligadas a uma face do CAD.
+  - *Edges on CAD Edge*: arestas no contorno de faces do CAD. São essas arestas que
+    o surface remesher usa para *aligned meshing* e *geometric features*.
+  - *Vertices on CAD Vertex*: vértices nos cantos do CAD.
+  - A caixa **Select NOT Associated with CAD** inverte a busca. Exemplo de uso:
+    depois de um reparo manual, ela mostra o que perdeu o vínculo com o CAD e,
+    portanto, não acompanha mais os nomes do STEP.
+
+### Seleção pelos controles (Select on Part Surfaces/Curves)
+
+1. Ligue os filtros de entidade (faces, arestas, vértices). Para *part curves* não
+   precisa, porque elas só têm arestas.
+2. Clique em **Select Face/Edges on Part Surfaces/Part Curves**, ou na seta abaixo do
+   ícone para escolher a variante.
+3. Na janela *Select Part Surface/Curves*, marque os itens e clique em **Apply**.
+
+Resultado: só as entidades dos filtros ligados são selecionadas. Por exemplo, com
+apenas o filtro de vértices ligado, escolher a part surface `saida` seleciona só os
+vértices dela. Uso na bomba: escolher `pas` com o filtro de faces ligado e depois
+usar *Show Selected* para inspecionar as 6 pás isoladas.
+
 ### Exibição
 
 - **Show/Hide All**, **Show/Hide Selected**, **Show/Hide por part surface**,
@@ -192,7 +238,8 @@ formam as interfaces. **Não apague.** *Close proximity* perto da lingueta (folg
 - [ ] Surface Repair só para diagnóstico: **Execute All** e conferir zero faces que se
       cruzam, zero non-manifold e zero arestas livres (modo *Per-part*).
 - [ ] Modo *Part to part*: só as **faces duplicadas** das duas interfaces (esperado).
-- [ ] Cor *Part Surface*: 14 nomes, conferindo `lingueta` e `porca`.
+- [ ] Cor *Part Surface*: 19 nomes, conferindo `lingueta`, `porca` e as paredes girantes
+      das câmaras (`aro`, `disco_ext`, `cubo_ext`, `eixo`).
 - [ ] Cor *Face Normal*: os 3 corpos com verde para fora.
 - [ ] Contact Color ligado para conferir as superfícies coincidentes das
       interfaces (entrada e saída do rotor).

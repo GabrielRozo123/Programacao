@@ -24,8 +24,8 @@ CFD-DEM, para permitir comparação qualitativa):
 | 68,4 m³/h | 8,3 m | 1450 rpm | 180 mm (Tang: 190 mm) | 40,9 |
 
 Dimensionamento do rotor por Gülich (*Centrifugal Pumps*) e da voluta por Stepanoff.
-**Etapa 1 concluída:** ver `cad/README.md` (D2 = 180 mm, 6 pás, b2 = 21 mm,
-voluta retangular de 45 mm).
+**Etapa 1 concluída:** ver `cad/README.md`. Rotor fechado com D2 = 180 mm, b2 = 21 mm e
+6 pás 3D; voluta espiral com lingueta, bocal difusor e câmaras laterais.
 
 ## 2. Sólidos
 
@@ -40,7 +40,7 @@ voluta retangular de 45 mm).
 | Forma | 1,0 (equivalente) | 5% | clump não esférico |
 
 **Limite do DEM:** partículas finas não cabem em DEM. Número de partículas no
-domínio (estimativa com ~6 L; o CAD final tem 7,65 L, ou seja, ~25% a mais):
+domínio (estimativa com ~6 L; o CAD final tem 7,94 L, ou seja, ~32% a mais):
 
 | d | Cv 2% | Cv 5% | Cv 10% |
 |---|---|---|---|

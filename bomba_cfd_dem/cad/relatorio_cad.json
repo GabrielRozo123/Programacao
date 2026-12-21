@@ -6,22 +6,31 @@
   "z": 6,
   "r2": 90.0,
   "b2": 21.0,
-  "beta1B": 20.0,
   "beta2B": 25.0,
+  "inc": 3.0,
+  "c1m": 2.3,
   "e": 4.0,
-  "r1": 52.0,
+  "L_nariz": 6.0,
+  "phi_cubo": 240.0,
+  "phi_disco": 200.0,
   "r_olho": 47.5,
   "r_cubo": 15.0,
   "R_cubo": 20.0,
   "R_disco": 25.0,
   "z_olho": 60.0,
-  "r_if": 92.0,
+  "r_if": 90.5,
+  "t_disco": 5.0,
+  "folga": 5.0,
+  "r_eixo": 20.0,
+  "z_anel": 56.0,
   "r3": 94.5,
-  "b3": 45.0,
-  "t_ling": 3.0,
+  "b3": 41.0,
+  "flanco": 15.0,
+  "t_ling": 4.0,
+  "phi_cunha": 5.0,
   "K3": 0.43,
-  "L_dif": 40.0,
-  "L_trans": 150.0,
+  "L_bocal": 190.0,
+  "x_bocal": 145.0,
   "D_saida": 100.0,
   "L_saida": 200.0,
   "D_succ": 115.0,
@@ -31,51 +40,192 @@
  },
  "derivados": {
   "nq": 40.872973475399384,
-  "wrap_graus": 77.07735292730595,
   "c3": 5.487278505780439,
   "A_garganta_mm2": 3462.55433909267,
-  "R_garganta": 174.44565197983712,
-  "x_lingueta": 97.5,
-  "x_eixo_descarga": 135.97282598991856,
-  "z_volu": [
-   -12.0,
-   33.0
-  ],
-  "b1_bordo_ataque": 31.690911978745817,
-  "garganta_entrada_pa_mm": 14.624458140628583,
-  "garganta_saida_pa_mm": 35.830832790724095
+  "garganta_rho_topo": 72.21743595937608,
+  "garganta_r_externo": 166.71743595937608,
+  "garganta_area_alem_lingueta": 3462.5543390926696,
+  "x_eixo_descarga": 145.0,
+  "folga_min_entre_pas_mm": 14.66527911669182,
+  "folga_lingueta_mm": 4.5
  },
+ "pas_por_linha_de_corrente": [
+  {
+   "s": -0.08,
+   "beta1": 36.2771672323757,
+   "envolvimento": 128.2981962543246,
+   "r_ataque": 23.07938524157181,
+   "z_ataque": -0.1021084350925312,
+   "comprimento_m": 67.32095387545516
+  },
+  {
+   "s": 0.25,
+   "beta1": 29.039569871631176,
+   "envolvimento": 121.3462657472873,
+   "r_ataque": 31.001921120088063,
+   "z_ataque": 11.371993047447994,
+   "comprimento_m": 59.99870885991537
+  },
+  {
+   "s": 0.5,
+   "beta1": 25.26125809937009,
+   "envolvimento": 114.7000044278829,
+   "r_ataque": 37.00384224017614,
+   "z_ataque": 20.06449417058476,
+   "comprimento_m": 55.134631901332746
+  },
+  {
+   "s": 0.75,
+   "beta1": 22.40289219612853,
+   "envolvimento": 108.51434560279263,
+   "r_ataque": 43.00576336026422,
+   "z_ataque": 28.75699529372152,
+   "comprimento_m": 51.08717219899485
+  },
+  {
+   "s": 1.08,
+   "beta1": 19.563598122182647,
+   "envolvimento": 102.58722221305496,
+   "r_ataque": 50.928299238780475,
+   "z_ataque": 40.23109677626205,
+   "comprimento_m": 47.293964209638766
+  }
+ ],
+ "voluta_secoes": [
+  {
+   "phi": 5.0,
+   "rho_topo": 1.28,
+   "r_externo": 95.78,
+   "area_alem_r3": 50.4
+  },
+  {
+   "phi": 10,
+   "rho_topo": 2.79,
+   "r_externo": 97.29,
+   "area_alem_r3": 100.9
+  },
+  {
+   "phi": 20,
+   "rho_topo": 5.5,
+   "r_externo": 100.0,
+   "area_alem_r3": 201.7
+  },
+  {
+   "phi": 30,
+   "rho_topo": 8.14,
+   "r_externo": 102.64,
+   "area_alem_r3": 302.6
+  },
+  {
+   "phi": 45,
+   "rho_topo": 11.98,
+   "r_externo": 106.48,
+   "area_alem_r3": 453.9
+  },
+  {
+   "phi": 60,
+   "rho_topo": 15.69,
+   "r_externo": 110.19,
+   "area_alem_r3": 605.1
+  },
+  {
+   "phi": 90,
+   "rho_topo": 22.77,
+   "r_externo": 117.27,
+   "area_alem_r3": 907.7
+  },
+  {
+   "phi": 120,
+   "rho_topo": 29.45,
+   "r_externo": 123.95,
+   "area_alem_r3": 1210.3
+  },
+  {
+   "phi": 150,
+   "rho_topo": 35.8,
+   "r_externo": 130.3,
+   "area_alem_r3": 1512.9
+  },
+  {
+   "phi": 180,
+   "rho_topo": 41.87,
+   "r_externo": 136.37,
+   "area_alem_r3": 1815.4
+  },
+  {
+   "phi": 210,
+   "rho_topo": 47.69,
+   "r_externo": 142.19,
+   "area_alem_r3": 2118.0
+  },
+  {
+   "phi": 240,
+   "rho_topo": 53.28,
+   "r_externo": 147.78,
+   "area_alem_r3": 2420.6
+  },
+  {
+   "phi": 270,
+   "rho_topo": 58.61,
+   "r_externo": 153.11,
+   "area_alem_r3": 2723.1
+  },
+  {
+   "phi": 300,
+   "rho_topo": 63.29,
+   "r_externo": 157.79,
+   "area_alem_r3": 3025.7
+  },
+  {
+   "phi": 330,
+   "rho_topo": 67.83,
+   "r_externo": 162.33,
+   "area_alem_r3": 3328.3
+  },
+  {
+   "phi": 360,
+   "rho_topo": 72.22,
+   "r_externo": 166.72,
+   "area_alem_r3": 3630.8
+  }
+ ],
  "corpos": {
   "Succao": {
    "valido": true,
    "solidos": 1,
    "cascas": 1,
-   "volume_L": 2.9042060587029135,
-   "faces": 5
+   "volume_L": 2.904206058702914,
+   "faces": 5,
+   "menor_face_mm2": 1373.89,
+   "menor_aresta_mm": 29.155
   },
   "Rotor": {
    "valido": true,
    "solidos": 1,
    "cascas": 1,
-   "volume_L": 0.7707239483396618,
-   "faces": 33
+   "volume_L": 0.7327030836757026,
+   "faces": 22,
+   "menor_face_mm2": 31.59,
+   "menor_aresta_mm": 6.395
   },
   "Voluta": {
    "valido": true,
    "solidos": 1,
    "cascas": 1,
-   "volume_L": 3.9770080348687906,
-   "faces": 24
+   "volume_L": 4.307471924820684,
+   "faces": 33,
+   "menor_face_mm2": 8.76,
+   "menor_aresta_mm": 1.056
   }
  },
  "faces": {
   "Rotor:cubo": {
-   "n": 3,
-   "area_mm2": 28477.61
+   "n": 4,
+   "area_mm2": 27062.89
   },
   "Rotor:disco": {
    "n": 4,
-   "area_mm2": 25508.67
+   "area_mm2": 23379.28
   },
   "Rotor:if_succao": {
    "n": 1,
@@ -83,11 +233,11 @@
   },
   "Rotor:if_voluta": {
    "n": 1,
-   "area_mm2": 12139.11
+   "area_mm2": 11941.19
   },
   "Rotor:pas": {
-   "n": 24,
-   "area_mm2": 29810.11
+   "n": 12,
+   "area_mm2": 42644.5
   },
   "Succao:entrada": {
    "n": 1,
@@ -105,21 +255,41 @@
    "n": 2,
    "area_mm2": 103160.17
   },
+  "Voluta:anel": {
+   "n": 1,
+   "area_mm2": 1727.88
+  },
   "Voluta:aro": {
    "n": 2,
-   "area_mm2": 13873.27
+   "area_mm2": 5686.28
   },
   "Voluta:bocal": {
-   "n": 8,
-   "area_mm2": 50995.14
+   "n": 4,
+   "area_mm2": 50262.15
+  },
+  "Voluta:carcaca": {
+   "n": 4,
+   "area_mm2": 46620.62
+  },
+  "Voluta:cubo_ext": {
+   "n": 1,
+   "area_mm2": 24473.79
+  },
+  "Voluta:disco_ext": {
+   "n": 3,
+   "area_mm2": 24313.76
+  },
+  "Voluta:eixo": {
+   "n": 1,
+   "area_mm2": 628.32
   },
   "Voluta:if_voluta": {
    "n": 1,
-   "area_mm2": 12139.11
+   "area_mm2": 11941.19
   },
   "Voluta:lingueta": {
-   "n": 3,
-   "area_mm2": 135.0
+   "n": 1,
+   "area_mm2": 117.82
   },
   "Voluta:saida": {
    "n": 1,
@@ -130,8 +300,8 @@
    "area_mm2": 62831.85
   },
   "Voluta:voluta": {
-   "n": 5,
-   "area_mm2": 101980.4
+   "n": 10,
+   "area_mm2": 93302.25
   }
  },
  "checagens": {
@@ -141,13 +311,19 @@
    6381.360077604268
   ],
   "if_voluta_areas": [
-   12139.11,
-   12139.11,
-   12139.11401347096
+   11941.19,
+   11941.19,
+   11941.193676294804
+  ],
+  "aro_area": [
+   5686.28,
+   5686.282702997525
   ],
   "sem_OUTRO": true,
   "interfaces_batem": true,
-  "n_pas_faces": 24,
+  "nomes_completos": true,
+  "lingueta_faces": 1,
+  "n_pas_faces": 12,
   "sobreposicao_Succao_Rotor_mm3": 0.0,
   "sobreposicao_Rotor_Voluta_mm3": 0.0,
   "sobreposicao_Succao_Voluta_mm3": 0.0,
@@ -160,6 +336,7 @@
   ],
   "step_nomes_batem": true,
   "step_releitura_solidos": 3,
-  "step_releitura_volume_L": 7.6519
+  "step_releitura_validos": true,
+  "step_releitura_volume_L": 7.9444
  }
 }
