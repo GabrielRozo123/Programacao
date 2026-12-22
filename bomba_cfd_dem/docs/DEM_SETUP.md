@@ -70,7 +70,8 @@ Em cada interação, abra Models > Select Models e marque:
 - *Phase Interaction Topology*: **DEM Phase Interaction**;
 - *DEM Contact Model*: **Hertz Mindlin**;
 - **Rolling Resistance**, com método Constant Torque e μr = 0.01;
-- na interação com a parede: erosão. **[falta PDF]**: onde ficam o Oka e o Archard.
+- a erosão **não** fica na interação. Ela entra como modelo da fase e é configurada em
+  cada parede (seção 5b).
 
 Valores (Tang et al. 2021):
 
@@ -110,6 +111,57 @@ Cada parede tem *Lagrangian Specification*:
 - **Specify for Boundary**: cria Phase Conditions > areia nessa parede.
 
 **[falta PDF]**: condições da partícula na saída (escape) e na entrada.
+
+### 5a. Material da parede
+O material sólido padrão da parede no DEM é **Al** (alumínio), em Phase Conditions >
+Solid > Al. Ele entra no E_eq do contato.
+- Com a areia em E = 1e8 Pa, a parede é ~700× mais rígida, seja alumínio (70 GPa) ou
+  aço (200 GPa). Por isso **trocar o material não muda o contato**.
+- Não precisa da receita "Specific Material Properties for Specific Walls".
+- Se quiser por capricho, troque por aço: na parede, Specify for Boundary >
+  Phase Conditions > Solid > Al > **Replace With...**. Isso exige criar uma interação
+  areia-parede para essa parede. As paredes da bomba já são contornos separados (pas,
+  disco, lingueta etc.).
+- Os coeficientes de erosão **não** vêm do material: ficam na seção 5b.
+
+### 5b. Erosão
+1. Em areia > Models, ligue **Impact Wear** e **Abrasive Wear**. Eles aparecem no grupo
+   *Erosion* depois de ligar DEM Particles e podem ser usados juntos.
+2. Em areia > Boundary Conditions > Wall > Physics Values, escolha o método:
+   - **Impact Wear**, Method **Oka**: dureza Hv ≈ 2 GPa (aço carbono ou ferro fundido);
+     os demais coeficientes ficam no padrão do STAR (areia, aço 0,25% C);
+   - **Abrasive Wear**, Method **Archard**: Abrasive Wear Coefficient **3.6e-9** kg/J.
+     **Não deixe o padrão 0.01**, ~10⁶× maior (`DEM_TEORIA.md`).
+3. As correlações são condição de contorno. Dá para usar valores diferentes por parede
+   se o rotor e a voluta tiverem materiais diferentes.
+4. Resultado: field functions de taxa de erosão em kg/(m² s), uma por modelo. A taxa
+   total é a soma das duas.
+
+Para converter em mm/ano: E_f / ρ_parede × 1000 × 3.156e7.
+
+### 5c. Forças das partículas no rotor (DEM Boundary Forces)
+Com o modelo ligado no contínuo (seção 1), cada parede ganha *DEM Boundary Force
+Accumulation*. Nas paredes do rotor (pás, cubo, disco e capa) marque:
+- **Average Force** e **Average Moment**: as duas são necessárias para o relatório de
+  momento;
+- **Maximum Force**, opcional: força de pico por face num passo, o maior valor entre os
+  subpassos do DEM;
+- **Impulse**, opcional.
+
+Relatórios: Reports > New Report > Lagrangian > **DEM Moment** (eixo z, origem no centro
+do rotor) e **DEM Force**.
+- Torque total no eixo = torque do fluido (o `Mz_rotor` que já existe) + DEM Moment.
+- A fração do torque devida às partículas é o número-chave do post com areia.
+- Fx e Fy de DEM Force entram na força radial nos mancais.
+
+Faça o mesmo **DEM Force** na lingueta e na voluta: ali se concentra o impacto, então é
+bom par para o mapa de erosão.
+
+### 5d. Saída das partículas
+- O *DEM Trap Walls* serve para descarga por um orifício não malhado (leito fluidizado).
+  **Não se aplica**: a bomba tem saída real.
+- Falta saber como a partícula escapa no outlet. **[falta PDF]**: condição Lagrangiana em
+  contornos de pressão (escape).
 
 ## 6. Solver DEM
 
@@ -162,8 +214,8 @@ Cuidados com o composite:
 
 1. *Working with Injectors* e *Random Injector*, com as condições DEM do injetor;
 2. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
-3. *DEM Phase Interaction Model Reference*: propriedades de contato, rolamento e erosão;
-4. condições de contorno Lagrangianas: escape na saída, entrada e parede que gira;
+3. *DEM Phase Interaction Model Reference*: propriedades de contato e de rolamento;
+4. condições de contorno Lagrangianas: escape na saída (pressure outlet), inlet, e
+   parede do rotor em movimento;
 5. acoplamento de duas vias: Two-Way Coupling, arrasto e two-grid;
-6. *DEM Boundary Forces Model Reference*;
-7. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
+6. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
