@@ -85,7 +85,10 @@ Os manuais dos dois modelos dizem "Requires: **Material Particles**", e não DEM
 Particles. A *Particle Equations of Motion*, porém, escreve as duas forças "para
 partícula material **ou DEM**".
 
-**Resolvido em parte:** no tutorial de leito fluidizado (*Defining the Coarse Grain
+**Confirmado no STAR 2612:** com DEM Particles, a lista de modelos da fase mostra
+**Pressure Gradient Force** e **Virtual Mass** como disponíveis. Os dois ficam ligados.
+
+**Histórico:** no tutorial de leito fluidizado (*Defining the Coarse Grain
 Particles*), ao escolher DEM Particles, aparece **"Pressure Gradient Force (selected
 automatically)"**. Ou seja, para DEM o gradiente de pressão **vem ligado sozinho** e o
 empuxo está garantido. Confira só que ele aparece em areia > Models e não o desligue.
@@ -507,5 +510,4 @@ Cuidados com o composite:
 
 A confirmar no primeiro teste, sem PDF:
 - se o Random Injector aceita uma Shape Part como Inputs;
-- se Pressure Gradient aparece marcado na fase areia (o tutorial diz que sim) e se Virtual Mass está disponível;
 - a velocidade terminal de 1 grão (0,155 m/s).
