@@ -247,7 +247,8 @@ se a fração é recontada a cada passo. Confira com o relatório de vazão de a
 | Conditions | Injection Volume Correction Specification | **On**: a fração de volume do fluido desconta o volume dos grãos (1 − α_areia). Sem isso há instabilidade no início. |
 | Conditions | Angular Velocity / Orientation | padrão (esfera) |
 
-**Inputs.** O injetor precisa de uma part de volume. Crie em Geometry > Parts >
+**Inputs.** Confirmado no STAR 2612: o Random Injector aceita uma Shape Part
+(Cylinder) como Inputs. O injetor precisa de uma part de volume. Crie em Geometry > Parts >
 **New Shape Part > Cylinder**:
 - eixo z;
 - raio de ~55 mm, um pouco menor que os 57,5 mm do tubo, para os grãos não nascerem
@@ -509,5 +510,4 @@ Cuidados com o composite:
 3. *Parcel Contact Coarse Grain Model Reference* (opcional; o básico já está nos tutoriais).
 
 A confirmar no primeiro teste, sem PDF:
-- se o Random Injector aceita uma Shape Part como Inputs;
 - a velocidade terminal de 1 grão (0,155 m/s).
