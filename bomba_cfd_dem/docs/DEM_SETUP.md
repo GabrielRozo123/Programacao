@@ -1,0 +1,169 @@
+# Etapa 3: receita de setup do DEM na bomba (rascunho)
+
+Este roteiro monta o caso com areia a partir dos PDFs de setup do STAR-CCM+ 21.02
+(DEM Workflow, DEM Particles Reference, DEM Particles Model Reference, Spherical
+Particles Model Reference e Creating Individually Composed Particle Shapes). A teoria
+e as decisões de modelagem estão em `DEM_TEORIA.md`.
+
+Os itens marcados **[falta PDF]** dependem de páginas que ainda não foram lidas.
+
+## 0. Ponto de partida
+
+O caso parte do arquivo `bomba_agua_RBM_M1_10voltas.sim`, que guarda a água já periódica
+após 10 voltas. Salve uma cópia com outro nome (`bomba_areia_M1_base.sim`) antes de
+mexer.
+
+Esse arquivo já atende aos pré-requisitos do DEM:
+- o tempo é **Implicit Unsteady**, como o DEM exige (aceita também PISO);
+- o escoamento é Segregated;
+- o material do contínuo é um líquido, e o DEM aceita qualquer material menos sólido.
+
+## 1. Modelos no contínuo
+
+Em Physics > Models, ligue nesta ordem:
+1. **Lagrangian Multiphase** (Optional Models);
+2. **Discrete Element Model (DEM)** (Optional Models). O *Multiphase Interaction* entra
+   sozinho;
+3. **DEM Boundary Forces**. Este modelo registra a força que as partículas fazem nas
+   paredes. **Sem ele não há "torque das partículas" separado do torque do fluido**,
+   que é o item 2 de "O que medir" na proposta.
+
+Não use *Meshfree DEM*: ele serve para casos sem fluido, sem malha de volume.
+
+## 2. Fase de areia
+
+1. Em Lagrangian Multiphase > Lagrangian Phases, clique com o direito e escolha
+   **New > Free-stream Phase**. Renomeie para `areia`.
+2. Em areia > Models > Select Models:
+   - *Particle Type*: **DEM Particles**;
+   - *Particle Shape*: **Spherical Particles** (caso base);
+   - material **Solid**, equação de estado **Constant Density**.
+3. Propriedades do material: densidade **2650** kg/m³, módulo de Young **1e8** Pa e
+   Poisson **0.25**. No STAR, digite com ponto.
+4. Diâmetro **0.001** m. **[falta PDF]**: confirmar em qual nó do injetor ou da fase o
+   diâmetro é definido.
+
+### Tipos de partícula disponíveis e uso na bomba
+
+| Tipo | Uso |
+|---|---|
+| Spherical | caso base e varreduras de Cv |
+| **Coarse Grain** | uma esfera maior representa várias partículas reais. **Útil para d = 0,5 mm** (~6e6 partículas com o volume real de 7,94 L). |
+| Composite | caso de forma (grão anguloso, rígido) |
+| Clumps / Parallel Bonds | não: o grão não quebra |
+| Cylindrical / Capsule / Polyhedral / Fibers | não |
+
+## 3. Interações (Phase Interactions)
+
+O STAR exige uma interação para cada par, inclusive a fase com ela mesma e a fase com
+cada tipo de contorno. São dois caminhos.
+
+**Pares individuais:** em Models > Multiphase Interaction > Phase Interactions, use
+**New > areia > areia** e depois **New > areia > [parede]**.
+
+**Por modelo (template):** use **New > DEM Particle-Particle Interaction** e
+**New > DEM Particle-Boundary Interaction**. Os pares entram como filhos em Phase Pairs.
+Com uma só fase, os dois caminhos dão o mesmo resultado. O template é mais prático
+quando houver várias fases (varredura de tamanho na mesma rodada).
+
+Em cada interação, abra Models > Select Models e marque:
+- *Phase Interaction Topology*: **DEM Phase Interaction**;
+- *DEM Contact Model*: **Hertz Mindlin**;
+- **Rolling Resistance**, com método Constant Torque e μr = 0.01;
+- na interação com a parede: erosão. **[falta PDF]**: onde ficam o Oka e o Archard.
+
+Valores (Tang et al. 2021):
+
+| Interação | Restituição normal / tangencial | Atrito estático | Rolamento |
+|---|---|---|---|
+| areia-areia | 0.5 / 0.5 | 0.3 | 0.01 |
+| areia-parede | 0.7 / 0.7 | 0.15 | 0.01 |
+
+## 4. Injetor
+
+O manual recomenda o **Random Injector** "na maioria dos casos". Condições específicas
+do DEM no injetor:
+- Angular Velocity;
+- Injection Time Rate;
+- Injection Volume Correction;
+- Lattice Structure;
+- Orientation;
+- Overlap.
+
+**[falta PDF]** *Working with Injectors*.
+
+Plano para a bomba: injetar na seção do tubo de sucção, a montante do rotor, com vazão
+mássica de areia para Cv = 5%.
+
+- vazão de água = 18.954 kg/s, ou seja, Q_água = 0.019 m³/s;
+- Cv = 5%, logo Q_areia = Q_água × 0.05 / 0.95 = 0.001 m³/s;
+- ṁ_areia = 0.001 × 2650 ≈ **2.64 kg/s**;
+- isso dá ~1.9e6 partículas por segundo, ou ~79 mil por volta.
+
+O injetor precisa estar a montante, longe o bastante para as partículas chegarem
+aceleradas pela água.
+
+## 5. Contornos
+
+Cada parede tem *Lagrangian Specification*:
+- **Use Phase Defaults**: segue o padrão de todas as fases Lagrangianas;
+- **Specify for Boundary**: cria Phase Conditions > areia nessa parede.
+
+**[falta PDF]**: condições da partícula na saída (escape) e na entrada.
+
+## 6. Solver DEM
+
+Ajuste no solver *Discrete Element Method*:
+- **Reordering Frequency** e **Skin**, para desempenho;
+- o passo do DEM, como fração do tempo de Rayleigh.
+
+**[falta PDF]** *Discrete Element Method Solver*.
+
+**Cuidado com o particionamento.** Se uma partícula ocupar 3 ou mais partições,
+colisões podem ser perdidas ou registradas com atraso. O remédio é malha mais grossa
+ou menos processos. Com 471 mil células em 44 núcleos (~10.700 células por partição),
+cada partição tem vários centímetros de largura. Um grão de 1 mm não chega perto do
+limite.
+
+## 7. Pós-processamento: field functions úteis
+
+| Field function | Para quê |
+|---|---|
+| **Particle Volume Overlap** | conferir a estimativa de overlap de ~10% de d com E = 1e8 (`DEM_TEORIA.md`) |
+| **Parcel DEM Timestep** | ver o passo real do DEM, que vem do contato |
+| **Particle Incidence Angle**, Particle Velocity | ângulo e velocidade de impacto (item 5 de "O que medir") |
+| Contact Force, Compression Force, Contact Time | carga nos contatos |
+| Particle Critical Velocity | confirmar que fica muito acima dos ~14 m/s |
+| Particle Slip Velocity e os coeficientes de arrasto (Di Felice, Gidaspow, Ergun, Wen-Yu, Haider-Levenspiel) | acoplamento com o fluido |
+
+A *Simulation History Phase Data* grava as partículas para as animações (o mesmo fluxo
+do vídeo da água).
+
+## 8. Caso de forma: partícula composite
+
+O caminho mais simples é o método **Part**:
+1. criar uma part com a forma de um grão de areia anguloso. Dá para gerar em Python
+   como STL e importar;
+2. em areia > Models, escolher Particle Shape **Composite Particles**;
+3. em Composite Particles > Inputs, definir Method **Part** e escolher a part;
+4. clicar com o direito em Composite Particles > **Update Properties**. O STAR preenche
+   a forma com N esferas;
+5. conferir em **Show Model**.
+
+Cuidados com o composite:
+- esferas pequenas reproduzem melhor as quinas, mas derrubam o passo do DEM. Comece com
+  poucas esferas e aumente só se a forma ficar ruim;
+- o tamanho do grão inteiro é ajustado pelo *Particle Template Scaling*, para ter o
+  mesmo volume de uma esfera de 1 mm;
+- o preenchimento pode sair assimétrico. Se isso importar, mude o número de esferas;
+- funciona bem para formas convexas, como pedras e grãos.
+
+## PDFs que ainda faltam
+
+1. *Working with Injectors* e *Random Injector*, com as condições DEM do injetor;
+2. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
+3. *DEM Phase Interaction Model Reference*: propriedades de contato, rolamento e erosão;
+4. condições de contorno Lagrangianas: escape na saída, entrada e parede que gira;
+5. acoplamento de duas vias: Two-Way Coupling, arrasto e two-grid;
+6. *DEM Boundary Forces Model Reference*;
+7. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
