@@ -445,7 +445,17 @@ limite.
   = areia. Com coarse grain, é o número de grãos reais. Sem coarse grain, é igual ao
   anterior.
 
-Faça um monitor e um plot de `n_parcels` × tempo. Quando a curva achatar, a areia
+- `m_areia`: Reports > New > User > **Sum**, com Field Function **Parcel Mass** e Parts =
+  areia. É a massa de areia no domínio. Em regime, ela fica constante. Com ~0,16 s de
+  trânsito, a conta dá m ≈ 2,65 × 0,16 ≈ **0,4 kg**.
+
+Vazão que sai pela descarga: não há field function de fluxo de massa Lagrangiano numa
+fronteira para DEM (*Incident Mass Flux* é só para Material Particles). Em regime,
+porém, a vazão que sai é a injetada menos d(m_areia)/dt. Com `m_areia` constante, ela
+vale **2,65 kg/s**. Para contar impactos por parede há o *Boundary Sampling Model*;
+fica para depois, porque a erosão já dá isso.
+
+Faça um monitor e um plot de `n_parcels` e de `m_areia` × tempo. Quando a curva achatar, a areia
 entrou em regime. É o critério para começar a média das grandezas.
 
 **Cena para o vídeo:**
@@ -493,8 +503,7 @@ Cuidados com o composite:
 1. two-grid: *Two-Grid* ou *Fluid-Particle Coupling Grid*, onde se define o tamanho
    da célula virtual;
 2. *User-Defined Body Force*, se o Pressure Gradient não aparecer para DEM;
-3. relatório de vazão de areia que escapa pela saída (a contagem no domínio já está resolvida);
-4. *Parcel Contact Coarse Grain Model Reference* (opcional; o básico já está nos tutoriais).
+3. *Parcel Contact Coarse Grain Model Reference* (opcional; o básico já está nos tutoriais).
 
 A confirmar no primeiro teste, sem PDF:
 - se o Random Injector aceita uma Shape Part como Inputs;
