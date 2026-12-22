@@ -368,8 +368,24 @@ Solid > Al. Ele entra no E_eq do contato.
 1. Em areia > Models, ligue **Impact Wear** e **Abrasive Wear**. Eles aparecem no grupo
    *Erosion* depois de ligar DEM Particles e podem ser usados juntos.
 2. Em areia > Boundary Conditions > Wall > Physics Values, escolha o método:
-   - **Impact Wear**, Method **Oka**: dureza Hv ≈ 2 GPa (aço carbono ou ferro fundido);
-     os demais coeficientes ficam no padrão do STAR (areia, aço 0,25% C);
+   - **Impact Wear**, Method **Oka**: **manter todos os padrões**. Eles são para areia
+     sobre aço 0,25% C, com Hv = 1,34 GPa. Conferi: n1, n2 e o expoente de velocidade
+     saem das fórmulas de Oka com esse Hv (n1 = 0,71·Hv^0,14, n2 = 2,4·Hv^-0,94,
+     k2 = 2,3·Hv^0,038). **Não mude só o "Coefficient Hv"**: isso desacopla os demais
+     coeficientes.
+
+     Conjunto coerente para ferro fundido (Hv ≈ 2,0 GPa), se quiser:
+
+     | Coeficiente | Valor |
+     |---|---|
+     | Coefficient Hv | 2.0 |
+     | n1 | 0.7824 |
+     | n2 | 1.2510 |
+     | Velocity Exponent | 2.3614 |
+     | Reference Erosion Ratio | 2.0407E-4 (escala com Hv^-0,12) |
+     | Reference Velocity, Reference Diameter, Diameter Exponent | os mesmos |
+
+     A diferença no impacto normal é pequena, mas em ângulos rasos o n2 muda bastante;
    - **Abrasive Wear**, Method **Archard**: Abrasive Wear Coefficient **3.6e-9** kg/J.
      **Não deixe o padrão 0.01**, ~10⁶× maior (`DEM_TEORIA.md`).
 3. As correlações são condição de contorno. Dá para usar valores diferentes por parede
