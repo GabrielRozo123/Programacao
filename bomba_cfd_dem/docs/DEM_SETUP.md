@@ -40,8 +40,8 @@ Não use *Meshfree DEM*: ele serve para casos sem fluido, sem malha de volume.
    - material **Solid**, equação de estado **Constant Density**.
 3. Propriedades do material: densidade **2650** kg/m³, módulo de Young **1e8** Pa e
    Poisson **0.25**. No STAR, digite com ponto.
-4. Diâmetro **0.001** m. **[falta PDF]**: confirmar em qual nó do injetor ou da fase o
-   diâmetro é definido.
+4. O diâmetro (**0.001** m) é definido no injetor: Conditions > Particle Size
+   Specification = Constant e Values > Particle Diameter (seção 4).
 
 ### Tipos de partícula disponíveis e uso na bomba
 
@@ -82,27 +82,75 @@ Valores (Tang et al. 2021):
 
 ## 4. Injetor
 
-O manual recomenda o **Random Injector** "na maioria dos casos". Condições específicas
-do DEM no injetor:
-- Angular Velocity;
-- Injection Time Rate;
+Para criar: Injectors > New. Em seguida defina:
+- **Lagrangian Phase** = areia;
+- **Type**;
+- **Inputs**, as parts que geram os pontos de injeção;
+- **Conditions** e **Values**.
+
+Deixe *Retain Injected Parcels* desligado, a não ser que queira pós-processar a injeção.
+
+### Qual tipo usar
+
+| Tipo | Na bomba |
+|---|---|
+| **Random Injector** (DEM) | **escolhido**: pontos aleatórios dentro de um volume; o número de partículas é controlado pela *Particle Packing Specification* |
+| Surface Injector | injeta nos centroides das faces de uma superfície, como o inlet. **Não serve aqui**: entram 219 grãos por passo, e cada grão anda só 0,21 mm por passo (menos que o diâmetro). Os grãos nasceriam sobrepostos ao anterior, no mesmo centroide. |
+| Lattice Injector (DEM) | malha regular de pontos, boa para encher um volume parado de uma vez. Não serve para alimentação contínua. |
+| Table Injector | posições e tempos lidos de tabela. Não é necessário. |
+| Part / Point / Cone / Nozzle / Parcel Transfer | não |
+
+### Contas para a alimentação (Cv = 5%, d = 1 mm)
+A sucção é um tubo de Ø115 mm. Com 18.954 kg/s de água, a velocidade média é
+**u = 1.83 m/s**.
+
+| Grandeza | Valor |
+|---|---|
+| vazão de areia | **2.65 kg/s** (Q_areia = 1.0e-3 m³/s) |
+| grãos por segundo | 1.9e6 (219 por passo, ~79 mil por volta) |
+| deslocamento do grão por passo (1,15e-4 s) | 0.21 mm |
+| trânsito do injetor até o olho (~200 mm) | 0.11 s, ou seja, ~2,6 voltas |
+
+### Ideia: uma "fatia" que se repõe
+O injetor fica numa fatia cilíndrica do tubo de sucção, logo depois da entrada. Com uma
+fatia de **10 mm** de espessura:
+- volume da fatia: 1.04e-4 m³;
+- 5% desse volume em grãos de 1 mm dá **~9.900 partículas**;
+- a água atravessa a fatia em 5.5 ms, cerca de **48 passos**.
+
+Logo, injetar ~9.900 grãos aleatórios a cada ~48 passos dá a mesma vazão de 2.65 kg/s,
+sem sobreposição. O injetor aleatório já evita sobrepor grãos dentro do lote (condição
+*Overlap Specification*).
+
+Isso se ajusta por *Injection Time Rate* e *Particle Packing Specification*, as duas
+condições DEM do injetor. **[falta PDF]** *Random Injector* e *Injector Conditions/Values
+Reference*: os nomes exatos e se o Inputs aceita uma part derivada (por exemplo, um
+cilindro de 10 mm) ou só uma região.
+
+Outras condições DEM do injetor:
+- Angular Velocity e Orientation: ficam zeradas para esfera;
 - Injection Volume Correction;
-- Lattice Structure;
-- Orientation;
-- Overlap.
+- Lattice Structure: só para o Lattice Injector.
 
-**[falta PDF]** *Working with Injectors*.
+Para conferir que a vazão está certa, use um relatório de vazão mássica de areia na
+saída. Depois de ~3 voltas ele deve chegar a 2.65 kg/s.
 
-Plano para a bomba: injetar na seção do tubo de sucção, a montante do rotor, com vazão
-mássica de areia para Cv = 5%.
+### Tamanho
+- **Caso base:** Particle Size Specification **Constant**, diâmetro 0.001 m.
+- **Variação (opcional):** uma areia real tem uma faixa de tamanhos. Dá para usar
+  **Rosin-Rammler** (tamanho de referência, expoente, mínimo e máximo) ou uma **Table
+  (particle size CDF)** feita da curva granulométrica de uma areia real.
+- **Cuidado:** o passo do DEM é governado pelo menor grão. Um mínimo de 0,5 mm já
+  reduz o passo pela metade.
 
-- vazão de água = 18.954 kg/s, ou seja, Q_água = 0.019 m³/s;
-- Cv = 5%, logo Q_areia = Q_água × 0.05 / 0.95 = 0.001 m³/s;
-- ṁ_areia = 0.001 × 2650 ≈ **2.64 kg/s**;
-- isso dá ~1.9e6 partículas por segundo, ou ~79 mil por volta.
+### Gravidade: ligar no caso com areia
+A velocidade de queda livre de um grão de 1 mm em água é ~0.15 m/s, ~8% da velocidade na
+sucção. Esse valor não é desprezível, sobretudo na voluta e nas câmaras laterais, onde a
+areia pode se acumular embaixo.
 
-O injetor precisa estar a montante, longe o bastante para as partículas chegarem
-aceleradas pela água.
+A bomba é de sucção axial com o eixo deitado: o eixo é +z e a descarga sai para cima, em
++y. Logo a gravidade é **(0, −9.81, 0)**. Na água pura ela não mudava nada (densidade
+constante); com areia, muda.
 
 ## 5. Contornos
 
@@ -212,7 +260,7 @@ Cuidados com o composite:
 
 ## PDFs que ainda faltam
 
-1. *Working with Injectors* e *Random Injector*, com as condições DEM do injetor;
+1. *Random Injector* e *Injector Conditions/Values Reference* (Particle Packing, Injection Time Rate, Overlap);
 2. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
 3. *DEM Phase Interaction Model Reference*: propriedades de contato e de rolamento;
 4. condições de contorno Lagrangianas: escape na saída (pressure outlet), inlet, e
