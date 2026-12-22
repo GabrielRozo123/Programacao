@@ -229,6 +229,30 @@ O *Random Injector* faz exatamente isso com o método **Volume Fraction Limit**:
 **Isso precisa ser confirmado no primeiro teste:** o manual não diz com todas as letras
 se a fração é recontada a cada passo. Confira com o relatório de vazão de areia na saída.
 
+### ⚠ Resultado do teste (STAR 2612): Volume Fraction Limit **não repõe**
+No primeiro teste, os 11.475 grãos tinham todos a mesma idade (Residence Time
+Min = Max = 8 passos) e `n_parcels` ficou constante. O Volume Fraction Limit **enche a
+região uma vez e para**; é o enchimento inicial de leito fluidizado.
+
+**Configuração que funcionou: Parcel Count como controlador**
+- Particle Packing Specification = **Parcel Count**;
+- Number of Parcels = **`${n_parcelsReport} + 21.9`**. O injetor tenta manter no
+  domínio o número de grãos do alvo. Como o alvo é "os que existem + 21,9", ele injeta
+  ~22 grãos por **iteração**. Com **10 iterações internas por passo**, isso dá **219 por
+  passo = 2,65 kg/s**, e continua certo depois que a areia começa a sair pela descarga;
+- Number of Seeds = 2000, Injection Cycle Limit = 5;
+- com `+ 219`, o resultado foi 10× maior, porque o alvo é reavaliado a cada iteração.
+  **Se o número de iterações por passo mudar, mude o 21.9 junto** (219 / N_iter);
+- conferido: 16.900 grãos em 0,0088 s, ou seja, **220 por passo, 2,66 kg/s**. Os mais
+  velhos ficam na frente, do lado do rotor.
+
+**Clear Solution:** para limpar só a areia, marque apenas Lagrangian (Fields
+desmarcado). O tempo volta a zero, mas o campo da água fica. Como 0,4552 s = 11 voltas,
+o ângulo do rotor praticamente não muda.
+
+A tabela abaixo é a configuração original, com Volume Fraction Limit. Ela vale só como
+referência; use a correção acima.
+
 ### Configuração do injetor (Injectors > New)
 
 | Onde | Propriedade | Valor |
