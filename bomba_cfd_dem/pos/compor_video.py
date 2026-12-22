@@ -15,7 +15,7 @@ Uso:
 
 Opções úteis:
     --crop W:H:X:Y       recorta o vídeo de entrada (por exemplo, uma gravação de tela)
-    --titulo "..."       texto no topo
+    --titulo "..."       texto no topo (--titulo "" --subtitulo "" tira a faixa)
     --fps 24             fps do vídeo final
     --largura 1920 --altura 1080
     --marca X Y          desenha um anel na cena (px do vídeo de entrada, antes do
@@ -127,7 +127,8 @@ def main():
                          "axes.edgecolor": c_ref if escuro else "#333333",
                          "figure.facecolor": fundo, "axes.facecolor": fundo,
                          "savefig.facecolor": fundo})
-    topo = int(0.11 * H)
+    sem_titulo = not (a.titulo or a.subtitulo)
+    topo = 0 if sem_titulo else int(0.11 * H)
     w_cena = int(0.56 * W)
     h_cena = H - topo
     w_graf = W - w_cena
@@ -180,14 +181,16 @@ def main():
     fig.tight_layout(pad=1.2)
 
     # Faixa do título
-    fig_t = plt.figure(figsize=(W / dpi, topo / dpi), dpi=dpi)
-    fig_t.text(0.02, 0.62, a.titulo, fontsize=30, fontweight="bold", va="center",
-               color=c_txt)
-    fig_t.text(0.02, 0.2, a.subtitulo, fontsize=17, va="center", color=c_sub)
-    buf = io.BytesIO()
-    fig_t.savefig(buf, format="rgba", dpi=dpi)
-    faixa = np.frombuffer(buf.getvalue(), np.uint8).reshape(topo, W, 4)[..., :3]
-    plt.close(fig_t)
+    faixa = None
+    if not sem_titulo:
+        fig_t = plt.figure(figsize=(W / dpi, topo / dpi), dpi=dpi)
+        fig_t.text(0.02, 0.62, a.titulo, fontsize=30, fontweight="bold", va="center",
+                   color=c_txt)
+        fig_t.text(0.02, 0.2, a.subtitulo, fontsize=17, va="center", color=c_sub)
+        buf = io.BytesIO()
+        fig_t.savefig(buf, format="rgba", dpi=dpi)
+        faixa = np.frombuffer(buf.getvalue(), np.uint8).reshape(topo, W, 4)[..., :3]
+        plt.close(fig_t)
 
     n, quadros = quadros_entrada(a.cena, a.crop, w_cena, h_cena, fundo)
 
@@ -230,7 +233,8 @@ def main():
         graf = np.asarray(fig.canvas.buffer_rgba())[..., :3]
         quadro = np.empty((H, W, 3), np.uint8)
         quadro[:] = [int(fundo[i:i + 2], 16) for i in (1, 3, 5)]
-        quadro[:topo] = faixa
+        if faixa is not None:
+            quadro[:topo] = faixa
         quadro[topo:, :w_cena] = cena
         quadro[topo:topo + graf.shape[0], w_cena:w_cena + graf.shape[1]] = graf
         if marca:
