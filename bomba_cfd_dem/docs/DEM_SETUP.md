@@ -410,6 +410,17 @@ do rotor) e **DEM Force**.
 - A fração do torque devida às partículas é o número-chave do post com areia.
 - Fx e Fy de DEM Force entram na força radial nos mancais.
 
+**Paredes giratórias fora da região Rotor.** `disco_ext` e `eixo` ficam na Voluta,
+nas câmaras laterais, e giram por *Tangential Velocity Specification* (Wall Relative
+Rotation). Marque nelas também Average Force, Average Moment e Maximum Force.
+
+**A conferir no 1º teste:** não está claro se o contato DEM "vê" a velocidade
+tangencial imposta. Ele certamente vê o movimento da malha (RBM) nas pás. O sinal do
+DEM Moment em `disco_ext` responde:
+- **mesmo sinal** do DEM Moment nas `pas` (freia o rotor): a parede gira para o DEM;
+- **sinal oposto**: o DEM trata a parede como parada, e os grãos que giram com a água
+  "empurram" a parede.
+
 Faça o mesmo **DEM Force** na lingueta e na voluta: ali se concentra o impacto, então é
 bom par para o mapa de erosão.
 
