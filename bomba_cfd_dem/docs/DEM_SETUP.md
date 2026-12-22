@@ -76,6 +76,7 @@ Dois números de referência para escolher as forças (`d` = 1 mm em água):
 | Drag, alternativas | Schiller-Naumann (padrão Lagrangiano, ignora a vizinhança); Gidaspow / EMMS (leito fluidizado); Haider-Levenspiel (**caso de forma**, grão não esférico); Clift (cilindros) | |
 | **Shear Lift Force** | método **Sommerfeld** | sustentação por gradiente de velocidade, forte junto às pás e às paredes, e muda onde o grão bate. Saffman vale só para Re baixo; com Re ~150, Sommerfeld. |
 | **Spin Lift Force** | método **Sommerfeld** | efeito Magnus: os grãos giram depois de cada contato com parede. Barato de ligar. |
+| **Drag Torque** | método **Sommerfeld** | freia a rotação do grão na água. **Obrigatório se o Spin Lift estiver ligado**: sem ele, o grão gira sem perder rotação e o efeito Magnus fica superestimado. |
 | Pressure Gradient / Virtual Mass | **[falta PDF]** | com ρ_água/ρ_areia = 0,38, as duas importam; os gradientes de pressão no rotor são grandes |
 
 Os modelos de lift exigem Drag Force ligado e só valem para esferas ou grãos quase
@@ -110,6 +111,16 @@ mesmo modelo (New > areia > [parede]). Field functions úteis da interação:
 - **Contact Normal Overlap**: confirma o overlap estimado;
 - Contact Elastic Force e Contact Damping Force;
 - Contact Area.
+
+Os campos ficam em [interação] > Models > **Hertz Mindlin**:
+- **Static Friction Coefficient**;
+- **Rolling Friction Coefficient**. Ligue antes o modelo Rolling Resistance, que aparece
+  como Optional Model do Hertz Mindlin, com o método Constant Torque;
+- **Normal Restitution Coefficient**;
+- **Tangential Restitution Coefficient**.
+
+Não usar: Linear Spring, Walton-Braun e Constant Rate Damage (este último é para clumps
+que quebram).
 
 Valores (Tang et al. 2021):
 
@@ -208,13 +219,20 @@ quantos grãos reais cada esfera representa. No Random Injector, só o método C
   reduz o passo pela metade.
 
 ### Gravidade: ligar no caso com areia
-A velocidade de queda livre de um grão de 1 mm em água é ~0.15 m/s, ~8% da velocidade na
-sucção. Esse valor não é desprezível, sobretudo na voluta e nas câmaras laterais, onde a
-areia pode se acumular embaixo.
+Um grão de 1 mm afunda em água a ~0.15 m/s, cerca de 8% da velocidade na sucção. Isso não
+é desprezível, sobretudo na voluta e nas câmaras laterais, onde a areia pode se acumular
+embaixo.
 
-A bomba é de sucção axial com o eixo deitado: o eixo é +z e a descarga sai para cima, em
-+y. Logo a gravidade é **(0, −9.81, 0)**. Na água pura ela não mudava nada (densidade
-constante); com areia, muda.
+**Confirmado:** +y é para cima. A bomba tem o eixo deitado (+z) e a descarga sobe. Então:
+1. no contínuo, ligue o modelo **Gravity**;
+2. em Reference Values > Gravity, coloque **(0, −9.81, 0)** m/s².
+
+**Cuidado ao comparar com a água.** Com gravidade, a pressão calculada passa a incluir a
+parcela hidrostática, ~3 kPa nos ~0,3 m de altura da bomba. A altura H precisa ser
+comparada com o caso de água na mesma base, com a mesma definição de H entre os mesmos
+planos de entrada e saída. Ainda falta confirmar no STAR se a pressão de saída (0 Pa) passa
+a ser piezométrica. O jeito mais limpo de isolar o efeito da areia é rodar **uma volta só
+com água e gravidade ligada** como referência.
 
 ## 5. Contornos
 
@@ -324,10 +342,11 @@ Cuidados com o composite:
 
 ## PDFs que ainda faltam
 
-1. confirmar no STAR se o Random Injector aceita uma Shape Part como Inputs (no primeiro teste, não precisa de PDF);
-2. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
-3. propriedades do Hertz Mindlin e do Rolling Resistance (nomes dos campos para restituição e atrito);
-4. condições de contorno Lagrangianas: escape na saída (pressure outlet), inlet, e
+1. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
+2. condições de contorno Lagrangianas: escape na saída (pressure outlet), entrada e
    parede do rotor em movimento;
-5. Pressure Gradient Force, Virtual Mass Force e two-grid (o arrasto e os lifts já foram lidos);
-6. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
+3. Pressure Gradient Force, Virtual Mass Force e two-grid;
+4. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
+
+A confirmar no primeiro teste, sem PDF: se o Random Injector aceita uma Shape Part
+como Inputs.
