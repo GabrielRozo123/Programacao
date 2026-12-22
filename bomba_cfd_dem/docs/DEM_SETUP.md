@@ -53,6 +53,16 @@ Não use *Meshfree DEM*: ele serve para casos sem fluido, sem malha de volume.
 | Clumps / Parallel Bonds | não: o grão não quebra |
 | Cylindrical / Capsule / Polyhedral / Fibers | não |
 
+### Acoplamento com a água (Two-Way Coupling)
+Em areia > Models, ligue **Two-Way Coupling**.
+- **Sem ele:** a água empurra a areia, mas não "sente" a areia. Com 5% em volume e
+  densidade 2,65, a areia é ~12% da massa da mistura; ignorar a reação seria um erro
+  grosseiro.
+- **Com ele:** aparecem as fontes de momento no fluido, a field function **Void
+  Fraction** (fração de vazio) e o *Two-Way Coupling Solver*.
+- **[falta PDF]**: arrasto (Schiller-Naumann, Di Felice, Gidaspow etc.), força de gradiente
+  de pressão e o two-grid.
+
 ## 3. Interações (Phase Interactions)
 
 O STAR exige uma interação para cada par, inclusive a fase com ela mesma e a fase com
@@ -72,6 +82,12 @@ Em cada interação, abra Models > Select Models e marque:
 - **Rolling Resistance**, com método Constant Torque e μr = 0.01;
 - a erosão **não** fica na interação. Ela entra como modelo da fase e é configurada em
   cada parede (seção 5b).
+
+Cada interação tem o nó **Phase Pairs**. É nele que se acrescentam pares que usam o
+mesmo modelo (New > areia > [parede]). Field functions úteis da interação:
+- **Contact Normal Overlap**: confirma o overlap estimado;
+- Contact Elastic Force e Contact Damping Force;
+- Contact Area.
 
 Valores (Tang et al. 2021):
 
@@ -118,22 +134,48 @@ fatia de **10 mm** de espessura:
 - 5% desse volume em grãos de 1 mm dá **~9.900 partículas**;
 - a água atravessa a fatia em 5.5 ms, cerca de **48 passos**.
 
-Logo, injetar ~9.900 grãos aleatórios a cada ~48 passos dá a mesma vazão de 2.65 kg/s,
-sem sobreposição. O injetor aleatório já evita sobrepor grãos dentro do lote (condição
-*Overlap Specification*).
+Logo, manter a fatia com 5% de areia dá a mesma vazão de 2.65 kg/s, sem sobreposição.
 
-Isso se ajusta por *Injection Time Rate* e *Particle Packing Specification*, as duas
-condições DEM do injetor. **[falta PDF]** *Random Injector* e *Injector Conditions/Values
-Reference*: os nomes exatos e se o Inputs aceita uma part derivada (por exemplo, um
-cilindro de 10 mm) ou só uma região.
+O *Random Injector* faz exatamente isso com o método **Volume Fraction Limit**:
+- ele injeta grãos sorteados na região do injetor até a fração de volume de partículas
+  atingir o limite;
+- se não há espaço, ele para;
+- à medida que a água leva os grãos embora, a fatia se esvazia e ele repõe.
 
-Outras condições DEM do injetor:
-- Angular Velocity e Orientation: ficam zeradas para esfera;
-- Injection Volume Correction;
-- Lattice Structure: só para o Lattice Injector.
+**Isso precisa ser confirmado no primeiro teste:** o manual não diz com todas as letras
+se a fração é recontada a cada passo. Confira com o relatório de vazão de areia na saída.
 
-Para conferir que a vazão está certa, use um relatório de vazão mássica de areia na
-saída. Depois de ~3 voltas ele deve chegar a 2.65 kg/s.
+### Configuração do injetor (Injectors > New)
+
+| Onde | Propriedade | Valor |
+|---|---|---|
+| injetor | Lagrangian Phase | areia |
+| injetor | Type | **Random Injector** |
+| injetor | Inputs | a fatia: um cilindro Ø115 × 10 mm no tubo de sucção, colado à entrada (ver abaixo) |
+| Conditions | Particle Packing Specification | **Volume Fraction Limit** |
+| Values | Volume Fraction Limit | **0.05** (padrão 0.1) |
+| Values | Number of Seeds | **5000**. A regra do manual (os grãos que enchem 10% da região) daria 0.1 × 1.04e-4 / 5.24e-10 ≈ 19.800, mais que os ~9.900 da meta de 5%. Com 5000 por tentativa, o limite é atingido em 2 a 3 tentativas, sem passar do alvo. |
+| Values | Injection Cycle Limit | padrão |
+| Conditions | Flow Rate Specification | **Dynamic** (a vazão sai da fração de volume; só existe no Random Injector) |
+| Conditions | Particle Size Specification | Constant, Particle Diameter **0.001** m |
+| Conditions | Velocity Specification | Components, **(0, 0, −1.83)** m/s, Absolute. A sucção escoa em −z; o grão já nasce com a velocidade da água. |
+| Conditions | Injection Time Rate Specification | **Substep**: espalha a injeção ao longo dos subpassos do DEM, em vez de soltar milhares de grãos de uma vez |
+| Conditions | Injection Volume Correction Specification | **On**: a fração de volume do fluido desconta o volume dos grãos (1 − α_areia). Sem isso há instabilidade no início. |
+| Conditions | Angular Velocity / Orientation | padrão (esfera) |
+
+**Inputs.** O injetor precisa de uma part de volume. Crie em Geometry > Parts >
+**New Shape Part > Cylinder**:
+- eixo z;
+- raio de ~55 mm, um pouco menor que os 57,5 mm do tubo, para os grãos não nascerem
+  colados à parede;
+- comprimento de 10 mm, logo abaixo do plano de entrada.
+
+Se o STAR só aceitar região em *Inputs*, a alternativa é separar essa fatia como região
+na malha. A outra opção (Parcel Count) mantém um número total de grãos no domínio
+inteiro e não serve para alimentação contínua.
+
+**Coarse Grain** (para d = 0,5 mm): a condição *Coarse Graining Option Specification* define
+quantos grãos reais cada esfera representa. No Random Injector, só o método Constant.
 
 ### Tamanho
 - **Caso base:** Particle Size Specification **Constant**, diâmetro 0.001 m.
@@ -260,10 +302,10 @@ Cuidados com o composite:
 
 ## PDFs que ainda faltam
 
-1. *Random Injector* e *Injector Conditions/Values Reference* (Particle Packing, Injection Time Rate, Overlap);
+1. confirmar no STAR se o Random Injector aceita uma Shape Part como Inputs (no primeiro teste, não precisa de PDF);
 2. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
-3. *DEM Phase Interaction Model Reference*: propriedades de contato e de rolamento;
+3. propriedades do Hertz Mindlin e do Rolling Resistance (nomes dos campos para restituição e atrito);
 4. condições de contorno Lagrangianas: escape na saída (pressure outlet), inlet, e
    parede do rotor em movimento;
-5. acoplamento de duas vias: Two-Way Coupling, arrasto e two-grid;
+5. modelos de força no grão: Drag Force (qual correlação), Pressure Gradient Force, two-grid;
 6. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
