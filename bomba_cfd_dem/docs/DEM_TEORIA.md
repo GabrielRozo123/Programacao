@@ -71,7 +71,30 @@ Como ler a tabela:
 | partícula-partícula | 0,5 | 0,3 | 0,01 |
 | partícula-parede | 0,7 | 0,15 | 0,01 |
 
-O rolamento é outro modelo (Rolling Resistance), fora destes PDFs.
+### Resistência ao rolamento
+Para partículas DEM, o STAR oferece três métodos:
+
+| Método | Momento | Padrão |
+|---|---|---|
+| Force Proportional | M = −μr \|Fn\| \|rc\| ω_p/\|ω_p\|, contra a rotação da própria partícula | 0,001 |
+| **Constant Torque** | M = −μr R_eq Fn ω_rel/\|ω_rel\|, contra a rotação relativa, com limitador de momento | 0,1 |
+| Displacement Damping | mola de rotação até θr_max, mais amortecimento viscoso opcional | 0,1 |
+
+- **Decisão:** usar Constant Torque com μr = 0,01 (Tang et al. 2021). É preciso trocar o
+  valor, porque o padrão é 0,1, 10× maior.
+- **Por que esse método:** o limitador de momento evita giros espúrios quando há muitos
+  contatos, como num leito de areia parado na voluta, na partida.
+
+## 1b. Forma das partículas (Clustering and Breakup)
+
+| Modelo | O que é | Uso |
+|---|---|---|
+| **Composite particle** | várias esferas formando um corpo rígido, que não se separa | **caso de forma** (grão anguloso) |
+| Particle clumps (bonded) | esferas ligadas por "vigas" elásticas que podem quebrar (Simple Failure, Impact Cutting, Constant Rate Damage) | não: o quartzo não fratura na bomba |
+| Agglomeration | ligações que se formam durante a simulação (aglomeração, compactação) | não |
+
+O composite é mais barato e representa um grão que não quebra. Ligações só fariam
+sentido para estudar a quebra do grão, e isso não está no escopo.
 
 ## 2. Coesão linear (JKR / DMT)
 
@@ -166,6 +189,14 @@ Para a bomba:
   partícula.
 - Contar choques dá um número bom para o post ("cada grão bate N vezes antes de sair").
 
+## 5b. PDFs lidos que não se aplicam
+
+| PDF | Por quê |
+|---|---|
+| **Modeling Particulate Flows** | é o **Euleriano granular** (Euler-Euler com Granular Pressure), não o DEM. **Não seguir** para a areia de 1 mm. Fica para a extensão com lama fina (d < 0,1 mm), que não cabe em DEM. Nele a erosão só existe com Granular Pressure. |
+| Heat Transfer | condução partícula-partícula e partícula-parede, mais calor de atrito no impacto. A bomba é isotérmica. |
+| Liquid Component Transfer | troca de líquido entre partículas "molhadas" (mistura sólido-líquido-gás dentro da partícula). Não se aplica. |
+
 ## 6. O que ainda falta da documentação
 
 Para montar o caso no STAR, faltam os PDFs de **setup** (não de teoria):
@@ -174,7 +205,8 @@ Para montar o caso no STAR, faltam os PDFs de **setup** (não de teoria):
 2. injetores: Part Injector / Random Injector com vazão mássica, para Cv 5% na entrada;
 3. acoplamento CFD-DEM: arrasto (Schiller-Naumann, Di Felice ou Gidaspow), força de
    gradiente de pressão, dispersão turbulenta e as propriedades do two-grid;
-4. Rolling Resistance e as interações fase-parede (Phase Interaction);
+4. interações partícula-parede (Phase Interaction): onde entram restituição, atrito e
+   rolamento. A teoria do rolamento já foi lida;
 5. erosão: onde ligar Oka e Archard, e os nomes das propriedades;
-6. partículas não esféricas (clumps / composite), para o caso de forma;
+6. setup da partícula composite (a teoria já foi lida);
 7. DEM com Rigid Body Motion: como as partículas veem a parede que gira.
