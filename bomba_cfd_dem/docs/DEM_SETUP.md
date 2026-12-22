@@ -243,6 +243,28 @@ Se o STAR só aceitar região em *Inputs*, a alternativa é separar essa fatia c
 na malha. A outra opção (Parcel Count) mantém um número total de grãos no domínio
 inteiro e não serve para alimentação contínua.
 
+**Plano B: Part Injector numa grade de pontos.** Vale se o Random Injector não aceitar a
+fatia. Segue o tutorial *Creating an Injector*:
+1. em Derived Parts > New Part > Probe > **Presentation Grid**, crie um plano z = const
+   logo abaixo da entrada, com ~**50 × 50** pontos sobre um quadrado de 115 mm;
+2. crie o injetor com Type **Part Injector**. Em Inputs, marque a grade, que fica em
+   Derived Parts;
+3. Conditions: Flow Rate Distribution **Per Injector Point** e Flow Rate Specification
+   **Mass Flow Rate**. Para o STAR repartir entre os pontos, a outra opção é Particle Flow
+   Rate por ponto, 1.9e6 / N_pontos dentro do tubo;
+4. Velocity (0, 0, −1.83) m/s e diâmetro 0.001 m.
+
+Conta de sobreposição: com ~2000 pontos dentro do círculo, cada ponto solta ~0,11 grão
+por passo. Um grão leva ~5 passos para andar o próprio diâmetro, o que dá ~0,5 grão
+"no caminho" por ponto. É aceitável, mas pior que o Random Injector. Use Injection
+Time Rate **Substep**.
+
+Ainda falta confirmar se os pontos da grade fora do tubo (nos cantos do quadrado) são
+descartados. Confira o número de pontos ativos no primeiro passo.
+
+O tutorial mostra também que *Inputs* aceita Derived Parts. É provável que o Random
+Injector aceite uma part de volume da mesma forma.
+
 **Coarse Grain** (para d = 0,5 mm): a condição *Coarse Graining Option Specification* define
 quantos grãos reais cada esfera representa. No Random Injector, só o método Constant.
 
