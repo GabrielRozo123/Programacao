@@ -18,6 +18,9 @@ Opções úteis:
     --titulo "..."       texto no topo
     --fps 24             fps do vídeo final
     --largura 1920 --altura 1080
+    --marca X Y          desenha um anel na cena (px do vídeo de entrada, antes do
+                         --crop) com a cor do gráfico de --marca-grandeza, para
+                         ligar a sonda ao gráfico
 """
 import argparse
 import glob
@@ -31,6 +34,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analise_transiente import T_VOLTA, ler_csvs  # noqa: E402
@@ -103,6 +107,9 @@ def main():
                          "(padrão #ffffff no claro, #1c1f24 no escuro)")
     ap.add_argument("--largura", type=int, default=1920)
     ap.add_argument("--altura", type=int, default=1080)
+    ap.add_argument("--marca", type=float, nargs=2, default=None, metavar=("X", "Y"))
+    ap.add_argument("--marca-grandeza", default="p_lingueta (Pa)")
+    ap.add_argument("--marca-texto", default="sonda")
     ap.add_argument("-o", "--saida", default="bomba_video.mp4")
     a = ap.parse_args()
 
@@ -179,6 +186,26 @@ def main():
     plt.close(fig_t)
 
     n, quadros = quadros_entrada(a.cena, a.crop, w_cena, h_cena, fundo)
+
+    marca = None
+    if a.marca:
+        if os.path.isdir(a.cena):
+            iw, ih = Image.open(sorted(glob.glob(os.path.join(a.cena, "*.png")))[0]).size
+        else:
+            iw, ih, _ = tamanho_video(a.cena)
+        cx = cy = 0
+        if a.crop:
+            iw, ih, cx, cy = (int(v) for v in a.crop.split(":"))
+        esc = min(w_cena / iw, h_cena / ih)
+        mx = (w_cena - iw * esc) / 2 + (a.marca[0] - cx) * esc
+        my = topo + (h_cena - ih * esc) / 2 + (a.marca[1] - cy) * esc
+        k = a.grandezas.index(a.marca_grandeza) if a.marca_grandeza in a.grandezas else None
+        cor_m = cores[k % len(cores)] if k is not None else c_txt
+        try:
+            fonte_m = ImageFont.truetype("DejaVuSans-Bold.ttf", 24)
+        except OSError:
+            fonte_m = ImageFont.load_default()
+        marca = (mx, my, cor_m, fonte_m)
     print(f"{n} quadros de entrada, {len(t)} pontos de monitor no intervalo")
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -201,6 +228,15 @@ def main():
         quadro[:topo] = faixa
         quadro[topo:, :w_cena] = cena
         quadro[topo:topo + graf.shape[0], w_cena:w_cena + graf.shape[1]] = graf
+        if marca:
+            mx, my, cor_m, fonte_m = marca
+            img = Image.fromarray(quadro)
+            d = ImageDraw.Draw(img)
+            r = 15
+            d.ellipse([mx - r - 2, my - r - 2, mx + r + 2, my + r + 2], outline=fundo, width=3)
+            d.ellipse([mx - r, my - r, mx + r, my + r], outline=cor_m, width=4)
+            d.text((mx + r + 8, my - r - 26), a.marca_texto, fill=cor_m, font=fonte_m)
+            quadro = np.asarray(img)
         enc.stdin.write(quadro.tobytes())
     enc.stdin.close()
     enc.wait()
