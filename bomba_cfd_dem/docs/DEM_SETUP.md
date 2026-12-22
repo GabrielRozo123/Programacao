@@ -60,8 +60,30 @@ Em areia > Models, ligue **Two-Way Coupling**.
   grosseiro.
 - **Com ele:** aparecem as fontes de momento no fluido, a field function **Void
   Fraction** (fração de vazio) e o *Two-Way Coupling Solver*.
-- **[falta PDF]**: arrasto (Schiller-Naumann, Di Felice, Gidaspow etc.), força de gradiente
-  de pressão e o two-grid.
+- **[falta PDF]**: two-grid.
+
+### Forças no grão (areia > Models > Optional Particle Forces)
+Dois números de referência para escolher as forças (`d` = 1 mm em água):
+- **Re da partícula:** ~150, com escorregamento de ~0,15 m/s. Não é regime de Stokes.
+- **Tempo de resposta do grão:** τ_p ≈ 0,026 s, cerca de **3,8× o intervalo entre pás**
+  (6,9 ms). O grão **não acompanha** a água dentro do rotor: Stokes ~4. Ele corta as
+  linhas de corrente e bate nas pás. Isso é exatamente o que gera desgaste, e vale contar
+  no post.
+
+| Força | Escolha | Por quê |
+|---|---|---|
+| **Drag Force** | método **Di Felice** | para escoamento particulado mais denso; corrige o arrasto pela fração de vazio local. Exige Two-Way Coupling, que já está ligado. Com 5% de média, haverá regiões mais concentradas (voluta e câmaras). |
+| Drag, alternativas | Schiller-Naumann (padrão Lagrangiano, ignora a vizinhança); Gidaspow / EMMS (leito fluidizado); Haider-Levenspiel (**caso de forma**, grão não esférico); Clift (cilindros) | |
+| **Shear Lift Force** | método **Sommerfeld** | sustentação por gradiente de velocidade, forte junto às pás e às paredes, e muda onde o grão bate. Saffman vale só para Re baixo; com Re ~150, Sommerfeld. |
+| **Spin Lift Force** | método **Sommerfeld** | efeito Magnus: os grãos giram depois de cada contato com parede. Barato de ligar. |
+| Pressure Gradient / Virtual Mass | **[falta PDF]** | com ρ_água/ρ_areia = 0,38, as duas importam; os gradientes de pressão no rotor são grandes |
+
+Os modelos de lift exigem Drag Force ligado e só valem para esferas ou grãos quase
+esféricos. No caso de forma, use Haider-Levenspiel e reavalie os lifts.
+
+**Calibração:** o arrasto aceita Field Function, por exemplo
+`0.5*$ParticleGidaspowDragCoefficient`. Serve para testes de sensibilidade sem trocar de
+modelo.
 
 ## 3. Interações (Phase Interactions)
 
@@ -307,5 +329,5 @@ Cuidados com o composite:
 3. propriedades do Hertz Mindlin e do Rolling Resistance (nomes dos campos para restituição e atrito);
 4. condições de contorno Lagrangianas: escape na saída (pressure outlet), inlet, e
    parede do rotor em movimento;
-5. modelos de força no grão: Drag Force (qual correlação), Pressure Gradient Force, two-grid;
+5. Pressure Gradient Force, Virtual Mass Force e two-grid (o arrasto e os lifts já foram lidos);
 6. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
