@@ -497,12 +497,56 @@ entrou em regime. É o critério para começar a média das grandezas.
 - uma anotação Simple Text com `$n_parcelsReport`. A sintaxe é
   `$<NomeDoRelatório>Report`, como no tutorial (`$SumParticleCountReport`).
 
-**Solution History** para animar depois:
-- Functions: **Parcel Index**, Particle Velocity Magnitude, Velocity (Lab) Magnitude;
-  para o desgaste, Particle Incidence Angle e o campo de erosão nas paredes;
-- Inputs: o plano e **Lagrangian Phases > areia**.
+### Solution History (tutorial *Lagrangian DEM on an Auger*)
+São **dois arquivos .simh** separados, como no tutorial: um para as paredes e outro para
+os grãos. Em Inputs vão só as **superfícies**, e não as regiões. Regiões levam a malha
+inteira a cada estado, e o arquivo explode.
 
-O resto do fluxo é o mesmo do vídeo da água.
+**1. `bomba_paredes`** (Solution Histories > New)
+- Inputs: as paredes **pas, cubo, disco** (giram, então o movimento do rotor fica
+  gravado), **lingueta**, as paredes da voluta e o Plane Section do meio do rotor, para o
+  fundo de pressão ou de velocidade da água;
+- Functions: Pressure, Velocity (Lab) Magnitude, **Erosion Rate** (Impact + Abrasive),
+  Average DEM Total Force.
+
+**2. `areia`**
+- Inputs: **Lagrangian Phases > Areia**;
+- Functions: **Parcel Index**, Particle Velocity > Laboratory > Magnitude (e i, j, k se
+  quiser colorir por componente), **Particle Residence Time**.
+
+Em ambos: Update Trigger = Time Step, Frequency **2** (um quadro a cada 2°, 180 por
+volta: 6 s de vídeo a 30 fps por volta).
+
+**Tamanho.** Em regime há ~0,4 kg de areia no domínio, ~**2,9e5 grãos**. Isso dá ~14
+MB por estado e **~2,5 GB por volta** com Frequency 2.
+
+**Auto-record Off** durante o transiente e no teste. Ligue só nas **2 últimas voltas**,
+com a areia em regime (`n_parcels` estável).
+
+**Cena "bomba 3D"**, como a do tutorial:
+- Surface displayer para o rotor (pas, cubo, disco) em cor constante escura, por
+  exemplo RGB 43, 60, 81. Specular Highlight Mode = Light, Lighting `0,1,1,12`
+  (ambiente, difusa, especular, potência) e **Ignore Clip** ligado;
+- Surface displayer para a carcaça (voluta + tubos) em cor clara constante, **cortada
+  por um Clip Plane**, para mostrar o interior;
+- Scalar displayer na Areia: Point Scale Mode = **Particle Model** (o tamanho real do
+  grão), Ignore Clip ligado, cor por velocidade com escala fixa de 0 a 15 m/s;
+- anotações de Time Step e Solution Time.
+
+**Animação:**
+- em Solution Views, use Animation Mode = Time Step com início e fim fixos e selecione
+  as duas views juntas, para andarem sincronizadas;
+- Write Animation com **Directory of PNG frames**, na mesma resolução da janela. O
+  vídeo é montado depois com ffmpeg, no mesmo fluxo do vídeo da água;
+- a câmera em movimento fica para o *Screenplay*.
+
+**Data Focus (bônus):**
+- faça um XY Plot em modo **Heatmap** (Representation `areia`), por exemplo Particle
+  Velocity × Particle Residence Time;
+- arraste uma caixa (Data Focus) sobre os grãos mais rápidos ou mais "velhos" e solte
+  o Data Focus na cena, com Coloring Mode = Mask;
+- os grãos selecionados acendem na bomba e o resto fica cinza. Isso mostra, por
+  exemplo, onde ficam presos os grãos que recirculam nas câmaras laterais.
 
 ## 8. Caso de forma: partícula composite
 
