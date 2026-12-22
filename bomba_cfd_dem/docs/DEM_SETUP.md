@@ -548,6 +548,61 @@ com a areia em regime (`n_parcels` estável).
 - os grãos selecionados acendem na bomba e o resto fica cinza. Isso mostra, por
   exemplo, onde ficam presos os grãos que recirculam nas câmaras laterais.
 
+### Vídeo com Screenplay (tutorial *Screenplay Animation*)
+O Screenplay anima propriedades por keyframes, sem rodar nada. Valem as propriedades
+destacadas em azul-claro: transformação, visibilidade, offset de plano, opacidade e
+câmera (View).
+
+Roteiro proposto para a bomba (eixo z, sucção em +z, descarga em +y), ~15 s:
+
+| Tempo | Ação (linha do Screenplay) | Como |
+|---|---|---|
+| 0–5 s | bomba 3D gira 1 volta, carcaça cortada, areia dentro | Tools > Transforms > Simple Transform `Spin` aplicado a todos os displayers; keyframe final Rotation Angle = 1 rev, em torno de **y**, para a bomba rodar "de pé" |
+| 5–9 s | câmera "entra" pela sucção e desce até o olho do rotor | arraste Scene > Attributes > **View** para o editor; keyframes com Position e Focal Point ao longo de z (de z ≈ 0,6 m até ~0,05 m), com Hold no rotor |
+| 9–12 s | plano de velocidade da água varre a bomba | Offset do Plane Section, de z = 0,35 m a z = −0,05 m; Repeat Mode = Mirror |
+| 9 e 12 s | plano surge e some | Opacity 0 → 1 e 1 → 0 em 1 s, Interpolation Mode = **Smooth Step** |
+| 12–15 s | a carcaça translúcida dá lugar ao **mapa de erosão** na lingueta e nas pás | toggle de **Part Visibility**: Hide All Parts na carcaça e Show All Parts no displayer de erosão |
+
+Dicas do tutorial:
+- crie cada keyframe de câmera posicionando a vista na tela e usando **Paste Current
+  View**. Para revisar, arraste o nó do Scene View para a janela gráfica;
+- desligue (Enabled = Off) as ações pesadas, como a varredura do plano, enquanto edita
+  as outras;
+- o botão **Scale** muda o ritmo do vídeo inteiro. Factor 2 deixa tudo 2× mais lento;
+- exporte com Record Screenplay Animation, Resolution **Custom**: 1080 × 1350 para o
+  vertical 4:5 do LinkedIn, ou 1920 × 1080 para o horizontal.
+
+**A conferir:** se o *Time Step* da Solution View pode ser controlado pelo Screenplay,
+para os grãos andarem durante o voo da câmera. Se não puder, use uma solution view
+fixa num instante bonito, e o movimento dos grãos fica para o vídeo do Solution
+History.
+
+## 9. Teste curto antes da rodada longa
+
+Salve como `bomba_areia_M1_teste.sim`. O tempo atual é ~0,4138 s (10 voltas da água).
+
+**Teste A: 100 passos (~0,28 volta)**
+- critério de parada: Maximum Physical Time = t_atual + 0,0115 s;
+- o que olhar:
+  1. **Injetor repõe?** `n_parcels` sobe a ~9.900 (fatia cheia) e **continua subindo**
+     ~220 por passo quando a água começa a esvaziar a fatia (depois de ~50 passos).
+     Se travar em ~9.900, o limite de fração é acumulado; nesse caso, passar ao plano B
+     (Part Injector);
+  2. **Overlap:** máximo de Particle Volume Overlap baixo (< ~5% do volume) e nenhum
+     grão "explodindo" para fora;
+  3. **Passo do DEM:** Parcel DEM Timestep ≈ 1e-6 a 3e-6 s (~40 a 100 subpassos);
+  4. resíduos e `Mz_rotor` sem salto em relação à água;
+  5. **tempo por passo** contra a água, para estimar o custo da rodada longa.
+
+**Teste B: 2 voltas (720 passos)**
+- o primeiro grão chega ao olho em ~0,11 s (~2,6 voltas). Então este teste vê só a
+  frente da areia chegando ao rotor. Se o teste A estiver bom, estenda para 4 voltas;
+- o que olhar:
+  1. grãos atravessam `if_succao` e `if_voluta` (cena com a areia);
+  2. sinais de `M_DEM_rotor` e `M_DEM_camaras` (ver 5c);
+  3. aparecem taxas de erosão nas pás e na lingueta;
+  4. custo por passo com ~1e5 grãos, para extrapolar até ~2,9e5.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
