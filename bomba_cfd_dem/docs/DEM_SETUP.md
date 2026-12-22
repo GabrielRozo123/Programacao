@@ -85,7 +85,16 @@ Os manuais dos dois modelos dizem "Requires: **Material Particles**", e não DEM
 Particles. A *Particle Equations of Motion*, porém, escreve as duas forças "para
 partícula material **ou DEM**".
 
-**Primeira coisa a conferir no STAR:** se as duas aparecem em areia > Models > Optional
+**Resolvido em parte:** no tutorial de leito fluidizado (*Defining the Coarse Grain
+Particles*), ao escolher DEM Particles, aparece **"Pressure Gradient Force (selected
+automatically)"**. Ou seja, para DEM o gradiente de pressão **vem ligado sozinho** e o
+empuxo está garantido. Confira só que ele aparece em areia > Models e não o desligue.
+A massa virtual continua a confirmar.
+
+O mesmo tutorial usa **E = 100 MPa** (1e8 Pa) para o catalisador, o mesmo valor reduzido
+que escolhemos para a areia.
+
+**Conferir no STAR:** se as duas aparecem em areia > Models > Optional
 Particle Forces.
 
 **Por que importa tanto:**
@@ -128,7 +137,9 @@ O STAR exige uma interação para cada par, inclusive a fase com ela mesma e a f
 cada tipo de contorno. São dois caminhos.
 
 **Pares individuais:** em Models > Multiphase Interaction > Phase Interactions, use
-**New > areia > areia** e depois **New > areia > [parede]**.
+**New > Particle > Particle** e depois **New > Particle > Wall**. Esses são os nomes do
+menu no tutorial; "Particle" é a fase. Renomeie as interações para `areia-areia` e
+`areia-parede`.
 
 **Por modelo (template):** use **New > DEM Particle-Particle Interaction** e
 **New > DEM Particle-Boundary Interaction**. Os pares entram como filhos em Phase Pairs.
@@ -138,7 +149,8 @@ quando houver várias fases (varredura de tamanho na mesma rodada).
 Em cada interação, abra Models > Select Models e marque:
 - *Phase Interaction Topology*: **DEM Phase Interaction**;
 - *DEM Contact Model*: **Hertz Mindlin**;
-- **Rolling Resistance**, com método Constant Torque e μr = 0.01;
+- **Rolling Resistance**, com método Constant Torque e μr = 0.01. Ele vem **marcado
+  sozinho**; o tutorial o desmarca, nós o mantemos;
 - a erosão **não** fica na interação. Ela entra como modelo da fase e é configurada em
   cada parede (seção 5b).
 
@@ -265,8 +277,21 @@ descartados. Confira o número de pontos ativos no primeiro passo.
 O tutorial mostra também que *Inputs* aceita Derived Parts. É provável que o Random
 Injector aceite uma part de volume da mesma forma.
 
-**Coarse Grain** (para d = 0,5 mm): a condição *Coarse Graining Option Specification* define
-quantos grãos reais cada esfera representa. No Random Injector, só o método Constant.
+**Coarse Grain** (para d = 0,5 mm), seguindo os tutoriais *Defining / Injecting the
+Coarse Grain Particles*:
+1. em areia > Models, escolha Particle Shape **Parcel Contact Coarse Grain**. Cada
+   esfera simulada é um "parcel" que representa vários grãos iguais. As forças do fluido
+   são calculadas para 1 grão real e multiplicadas;
+2. no injetor, o valor **Particle Count** é o número de grãos por parcel, porque o
+   Random Injector só aceita o método Constant;
+3. o **Particle Diameter** é o diâmetro do **grão real**. O tutorial define os dois
+   tamanhos por parâmetros (`${Particle Diameter}`, `${Parcel Count}`);
+4. para areia de 0,5 mm em parcels de 1 mm: (1 / 0,5)³ = **8 grãos por parcel**.
+   Assim o número de partículas simuladas é o mesmo do caso de 1 mm.
+
+**Cuidado:** o desgaste por impacto escala com a massa que bate. Confira, na primeira
+rodada com coarse grain, se a taxa de erosão por massa de areia fica coerente com o caso
+de 1 mm. Um parcel de 8 grãos bate como 1 corpo, não como 8 impactos separados.
 
 ### Tamanho
 - **Caso base:** Particle Size Specification **Constant**, diâmetro 0.001 m.
@@ -413,8 +438,30 @@ limite.
 | Particle Critical Velocity | confirmar que fica muito acima dos ~14 m/s |
 | Particle Slip Velocity e os coeficientes de arrasto (Di Felice, Gidaspow, Ergun, Wen-Yu, Haider-Levenspiel) | acoplamento com o fluido |
 
-A *Simulation History Phase Data* grava as partículas para as animações (o mesmo fluxo
-do vídeo da água).
+**Relatórios de contagem** (tutorial *Visualizing the DEM Particles in Motion*):
+- `n_parcels`: Reports > New > User > **Element Count**, com Parts = Lagrangian Phases >
+  areia. É o número de grãos simulados;
+- `n_graos`: Reports > New > User > **Sum**, com Field Function **Particle Count** e Parts
+  = areia. Com coarse grain, é o número de grãos reais. Sem coarse grain, é igual ao
+  anterior.
+
+Faça um monitor e um plot de `n_parcels` × tempo. Quando a curva achatar, a areia
+entrou em regime. É o critério para começar a média das grandezas.
+
+**Cena para o vídeo:**
+- Scalar Particles: Parts = areia, colorido por **Particle Velocity > Magnitude**,
+  com Auto Range Off. Use uma escala fixa de 0 a 15 m/s, perto de U2 = 13,7 m/s;
+- Scalar Fluid: plano z = meio do rotor com a velocidade da água (Lab Reference Frame),
+  ou a pressão, como no vídeo da água;
+- uma anotação Simple Text com `$n_parcelsReport`. A sintaxe é
+  `$<NomeDoRelatório>Report`, como no tutorial (`$SumParticleCountReport`).
+
+**Solution History** para animar depois:
+- Functions: **Parcel Index**, Particle Velocity Magnitude, Velocity (Lab) Magnitude;
+  para o desgaste, Particle Incidence Angle e o campo de erosão nas paredes;
+- Inputs: o plano e **Lagrangian Phases > areia**.
+
+O resto do fluxo é o mesmo do vídeo da água.
 
 ## 8. Caso de forma: partícula composite
 
@@ -446,10 +493,10 @@ Cuidados com o composite:
 1. two-grid: *Two-Grid* ou *Fluid-Particle Coupling Grid*, onde se define o tamanho
    da célula virtual;
 2. *User-Defined Body Force*, se o Pressure Gradient não aparecer para DEM;
-3. relatórios Lagrangianos: vazão de partículas que escapam por um contorno e número de partículas no domínio;
-4. *Coarse Grain*, para depois.
+3. relatório de vazão de areia que escapa pela saída (a contagem no domínio já está resolvida);
+4. *Parcel Contact Coarse Grain Model Reference* (opcional; o básico já está nos tutoriais).
 
 A confirmar no primeiro teste, sem PDF:
 - se o Random Injector aceita uma Shape Part como Inputs;
-- se Pressure Gradient e Virtual Mass aparecem para a fase DEM;
+- se Pressure Gradient aparece marcado na fase areia (o tutorial diz que sim) e se Virtual Mass está disponível;
 - a velocidade terminal de 1 grão (0,155 m/s).
