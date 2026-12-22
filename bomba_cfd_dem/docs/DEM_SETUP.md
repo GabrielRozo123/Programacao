@@ -77,7 +77,43 @@ Dois números de referência para escolher as forças (`d` = 1 mm em água):
 | **Shear Lift Force** | método **Sommerfeld** | sustentação por gradiente de velocidade, forte junto às pás e às paredes, e muda onde o grão bate. Saffman vale só para Re baixo; com Re ~150, Sommerfeld. |
 | **Spin Lift Force** | método **Sommerfeld** | efeito Magnus: os grãos giram depois de cada contato com parede. Barato de ligar. |
 | **Drag Torque** | método **Sommerfeld** | freia a rotação do grão na água. **Obrigatório se o Spin Lift estiver ligado**: sem ele, o grão gira sem perder rotação e o efeito Magnus fica superestimado. |
-| Pressure Gradient / Virtual Mass | **[falta PDF]** | com ρ_água/ρ_areia = 0,38, as duas importam; os gradientes de pressão no rotor são grandes |
+| **Pressure Gradient Force** | **ligar, se aparecer** (ver abaixo) | |
+| **Virtual Mass Force** | **ligar, se aparecer**, coeficiente 0.5 (esfera) | |
+
+#### Atenção: gradiente de pressão e massa virtual
+Os manuais dos dois modelos dizem "Requires: **Material Particles**", e não DEM
+Particles. A *Particle Equations of Motion*, porém, escreve as duas forças "para
+partícula material **ou DEM**".
+
+**Primeira coisa a conferir no STAR:** se as duas aparecem em areia > Models > Optional
+Particle Forces.
+
+**Por que importa tanto:**
+- **Empuxo.** A gravidade do STAR é só **m_p·g**. Sem o gradiente de pressão, o grão
+  pesa como se estivesse no ar (2650 kg/m³ em vez de 2650 − 998). Ele afunda a
+  **0,21 m/s em vez de 0,155 m/s**, cerca de +35%.
+- **No rotor.** A água acelera ~ω²r ≈ **1600 m/s²** (164 g) na direção radial. A força
+  de gradiente de pressão dá ao grão ρ_f/ρ_p = 0,38 disso, **~600 m/s²**. O arrasto, com
+  1 m/s de escorregamento, dá só ~40 m/s². Ou seja, no rotor o gradiente de pressão
+  **domina** o arrasto.
+- Sem essa força, o grão é jogado para fora com força demais e o desgaste nas pontas
+  das pás e na voluta sai superestimado.
+
+**Se não aparecerem para DEM:**
+- crie uma **User-Defined Body Force** (por unidade de volume) com a field function
+  `-grad($Pressure)`;
+- confira antes o que é `$Pressure` com gravidade ligada. Se o STAR subtrai a parcela
+  hidrostática, some `998.2*[0,-9.81,0]` para recuperar o empuxo;
+- a massa virtual fica de fora: ela é ~0,19 m_p de massa extra, um erro menor que o do
+  gradiente de pressão.
+
+**Teste barato que tira a dúvida:** solte 1 grão em água parada, numa caixa com
+gravidade e 1 s de tempo físico. A velocidade terminal tem que ser **~0,155 m/s**. Se
+der ~0,21 m/s, falta o empuxo.
+
+**Referencial:** a *Particle Equations of Motion* tem a força de corpo de referencial
+girante (centrífuga + Coriolis). Ela vale só para MRF. Com rotor em RBM, o grão é
+calculado no referencial absoluto, e essa força não entra.
 
 Os modelos de lift exigem Drag Force ligado e só valem para esferas ou grãos quase
 esféricos. No caso de forma, use Haider-Levenspiel e reavalie os lifts.
@@ -295,11 +331,19 @@ bom par para o mapa de erosão.
 
 ## 6. Solver DEM
 
-Ajuste no solver *Discrete Element Method*:
-- **Reordering Frequency** e **Skin**, para desempenho;
-- o passo do DEM, como fração do tempo de Rayleigh.
+Em Solvers > **Discrete Element Method**:
 
-**[falta PDF]** *Discrete Element Method Solver*.
+| Propriedade | Valor | Comentário |
+|---|---|---|
+| Time Scale | padrão | fração do tempo de Rayleigh usada como passo do DEM; reduza se aparecerem overlaps grandes ou grãos "explodindo" |
+| Static Timestep | **0.0** (padrão) | deixa o passo dinâmico. O manual desaconselha fixar o passo |
+| Grid Scale | padrão | tamanho da grade de busca de contatos em relação ao diâmetro do grão |
+| Reordering Frequency | **50** | o padrão 0 nunca reordena. Com ~10⁵ grãos que se misturam, reordenar a memória a cada tantas iterações costuma acelerar |
+| Skin | **5e-5 m** (5% de d) para testar | a detecção de contato só roda quando o grão anda mais que o skin. Um grão anda ~0,005 mm por subpasso, então 0,05 mm dá detecção a cada ~10 subpassos. Compare o tempo por passo com skin 0 |
+| Verbose | Off | só para depurar |
+
+Em Discrete Element Model, deixe **Register Basic Contact Field Functions** em Off. Ligue
+só para depurar: são field functions por contato, pesadas com muitos grãos.
 
 **Cuidado com o particionamento.** Se uma partícula ocupar 3 ou mais partições,
 colisões podem ser perdidas ou registradas com atraso. O remédio é malha mais grossa
@@ -338,15 +382,25 @@ Cuidados com o composite:
 - o tamanho do grão inteiro é ajustado pelo *Particle Template Scaling*, para ter o
   mesmo volume de uma esfera de 1 mm;
 - o preenchimento pode sair assimétrico. Se isso importar, mude o número de esferas;
-- funciona bem para formas convexas, como pedras e grãos.
+- funciona bem para formas convexas, como pedras e grãos;
+- **Projected Property Resolution: 1 ou 2.** O padrão 0 calcula a área projetada de
+  forma grosseira. Com arrasto importante, que é o nosso caso, o manual recomenda subir;
+  o custo cresce com o valor;
+- o modelo calcula a **Sphericity** sozinho, e o arrasto **Haider-Levenspiel** usa esse
+  valor. Troque o Di Felice por ele no caso de forma;
+- Moment of Inertia Scaling: deixe [1, 1, 1].
 
 ## PDFs que ainda faltam
 
-1. *Discrete Element Method Solver*: passo, Reordering Frequency e Skin;
-2. condições de contorno Lagrangianas: escape na saída (pressure outlet), entrada e
-   parede do rotor em movimento;
-3. Pressure Gradient Force, Virtual Mass Force e two-grid;
-4. *Composite Particles Model Reference* e *Coarse Grain*, para depois.
+1. condições de contorno Lagrangianas: escape na saída (pressure outlet), entrada e
+   parede do rotor em movimento (*Lagrangian Boundary Conditions* / *Boundary
+   Interaction*);
+2. two-grid: *Two-Grid* ou *Fluid-Particle Coupling Grid*, onde se define o tamanho
+   da célula virtual;
+3. *User-Defined Body Force*, se o Pressure Gradient não aparecer para DEM;
+4. *Coarse Grain*, para depois.
 
-A confirmar no primeiro teste, sem PDF: se o Random Injector aceita uma Shape Part
-como Inputs.
+A confirmar no primeiro teste, sem PDF:
+- se o Random Injector aceita uma Shape Part como Inputs;
+- se Pressure Gradient e Virtual Mass aparecem para a fase DEM;
+- a velocidade terminal de 1 grão (0,155 m/s).
