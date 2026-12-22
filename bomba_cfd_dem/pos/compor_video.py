@@ -57,13 +57,13 @@ def tamanho_video(arq):
     return int(out[0]), int(out[1]), int(out[2])
 
 
-def quadros_entrada(fonte, crop, w_alvo, h_alvo):
+def quadros_entrada(fonte, crop, w_alvo, h_alvo, fundo="white"):
     """Gera os quadros da cena já recortados e redimensionados (RGB uint8)."""
     filtros = []
     if crop:
         filtros.append(f"crop={crop}")
     filtros.append(f"scale={w_alvo}:{h_alvo}:force_original_aspect_ratio=decrease,"
-                   f"pad={w_alvo}:{h_alvo}:(ow-iw)/2:(oh-ih)/2:color=white")
+                   f"pad={w_alvo}:{h_alvo}:(ow-iw)/2:(oh-ih)/2:color={fundo.replace('#', '0x')}")
     if os.path.isdir(fonte):
         pngs = sorted(glob.glob(os.path.join(fonte, "*.png")))
         n = len(pngs)
@@ -96,12 +96,28 @@ def main():
     ap.add_argument("--subtitulo", default="STAR-CCM+  |  rotor com malha deslizante  |  "
                                            "68 m³/h e 7.8 m de altura")
     ap.add_argument("--fps", type=int, default=24)
+    ap.add_argument("--tema", choices=["claro", "escuro"], default="claro",
+                    help="escuro: use com a cena do STAR em fundo escuro")
+    ap.add_argument("--fundo", default=None,
+                    help="cor de fundo em hex; use a mesma da cena do STAR "
+                         "(padrão #ffffff no claro, #1c1f24 no escuro)")
     ap.add_argument("--largura", type=int, default=1920)
     ap.add_argument("--altura", type=int, default=1080)
     ap.add_argument("-o", "--saida", default="bomba_video.mp4")
     a = ap.parse_args()
 
     W, H = a.largura, a.altura
+    escuro = a.tema == "escuro"
+    fundo = a.fundo or ("#1c1f24" if escuro else "#ffffff")
+    c_txt = "#e8eaed" if escuro else "#1b2631"
+    c_sub = "#9aa0a6" if escuro else "#566573"
+    c_ref = "#454a52" if escuro else "#d5d8dc"
+    cores = ["#5aa9ff", "#ff7b5c", "#58d68d", "#c39bd3"] if escuro else CORES
+    plt.rcParams.update({"text.color": c_txt, "axes.labelcolor": c_txt,
+                         "xtick.color": c_sub, "ytick.color": c_sub,
+                         "axes.edgecolor": c_ref if escuro else "#333333",
+                         "figure.facecolor": fundo, "axes.facecolor": fundo,
+                         "savefig.facecolor": fundo})
     topo = int(0.11 * H)
     w_cena = int(0.56 * W)
     h_cena = H - topo
@@ -133,8 +149,8 @@ def main():
             if "(" in g:
                 nome, unid = g[:g.rfind("(")].strip(), g[g.rfind("(") + 1:-1]
         dados.append(y)
-        cor = CORES[i % len(CORES)]
-        ax.plot(graus, y, color="#d5d8dc", lw=1.5)
+        cor = cores[i % len(cores)]
+        ax.plot(graus, y, color=c_ref, lw=1.5)
         ln, = ax.plot([], [], color=cor, lw=2.4)
         pt, = ax.plot([], [], "o", color=cor, ms=9)
         tx = ax.text(0.98, 0.92, "", transform=ax.transAxes, ha="right", va="top",
@@ -155,14 +171,14 @@ def main():
     # Faixa do título
     fig_t = plt.figure(figsize=(W / dpi, topo / dpi), dpi=dpi)
     fig_t.text(0.02, 0.62, a.titulo, fontsize=30, fontweight="bold", va="center",
-               color="#1b2631")
-    fig_t.text(0.02, 0.2, a.subtitulo, fontsize=17, va="center", color="#566573")
+               color=c_txt)
+    fig_t.text(0.02, 0.2, a.subtitulo, fontsize=17, va="center", color=c_sub)
     buf = io.BytesIO()
     fig_t.savefig(buf, format="rgba", dpi=dpi)
     faixa = np.frombuffer(buf.getvalue(), np.uint8).reshape(topo, W, 4)[..., :3]
     plt.close(fig_t)
 
-    n, quadros = quadros_entrada(a.cena, a.crop, w_cena, h_cena)
+    n, quadros = quadros_entrada(a.cena, a.crop, w_cena, h_cena, fundo)
     print(f"{n} quadros de entrada, {len(t)} pontos de monitor no intervalo")
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -180,7 +196,8 @@ def main():
             tx.set_text(f"{y[j - 1]:.2f} {unid}")
         fig.canvas.draw()
         graf = np.asarray(fig.canvas.buffer_rgba())[..., :3]
-        quadro = np.full((H, W, 3), 255, np.uint8)
+        quadro = np.empty((H, W, 3), np.uint8)
+        quadro[:] = [int(fundo[i:i + 2], 16) for i in (1, 3, 5)]
         quadro[:topo] = faixa
         quadro[topo:, :w_cena] = cena
         quadro[topo:topo + graf.shape[0], w_cena:w_cena + graf.shape[1]] = graf
