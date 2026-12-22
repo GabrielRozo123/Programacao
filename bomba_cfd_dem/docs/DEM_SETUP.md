@@ -618,6 +618,13 @@ Salve como `bomba_areia_M1_teste.sim`. O tempo atual é ~0,4138 s (10 voltas da 
   4. resíduos e `Mz_rotor` sem salto em relação à água;
   5. **tempo por passo** contra a água, para estimar o custo da rodada longa.
 
+**Resultado do teste A (STAR 2612, ~100 passos):**
+- injetor: 220 grãos por passo, 2,66 kg/s (com o Parcel Count; ver seção 4);
+- Parcel DEM Timestep = **2,79e-6 s**, ou seja, **41 subpassos** por passo de fluido,
+  exatamente o previsto em `estimativas_dem.py` para E = 1e8;
+- Particle Volume Overlap máximo = 2,3e-15 m³, ~5e-6 do volume do grão. Na sucção,
+  diluída, quase não há contato.
+
 **Teste B: 2 voltas (720 passos)**
 - o primeiro grão chega ao olho em ~0,11 s (~2,6 voltas). Então este teste vê só a
   frente da areia chegando ao rotor. Se o teste A estiver bom, estenda para 4 voltas;
