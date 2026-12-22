@@ -7,19 +7,19 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1350px;background:var(--bg);font-family:Inter,sans-serif;color:var(--ink);position:relative;overflow:hidden}
 .card{position:absolute;border-radius:18px;box-shadow:0 2px 12px rgba(20,40,60,.10)}
-#foto{left:40px;top:40px;width:430px;height:540px;background:#fff;overflow:hidden}
+#foto{left:40px;top:36px;width:430px;height:490px;background:#fff;overflow:hidden}
 #foto img{position:absolute;left:0;top:40px;width:430px;height:430px;object-fit:contain}
-#cfd{left:530px;top:40px;width:510px;height:540px;background:#1a1e22}
+#cfd{left:530px;top:36px;width:510px;height:490px;background:#1a1e22}
 .lab{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-weight:700;font-size:21px}
 #foto .lab{color:var(--navy)}
 #cfd .lab{color:#e8eaed}
 .lab small{display:block;font-weight:500;font-size:16px;opacity:.75;margin-top:3px}
-#grafico{left:40px;top:610px;width:1000px;height:430px;background:#fff}
+#grafico{left:40px;top:550px;width:1000px;height:600px;background:#fff}
 #grafico h2{position:absolute;left:30px;top:22px;font-size:25px;color:var(--navy)}
 #grafico p{position:absolute;left:30px;top:58px;font-size:18px;color:var(--mut)}
-.n{top:1070px;width:315px;height:190px;background:var(--navy);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
-.n b{font-family:"Inter Display",Inter;font-size:52px;font-weight:800;line-height:1}
-.n span{font-size:18px;color:#cfdbe3;margin-top:10px;line-height:1.3}
+.n{top:1174px;width:315px;height:140px;background:var(--navy);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
+.n b{font-family:"Inter Display",Inter;font-size:44px;font-weight:800;line-height:1}
+.n span{font-size:16px;color:#cfdbe3;margin-top:8px;line-height:1.3}
 #n1{left:40px}#n2{left:382px}#n3{left:725px}
 .foot{position:absolute;left:0;right:0;top:1290px;text-align:center;font-size:15px;color:var(--mut)}
 svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:none}
@@ -27,11 +27,10 @@ svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:non
 <div class="card" id="foto"><img src="bomba_foto_recorte.png" alt="">
   <div class="lab">Bomba centrífuga real<small>o mesmo tipo da simulação</small></div></div>
 <div class="card" id="cfd"><div class="lab">Simulação no STAR-CCM+<small>pressão no plano do rotor</small></div></div>
-<div class="card" id="grafico"><h2>Pressão na lingueta durante 1 volta</h2><p>6 pulsos por volta, um a cada 6,9 ms</p></div>
+<div class="card" id="grafico"><h2>Pressão na lingueta e torque no rotor durante 1 volta</h2><p>6 pulsos por volta, um a cada 6,9 ms, nos dois sinais</p></div>
 <div class="card n" id="n1"><b>145</b><span>pulsos por segundo<br>6 pás × 24 voltas/s</span></div>
 <div class="card n" id="n2"><b>6 kPa</b><span>de oscilação a cada<br>pá que passa</span></div>
 <div class="card n" id="n3"><b>6%</b><span>de erro na altura com<br>o rotor congelado</span></div>
-<div class="foot">Bomba centrífuga 1450 rpm, 6 pás, 68 m³/h · CFD transiente com malha deslizante no Simcenter STAR-CCM+</div>
 <svg id="svg"></svg>
 <script>
 // Geometria das imagens (pixels de origem)
@@ -42,9 +41,9 @@ function contain(box,iw,ih,pad){const W=box.width,H=box.height-pad.top-pad.botto
 const fb=document.getElementById('foto').getBoundingClientRect();
 const cb=document.getElementById('cfd').getBoundingClientRect();
 const gb=document.getElementById('grafico').getBoundingClientRect();
-const f=contain(fb,FOTO.w,FOTO.h,{top:40,bottom:110});
+const f=contain(fb,FOTO.w,FOTO.h,{top:30,bottom:100});
 const img=document.querySelector('#foto img');img.style.left=(f.x-fb.left)+'px';img.style.top=(f.y-fb.top)+'px';img.style.width=f.w+'px';img.style.height=f.h+'px';
-const c=contain(cb,CENA.w,CENA.h,{top:20,bottom:100});
+const c=contain(cb,CENA.w,CENA.h,{top:14,bottom:92});
 const p1=[f.x+FOTO.ring[0]*f.s,f.y+FOTO.ring[1]*f.s], p2=[c.x+CENA.ring[0]*c.s,c.y+CENA.ring[1]*c.s];
 const svg=document.getElementById('svg');
 svg.innerHTML=`<circle cx="${p1[0]}" cy="${p1[1]}" r="22" fill="none" stroke="#fff" stroke-width="7"/>
@@ -53,6 +52,6 @@ svg.innerHTML=`<circle cx="${p1[0]}" cy="${p1[1]}" r="22" fill="none" stroke="#f
 <text x="${p1[0]-40}" y="${p1[1]+52}" font-family="Inter" font-weight="800" font-size="21" fill="#e8743b" stroke="#fff" stroke-width="5" paint-order="stroke">lingueta</text>`;
 window.CAIXAS={cfd:{x:Math.round(c.x),y:Math.round(c.y),w:Math.round(c.w),h:Math.round(c.h)},
   ring:{x:Math.round(p2[0]),y:Math.round(p2[1])}, linha:{x:Math.round(cb.left),y:Math.round(p1[1])},
-  grafico:{x:Math.round(gb.left+10),y:Math.round(gb.top+95),w:Math.round(gb.width-30),h:Math.round(gb.height-105)}};
+  grafico:{x:Math.round(gb.left+10),y:Math.round(gb.top+95),w:Math.round(gb.width-30),h:Math.round(gb.height-100)}};
 document.body.dataset.ok=1;
 </script></body></html>
