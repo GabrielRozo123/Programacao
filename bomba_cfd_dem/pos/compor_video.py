@@ -46,6 +46,7 @@ CORES = ["#1f5fa8", "#c0392b", "#2e8b57", "#8e44ad"]
 ROTULOS = {
     "Mz_rotor (N-m)": ("Torque no rotor", -1.0, "N·m"),
     "p_lingueta (Pa)": ("Pressão na lingueta", 1e-3, "kPa"),
+    "p_lingueta (kPa)": ("Pressão na lingueta", 1.0, "kPa"),
     "H (m)": ("Altura manométrica", 1.0, "m"),
     "P_eixo (W)": ("Potência no eixo", 1.0, "W"),
     "eta": ("Rendimento", 100.0, "%"),
@@ -108,7 +109,8 @@ def main():
     ap.add_argument("--largura", type=int, default=1920)
     ap.add_argument("--altura", type=int, default=1080)
     ap.add_argument("--marca", type=float, nargs=2, default=None, metavar=("X", "Y"))
-    ap.add_argument("--marca-grandeza", default="p_lingueta (Pa)")
+    ap.add_argument("--marca-grandeza", default=None,
+                    help="grandeza cuja cor o anel usa (padrão: a da lingueta)")
     ap.add_argument("--marca-texto", default="sonda")
     ap.add_argument("-o", "--saida", default="bomba_video.mp4")
     a = ap.parse_args()
@@ -138,7 +140,9 @@ def main():
     t = tab.index.values[sel]
     if len(t) < 2:
         raise SystemExit("Os CSV não cobrem o intervalo --t-ini a --t-fim.")
-    graus = (t - a.t_ini) / T_VOLTA * 360.0
+    # ângulo do rotor dentro da volta (0 a 360°), contado do início da volta
+    t_base = np.floor(a.t_ini / T_VOLTA + 1e-6) * T_VOLTA
+    graus = (t - t_base) / T_VOLTA * 360.0
 
     # Gráficos: fundo estático desenhado uma vez, só curva e ponto mudam
     dpi = 100
@@ -199,7 +203,8 @@ def main():
         esc = min(w_cena / iw, h_cena / ih)
         mx = (w_cena - iw * esc) / 2 + (a.marca[0] - cx) * esc
         my = topo + (h_cena - ih * esc) / 2 + (a.marca[1] - cy) * esc
-        k = a.grandezas.index(a.marca_grandeza) if a.marca_grandeza in a.grandezas else None
+        alvo = a.marca_grandeza or next((g for g in a.grandezas if "lingueta" in g), None)
+        k = a.grandezas.index(alvo) if alvo in a.grandezas else None
         cor_m = cores[k % len(cores)] if k is not None else c_txt
         try:
             fonte_m = ImageFont.truetype("DejaVuSans-Bold.ttf", 24)
@@ -232,7 +237,7 @@ def main():
             mx, my, cor_m, fonte_m = marca
             img = Image.fromarray(quadro)
             d = ImageDraw.Draw(img)
-            r = 15
+            r = 12
             d.ellipse([mx - r - 2, my - r - 2, mx + r + 2, my + r + 2], outline=fundo, width=3)
             d.ellipse([mx - r, my - r, mx + r, my + r], outline=cor_m, width=4)
             d.text((mx + r + 8, my - r - 26), a.marca_texto, fill=cor_m, font=fonte_m)
