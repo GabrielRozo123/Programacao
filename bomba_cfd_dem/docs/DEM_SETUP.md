@@ -298,7 +298,30 @@ Cada parede tem *Lagrangian Specification*:
 - **Use Phase Defaults**: segue o padrão de todas as fases Lagrangianas;
 - **Specify for Boundary**: cria Phase Conditions > areia nessa parede.
 
-**[falta PDF]**: condições da partícula na saída (escape) e na entrada.
+O padrão de cada **tipo** de contorno fica em areia > **Boundary Conditions**. Por
+exemplo, Boundary Conditions > Wall > Mode. Esse padrão vale para todo contorno daquele
+tipo, a menos que a parede use *Specify for Boundary*.
+
+Modos disponíveis para partícula DEM (*Boundary Interaction Modes Reference*):
+
+| Contorno na bomba | Tipo | Modo da areia | Comentário |
+|---|---|---|---|
+| todas as paredes (pás, cubo, discos, voluta, tubos) | Wall | **DEM** (padrão) | o grão bate com as propriedades da interação areia-parede. O movimento da parede do rotor vem do RBM |
+| `entrada` | Mass Flow Inlet | **Escape** (único) | grão que volte para trás sai do domínio; com 1,83 m/s para dentro, não deve acontecer |
+| `saida` | Pressure Outlet | **Escape** (único) | o grão sai junto com a água: é a "saída" da areia |
+| `if_succao`, `if_voluta` | Internal (interfaces) | **Transmit** (único) | o grão atravessa a interface deslizante |
+
+Ou seja, quase nada precisa ser mexido: os padrões já são os certos. Escape em
+paredes, Composite e Rebound **não existem** para DEM. A alternativa a DEM numa parede
+é só Escape, que não serve.
+
+**Specify for Boundary** só entra quando uma parede precisa de algo diferente das
+outras, por exemplo erosão ligada só no rotor e na voluta (5b) ou material próprio
+(5a). Caminho: [parede] > Physics Conditions > Lagrangian Specification > Specify for
+Boundary > Phase Conditions > areia > Mode.
+
+*Phase Impermeable* (um contorno de escoamento que a partícula vê como parede) não é
+necessário: a areia deve sair pela descarga.
 
 ### 5a. Material da parede
 O material sólido padrão da parede no DEM é **Al** (alumínio), em Phase Conditions >
@@ -346,10 +369,16 @@ Faça o mesmo **DEM Force** na lingueta e na voluta: ali se concentra o impacto,
 bom par para o mapa de erosão.
 
 ### 5d. Saída das partículas
+- A areia sai pela `saida` (Pressure Outlet) em modo **Escape**, que é o padrão.
+- Monitore a vazão de areia que sai. Pode ser um relatório Lagrangiano de massa/vazão
+  que escapa pela `saida`, ou a contagem de partículas no domínio, que deve estabilizar.
+  Sem isso não dá para saber quando o regime se estabelece. Pela conta de trânsito
+  (~0,11 s até o olho, ~0,05 s no rotor e na voluta), o regime chega em ~5 a 8 voltas.
+- Confira na primeira volta se os grãos **atravessam** as interfaces `if_succao` e
+  `if_voluta` com o rotor girando em RBM. Se alguns "presos" aparecerem na interface,
+  é bug ou limitação, e precisa de um teste pequeno antes da rodada longa.
 - O *DEM Trap Walls* serve para descarga por um orifício não malhado (leito fluidizado).
   **Não se aplica**: a bomba tem saída real.
-- Falta saber como a partícula escapa no outlet. **[falta PDF]**: condição Lagrangiana em
-  contornos de pressão (escape).
 
 ## 6. Solver DEM
 
@@ -414,12 +443,10 @@ Cuidados com o composite:
 
 ## PDFs que ainda faltam
 
-1. condições de contorno Lagrangianas: escape na saída (pressure outlet), entrada e
-   parede do rotor em movimento (*Lagrangian Boundary Conditions* / *Boundary
-   Interaction*);
-2. two-grid: *Two-Grid* ou *Fluid-Particle Coupling Grid*, onde se define o tamanho
+1. two-grid: *Two-Grid* ou *Fluid-Particle Coupling Grid*, onde se define o tamanho
    da célula virtual;
-3. *User-Defined Body Force*, se o Pressure Gradient não aparecer para DEM;
+2. *User-Defined Body Force*, se o Pressure Gradient não aparecer para DEM;
+3. relatórios Lagrangianos: vazão de partículas que escapam por um contorno e número de partículas no domínio;
 4. *Coarse Grain*, para depois.
 
 A confirmar no primeiro teste, sem PDF:
