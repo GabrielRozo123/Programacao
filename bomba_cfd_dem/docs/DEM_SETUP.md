@@ -657,6 +657,30 @@ incompressível. É exatamente o caso do **Two-Grid Procedure** (seção 2 de
 `DEM_TEORIA.md`): agrupar células numa malha virtual de ~3 a 4 mm para o
 acoplamento. **Próximo experimento (E4):** Two-Way Coupling ligado + two-grid.
 
+**E4 (Cell Cluster, Absolute 0.004 m): não resolveu.** O H continua com picos fora
+da escala nos 100 passos, e os resíduos de momentum no fim do passo ficam em ~4e-3.
+
+**O que os PDFs do solver mostram (Lagrangian Multiphase Solver Reference):**
+- o solver Lagrangiano, no padrão *Recommended* com Two-Way Coupling, roda **em todas
+  as iterações internas**: volta ao estado do início do passo e re-avança os grãos.
+  Isso explica o injetor reavaliado a cada iteração. Com o **Random Injector**, os
+  grãos novos podem cair em posições diferentes a cada iteração, e as fontes mudam
+  de iteração para iteração: a água não tem como convergir dentro do passo;
+- **Update Frequency = Once per Time-Step:** o Lagrangiano roda só na 1ª iteração, e as
+  fontes ficam fixas nas outras. Para areia diluída (bem abaixo de 1% na média), o
+  acoplamento é fraco e isso basta. Bônus: o alvo `${n_parcelsReport} + 219` volta a
+  funcionar e continua certo depois que os grãos saem pela descarga;
+- solver **Two-Way Coupling** (*fx*): Under-Relaxation Factor (Eqn. 3013, sub-relaxa
+  a fração de vazio e as fontes), Maximum Volume Fraction, **Linearize Sources**,
+  **Limit Sources**, Under-Relaxation Factor Ramp;
+- **Injection Volume Correction = On** serve para o enchimento inicial: a água é
+  inicializada já descontando o volume dos grãos. Numa injeção contínua com a água em
+  movimento, é suspeita de reiniciar a fração de água localmente a cada injeção.
+
+**E6:** Update Frequency = Once per Time-Step + Number of Parcels
+`${n_parcelsReport} + 219` + Injection Volume Correction Off + Linearize Sources e
+Limit Sources On, com o Cell Cluster de 4 mm mantido.
+
 **Teste B: 2 voltas (720 passos)**
 - o primeiro grão chega ao olho em ~0,11 s (~2,6 voltas). Então este teste vê só a
   frente da areia chegando ao rotor. Se o teste A estiver bom, estenda para 4 voltas;
