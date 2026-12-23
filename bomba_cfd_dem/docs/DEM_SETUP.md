@@ -625,6 +625,38 @@ Salve como `bomba_areia_M1_teste.sim`. O tempo atual é ~0,4138 s (10 voltas da 
 - Particle Volume Overlap máximo = 2,3e-15 m³, ~5e-6 do volume do grão. Na sucção,
   diluída, quase não há contato.
 
+**Problema encontrado: a injeção perturba a água inteira (H de −25 a 80 m)**
+
+Experimentos de 20 a 100 passos a partir do `bomba_areia_M1_base.sim` (0,4552 s,
+passo 3960):
+
+| Exp. | Configuração | H e Mz_rotor | Conclusão |
+|---|---|---|---|
+| teste2 | Parcel Count `${n_parcelsReport} + 21.9` (≈22 por **iteração**) | H −5 a 80 m, Mz −31 a −38 N·m, não assenta | injeção espalhada pelas iterações piora |
+| controle | `${n_parcelsReport} + 219`, Substep ou Timestep | +2.190 por passo nos dois modos | o alvo é reavaliado a **cada iteração**; o modo Timestep **não** injeta só uma vez |
+| — | condição com `$Iteration` | 0 grãos | `$Iteration` não serve dentro do injetor |
+| — | `219*($TimeStep - 3960)` | erro "Number of Particles is negative" | **`$TimeStep` é o Δt**, não o número do passo |
+| E1 | alvo pelo tempo (abaixo) | pico inicial; depois H −25 a +35 m, resíduos de momentum ~5e-3 (água: ~1e-4) | melhora, mas não resolve |
+| E3 | E1 + **Two-Way Coupling desligado** | **volta ao normal** (H ~7 m com a ondulação das pás) | o vilão é o **retorno da areia para a água** |
+
+**Alvo pelo tempo (injeta 219 de uma vez, na 1ª iteração do passo):**
+```
+219*max(0, floor(($Time - 0.4551624)/$TimeStep + 0.5))
+```
+- `0.4551624` é o tempo do arquivo de partida; troque se partir de outro arquivo;
+- conferido: 438 grãos em 0,4554 s e ~1.530 em 0,45596 s, ou seja, 219 por passo;
+- **limitação:** é um total acumulado. Quando a areia começar a sair pela descarga
+  (~3,5 voltas), o injetor repõe também os que saíram. Precisa de correção antes da
+  rodada longa (por exemplo, somar ao alvo um relatório de grãos que saíram).
+
+**Por que o acoplamento perturba:** a fatia do injetor tem ~6% de areia em volume, o
+que é pouco na média. Mas a malha M1 tem células menores que o grão (1 mm) nas camadas
+de prisma. Um grão dentro de uma célula menor que ele dá fração de areia local
+absurda e fontes de momento enormes, que sacodem a pressão de todo o domínio
+incompressível. É exatamente o caso do **Two-Grid Procedure** (seção 2 de
+`DEM_TEORIA.md`): agrupar células numa malha virtual de ~3 a 4 mm para o
+acoplamento. **Próximo experimento (E4):** Two-Way Coupling ligado + two-grid.
+
 **Teste B: 2 voltas (720 passos)**
 - o primeiro grão chega ao olho em ~0,11 s (~2,6 voltas). Então este teste vê só a
   frente da areia chegando ao rotor. Se o teste A estiver bom, estenda para 4 voltas;
