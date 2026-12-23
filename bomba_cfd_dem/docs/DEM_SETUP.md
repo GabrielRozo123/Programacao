@@ -741,6 +741,14 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   3. aparecem taxas de erosão nas pás e na lingueta;
   4. custo por passo com ~1e5 grãos, para extrapolar até ~2,9e5.
 
+**Resultado do teste B (STAR 2612, config. do E6, 0,4552 → 0,6208 s, 1.440 passos):**
+- rodou até o fim sem erro (TimeStep 5401, iteração 55510);
+- a frente de areia entra no olho do rotor em ~0,58 a 0,59 s (~3,2 voltas desde a
+  partida; a previsão era ~2,6). As pás aceleram os grãos de ~1,8 para ~9,8 m/s;
+- **H estável em ~7,2 m** também com a areia no rotor (0,6174 s: 7,24 m);
+- resíduos no fim do passo, com areia no rotor: ~2,6e-3 (continuidade), ~7e-3 (X e Y
+  momentum), ~9e-4 (Z). São maiores que no E6, mas os monitores não oscilam.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
