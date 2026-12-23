@@ -748,6 +748,23 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - **H estável em ~7,2 m** também com a areia no rotor (0,6174 s: 7,24 m);
 - resíduos no fim do passo, com areia no rotor: ~2,6e-3 (continuidade), ~7e-3 (X e Y
   momentum), ~9e-4 (Z). São maiores que no E6, mas os monitores não oscilam.
+- **Mz_rotor, média por volta** (CSV exportado do monitor):
+
+  | Volta | Situação | Mz médio (N·m) | vs água |
+  |---|---|---|---|
+  | −1 (0,414–0,455 s) | só água | −11,10 | — |
+  | +1 (0,497–0,538 s) | areia na sucção | −11,24 | +1,3% |
+  | +2 (0,538–0,579 s) | areia na sucção | −11,24 | +1,3% |
+  | +3 (0,579–0,621 s) | areia entrando no rotor | −11,40 | +2,7% |
+  | últimos 60 passos | areia no rotor | −11,65 | +4,9% |
+
+  O torque cresce à medida que a areia enche o rotor. Estimativa para o regime:
+  ΔMz ≈ ṁ_areia · r₂ · c_u2 ≈ 2,66 × 0,09 × ~10 ≈ **2,4 N·m (~+20%)**, somando o
+  caminho pela água (Mz_rotor) e o contato direto (M_DEM_rotor);
+- `n_parcels` = 313.827 em 0,61999 s, exatamente 219 por passo menos 1 passo: nenhum
+  grão saiu ainda;
+- Erosion Rate de pico = 0,047 kg/m²·s. É um valor **instantâneo e local** (um impacto
+  numa face pequena). Para avaliar o desgaste, use a média no tempo, na rodada longa.
 
 ## 8. Caso de forma: partícula composite
 
