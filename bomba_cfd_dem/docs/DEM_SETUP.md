@@ -761,6 +761,13 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   O torque cresce à medida que a areia enche o rotor. Estimativa para o regime:
   ΔMz ≈ ṁ_areia · r₂ · c_u2 ≈ 2,66 × 0,09 × ~10 ≈ **2,4 N·m (~+20%)**, somando o
   caminho pela água (Mz_rotor) e o contato direto (M_DEM_rotor);
+- **DEM Moment (contato direto) em 0,6208 s:** rotor = **−0,130 N·m** (pas −0,122;
+  cubo −0,007; disco −0,001), com o mesmo sinal do Mz_rotor, ou seja, a areia freia o
+  rotor. Nas câmaras (`disco_ext`, `eixo`) = **0**: a areia ainda não chegou lá, e o
+  check de sinal fica para a rodada longa. Até aqui, o efeito da areia passa mais pela
+  água (ΔMz_rotor ≈ −0,55 N·m) do que pelo contato direto (−0,13 N·m);
+- os relatórios `M_DEM_rotor` e `M_DEM_camaras` não estavam no arquivo base e foram
+  recriados no E6 (Reports > New Report > Lagrangian > DEM Moment, eixo [0,0,1]);
 - `n_parcels` = 313.827 em 0,61999 s, exatamente 219 por passo menos 1 passo: nenhum
   grão saiu ainda;
 - Erosion Rate de pico = 0,047 kg/m²·s. É um valor **instantâneo e local** (um impacto
