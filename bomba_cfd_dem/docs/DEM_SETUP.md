@@ -7,6 +7,33 @@ e as decisões de modelagem estão em `DEM_TEORIA.md`.
 
 Os itens marcados **[falta PDF]** dependem de páginas que ainda não foram lidas.
 
+## Lições aprendidas no STAR 2612 (leia antes de mexer no injetor ou no acoplamento)
+
+1. **Com Two-Way Coupling, o Lagrangiano roda em todas as iterações internas** (padrão
+   *Recommended*): volta ao início do passo e re-avança os grãos a cada iteração. Com o
+   Random Injector, os grãos novos podem cair em lugares diferentes a cada iteração, e
+   as fontes mudam o tempo todo: a água não converge, e o H oscila de −25 a 80 m.
+   **Correção: Implicit Unsteady (Lagrangiano) > Update Frequency = Once per Time-Step.**
+2. **O alvo do Parcel Count é reavaliado sempre que o Lagrangiano roda.** Com Once per
+   Time-Step, `${n_parcelsReport} + N` injeta N por passo e continua certo depois que
+   a areia começa a sair. O modo *Timestep* da Injection Time Rate **não** muda isso.
+3. **Volume Fraction Limit enche uma vez e para:** não serve para alimentação contínua.
+4. **Injected Volume Correction = On** é para o enchimento inicial (grãos postos antes
+   da água). Na injeção contínua, deixe **Off**.
+5. **`$TimeStep` é o Δt (s), não o número do passo.** Para contar passos, use
+   `floor(($Time - t0)/$TimeStep + 0.5)`. Condições com `$Iteration` dentro do
+   injetor não funcionaram.
+6. **Cell Cluster** (o *two-grid* do manual) fica em Solvers > Lagrangian Multiphase >
+   Two-Way Coupling > Volume Source Smoothing Method. Só ajuda onde a célula é menor que
+   o grão; na Succao (~5 mm) não fez diferença. Mantido em 4 mm para o rotor e a voluta.
+7. **Diagnóstico rápido:** desligar o Two-Way Coupling separa "problema do acoplamento"
+   de "problema do escoamento". Mudar o acoplamento no meio da rodada dá um tranco de
+   alguns passos; julgue só depois dele, com zoom (H de 0 a 15 m, Mz de −20 a −5 N·m).
+8. **Clear Solution** zera o tempo e o histórico (a opção History é forçada). Para
+   experimentos, reabra o arquivo base sem salvar, em vez de limpar.
+9. **Um passo de tranco é normal** ao ligar a injeção (~6 passos, H até ±200 m). Depois
+   o H volta a ~7,3 a 7,9 m e o Mz a ~−11,3 N·m (E6).
+
 ## 0. Ponto de partida
 
 O caso parte do arquivo `bomba_agua_RBM_M1_10voltas.sim`, que guarda a água já periódica
@@ -686,6 +713,7 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   `${n_parcelsReport} + 219`: o Once per Time-Step faz o injetor rodar uma vez por passo;
 - **H assenta em ~7,3 a 7,9 m** depois de ~6 passos de tranco inicial (até +120 e −240 m
   no 1º e 2º passos). A variação lenta é a passagem das pás (período de 60 passos);
+- **Mz_rotor assenta em ~−11,3 N·m** (água: ~−11,1 N·m) depois do mesmo tranco;
 - resíduos de momentum no fim do passo: ~2,5e-3, contra ~2,5e-4 só com água. Eles
   caem de forma contínua dentro do passo; avaliar no teste B se valem mais iterações;
 - no solver Two-Way Coupling: Under-Relaxation 1.0, Maximum Volume Fraction 0.75,
