@@ -681,6 +681,29 @@ da escala nos 100 passos, e os resíduos de momentum no fim do passo ficam em ~4
 `${n_parcelsReport} + 219` + Injection Volume Correction Off + Linearize Sources e
 Limit Sources On, com o Cell Cluster de 4 mm mantido.
 
+**✅ Resultado do E6 (40 passos a partir do base limpo, arquivo `bomba_areia_M1_E6.sim`):**
+- `n_parcels` sobe **219 por passo, exato** (~8.760 em 40 passos) com
+  `${n_parcelsReport} + 219`: o Once per Time-Step faz o injetor rodar uma vez por passo;
+- **H assenta em ~7,3 a 7,9 m** depois de ~6 passos de tranco inicial (até +120 e −240 m
+  no 1º e 2º passos). A variação lenta é a passagem das pás (período de 60 passos);
+- resíduos de momentum no fim do passo: ~2,5e-3, contra ~2,5e-4 só com água. Eles
+  caem de forma contínua dentro do passo; avaliar no teste B se valem mais iterações;
+- no solver Two-Way Coupling: Under-Relaxation 1.0, Maximum Volume Fraction 0.75,
+  Linearize e Limit Sources On (já eram o padrão); Cell Cluster sem *Use Averaged Flow*;
+- a Succao tem só ~25 mil células (~5 mm), maiores que o cluster de 4 mm. Por isso o
+  E4 não mudou nada ali: o problema era a fonte mudando a cada iteração, não o tamanho
+  de célula.
+
+**Configuração final do acoplamento e do injetor (vale para a rodada longa):**
+
+| Onde | Propriedade | Valor |
+|---|---|---|
+| Solvers > Lagrangian Multiphase > Implicit Unsteady | Update Frequency | **Once per Time-Step** |
+| Solvers > Lagrangian Multiphase > Two-Way Coupling | Volume Source Smoothing | Cell Cluster, Absolute 0.004 m |
+| inj_areia | Particle Packing / Number of Parcels | Parcel Count / **`${n_parcelsReport} + 219`** |
+| inj_areia | Injection Time Rate | Substep |
+| inj_areia | Injected Volume Correction | **Off** |
+
 **Teste B: 2 voltas (720 passos)**
 - o primeiro grão chega ao olho em ~0,11 s (~2,6 voltas). Então este teste vê só a
   frente da areia chegando ao rotor. Se o teste A estiver bom, estenda para 4 voltas;
