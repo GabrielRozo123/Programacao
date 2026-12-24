@@ -780,14 +780,20 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 
   | Volta | Areia | Mz_rotor (N·m) | η |
   |---|---|---|---|
-  | −1 | só água | −11,10 | 0,821 |
+  | −1 | só água, **sem gravidade** | −11,10 | 0,821 |
   | +1, +2 | sucção | −11,24 | 0,76 |
   | +3 | entrando no rotor | −11,29 | 0,752 |
   | +4 | rotor e voluta | −11,64 | 0,744 |
   | +5 (até 0,70 s) | voluta e descarga | −11,64 | 0,734 |
 
-  O Mz estabilizou em ~−11,64 (+4,8%). O η ainda cai, ou seja, o H continua caindo
-  (estimativa: ~6,7 a 6,8 m) enquanto a coluna de areia sobe pela descarga;
+  A volta −1 é do arquivo de água, que rodou **sem gravidade** (H 7,76 m). A gravidade
+  foi ligada com o DEM, e o H lido cai ~0,4 m (parte hidrostática dos 0,39 m entre
+  entrada e saída). A referência justa são as voltas +1 e +2: a areia só está na sucção,
+  com efeito desprezível (η ≈ 0,76, Mz ≈ −11,24 N·m).
+  Contra essa referência, em 0,70 s: **Mz +3,5%** (−11,64, estável nas voltas +4 e +5)
+  e **η −3,4%** (0,734, ainda caindo um pouco). Como η ∝ H/Mz, o **H ficou praticamente
+  igual (~7,2 m)**: até aqui, a perda de eficiência vem do torque extra para acelerar a
+  areia, e não de perda de altura;
 - DEM Moment nas câmaras (`disco_ext`, `eixo`) continua **0**: nenhum grão entrou nas
   câmaras laterais até agora;
 - **antes da etapa 2:** confirmar que a areia **sai** pela `saida` (n_parcels deixa de
