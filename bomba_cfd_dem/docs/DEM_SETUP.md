@@ -773,6 +773,26 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - Erosion Rate de pico = 0,047 kg/m²·s. É um valor **instantâneo e local** (um impacto
   numa face pequena). Para avaliar o desgaste, use a média no tempo, na rodada longa.
 
+**Rodada longa, etapa 1 (`bomba_areia_M1_longa.sim`, 0,6208 → 0,70 s):**
+- `n_parcels` = 462.746 em 0,69815 s, exatamente 219 × (passos − 1): **nenhum grão saiu
+  ainda**. Na cena, a frente da areia acaba de chegar ao topo do tubo de descarga;
+- médias por volta (volta 0 = início da injeção em 0,4552 s):
+
+  | Volta | Areia | Mz_rotor (N·m) | η |
+  |---|---|---|---|
+  | −1 | só água | −11,10 | 0,821 |
+  | +1, +2 | sucção | −11,24 | 0,76 |
+  | +3 | entrando no rotor | −11,29 | 0,752 |
+  | +4 | rotor e voluta | −11,64 | 0,744 |
+  | +5 (até 0,70 s) | voluta e descarga | −11,64 | 0,734 |
+
+  O Mz estabilizou em ~−11,64 (+4,8%). O η ainda cai, ou seja, o H continua caindo
+  (estimativa: ~6,7 a 6,8 m) enquanto a coluna de areia sobe pela descarga;
+- DEM Moment nas câmaras (`disco_ext`, `eixo`) continua **0**: nenhum grão entrou nas
+  câmaras laterais até agora;
+- **antes da etapa 2:** confirmar que a areia **sai** pela `saida` (n_parcels deixa de
+  crescer em linha reta) e que o η e o H formam patamar.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
