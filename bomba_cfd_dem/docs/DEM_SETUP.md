@@ -799,6 +799,25 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - **antes da etapa 2:** confirmar que a areia **sai** pela `saida` (n_parcels deixa de
   crescer em linha reta) e que o η e o H formam patamar.
 
+**Etapa 1b (0,70 → 0,75 s):**
+- a `saida` está certa: Areia = Pressure Outlet, e uma pressure outlet só tem o modo
+  Escape para DEM (*Boundary Interaction Modes Reference*);
+- grãos saindo: o 1º em ~0,698 s, depois ~1 a 2 por passo em 0,74 a 0,75 s (550 no
+  total), contra 219 injetados por passo. `n_parcels` = 561.185 em 0,750 s, ainda em reta;
+- **a estimativa de regime estava baixa.** O tubo de descarga (Ø100, v ≈ 2,4 m/s, 0,39 m)
+  sozinho leva ~0,17 s; com a sucção (~0,13 s), o rotor e a voluta, o tempo de trânsito
+  médio é de ~0,35 s. Estoque em regime ≈ 1,9e6 grãos/s × 0,35 s ≈ **6,5 a 7e5 grãos**,
+  alcançado por volta de **0,85 a 0,90 s**;
+- H médio por janela de 0,01 s: 7,1 / 7,0 / 6,5 / 6,8 / 7,1 m. O **desvio padrão subiu**
+  de ~0,45 m (até 0,70 s) para **1,1 a 1,5 m** (0,72 a 0,75 s), quando a areia encheu a
+  voluta e a descarga;
+- DEM Moment: rotor −0,289 N·m (pás −0,265); câmaras = 0. Limitação do modelo: o anel
+  de desgaste está fechado (sem vazamento), então não há fluxo líquido que leve areia
+  para as câmaras, e a força centrífuga mantém os grãos no raio externo;
+- **decisão:** Two-Way Coupling > Under-Relaxation Factor = **0.5** (com Once per
+  Time-Step, isso mistura as fontes de dois passos seguidos: um atraso de ~1e-4 s, muito
+  menor que τp ≈ 26 ms) e etapa 1 estendida até **0,90 s**.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
