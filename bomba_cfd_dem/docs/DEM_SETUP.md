@@ -818,6 +818,16 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   Time-Step, isso mistura as fontes de dois passos seguidos: um atraso de ~1e-4 s, muito
   menor que τp ≈ 26 ms) e etapa 1 estendida até **0,90 s**.
 
+**Rodada até 1,5 s (decisão do usuário), tudo numa tirada só:**
+- Under-Relaxation Factor = 0.5; Maximum Physical Time = 1.5 (~9.050 passos a partir
+  de 0,46 s; ~6.500 a partir de 0,75 s, ~18 voltas);
+- relação passo ↔ tempo: TimeStep n ↔ t = 0,4598749 + (n − 4001) × 1,1494e-4 s;
+- **médias de erosão** (Field Mean Monitor de Erosion Rate em pas, cubo, disco,
+  lingueta e voluta) a partir de **1,0 s = TimeStep 8700**, ou seja, ~12 voltas de média
+  com a areia em regime;
+- **Solution History** só nas **últimas 2 voltas**: de **1,4172 s = TimeStep 12330**
+  até o fim, para não encher o disco (~2,5 GB por volta).
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
