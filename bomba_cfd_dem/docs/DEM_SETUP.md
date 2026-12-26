@@ -828,6 +828,22 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - **Solution History** só nas **últimas 2 voltas**: de **1,4172 s = TimeStep 12330**
   até o fim, para não encher o disco (~2,5 GB por volta).
 
+**⚠ Situação em 0,906 s (Under-Relaxation 0.5 desde 0,75 s):**
+- `n_parcels` = 852.600, ainda em reta. Injetados ≈ 858.700, então **só ~6 mil grãos
+  saíram**: a areia está se **acumulando** em algum lugar;
+- H por janela de 0,025 s: média 7,2 → 6,95 → 6,7 → 6,1 a 6,7 → 5,7 m; o **desvio padrão
+  cresce sem parar**: 0,4 (até 0,70 s) → 1,4 → 2,5 → 3,1 → 2,7 → 4,3 → **5,9 m**
+  (0,90 s). A sub-relaxação não segurou;
+- **hipótese principal: leito de areia no tubo de sucção horizontal.** A velocidade
+  limite de deposição de Durand é V_L = F_L·√(2gD(s−1)) ≈ 1,3 × √(2 × 9,81 × 0,115 ×
+  1,65) ≈ **2,5 m/s**, maior que os **1,83 m/s** da sucção. Abaixo de V_L, os grãos
+  que tocam o fundo formam leito. A cena em 0,589 s já mostrava os grãos no tubo em azul
+  escuro (~0,3 a 1 m/s), mais lentos que a água. A fração de volume local sobe até o
+  limite de 0,75 do acoplamento, e as fontes ficam fortes e instáveis;
+- **a conferir:** cena dos grãos vista de lado (Particle Velocity e Residence Time) e
+  um corte da fração de volume de areia no plano x = 0, mostrando sucção, voluta e
+  descarga.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
