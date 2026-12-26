@@ -844,6 +844,27 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   um corte da fração de volume de areia no plano x = 0, mostrando sucção, voluta e
   descarga.
 
+**Areia por região em ~0,906 s** (Volume Integral e Maximum de `alfa_areia =
+1 − $VoidFraction`; 1 grão = 5,236e-10 m³; vazão de 1,905e6 grãos/s):
+
+| Região | Volume (m³) | Grãos | Residência média | Esperado se só passasse | α máx. |
+|---|---|---|---|---|---|
+| Succao | 2,43e-4 | ~464 mil | ~0,24 s (grão a ~1,15 m/s) | ~0,15 s (1,83 m/s), ~290 mil | 0,36 |
+| Rotor | 5,25e-5 | ~100 mil | ~0,053 s (~1,3 volta) | poucos ms a ~0,02 s | **0,47** |
+| Voluta (+ bocal e descarga) | 1,53e-4 | ~293 mil | ~0,15 s | ~0,19 s (só a descarga: 0,17 s) | **0,50** |
+| Total | 4,49e-4 | ~857 mil | | | |
+
+- a soma bate com o `n_parcels` (852,6 mil);
+- **sucção:** ~170 mil grãos a mais que o trânsito livre. Os grãos andam a ~60% da
+  velocidade da água: há leito ou camada lenta no fundo (1,83 m/s < V_L ≈ 2,5 m/s);
+- **rotor:** ~1,3 volta de residência e α de até 0,47, quase empacotado (empacotamento
+  aleatório ≈ 0,6). É provável que seja areia presa na zona de estagnação do cubo,
+  atrás da porca: a cena mostrou um aglomerado escuro no centro do olho;
+- **voluta:** α de até 0,5, a camada densa que desliza na parede externa da espiral, o
+  que é esperado em bomba de polpa. Mas ainda quase nada sai pela descarga;
+- regiões com α de 0,4 a 0,5 dão fontes de acoplamento fortes: é a causa provável do
+  ruído crescente do H.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
