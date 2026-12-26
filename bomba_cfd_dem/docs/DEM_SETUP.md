@@ -865,6 +865,22 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - regiões com α de 0,4 a 0,5 dão fontes de acoplamento fortes: é a causa provável do
   ruído crescente do H.
 
+**Cortes de `alfa_areia` em 0,906 s (planos x = 0 e z = 0,0105 m):**
+- **não há leito na sucção:** a areia fica espalhada por igual a ~5 a 10%. Só há um
+  acúmulo pequeno (α ~0,25) no **fundo do cone redutor**, logo antes do olho;
+- **rotor:** camadas finas (α 0,15 a 0,3) na **face de pressão** das pás, que é o
+  efeito de Coriolis, mais forte perto da saída. É física esperada, e coerente com o
+  mapa de erosão; explica a residência maior (os grãos deslizam com atrito na pá);
+- **voluta:** camada densa (α 0,4 a 0,5) na **parede externa**, no trecho logo depois
+  da lingueta, como em bomba de polpa; o tubo de descarga, no plano z, aparece quase
+  vazio;
+- **revisão da conta do regime:** sucção ~0,24 s + rotor ~0,05 s + voluta e descarga
+  ~0,19 s ≈ **0,48 s de trânsito médio**. O grão médio injetado em 0,4552 s só sai em
+  ~0,95 a 1,0 s. Estoque em regime ≈ 1,905e6 × 0,48 ≈ **9e5 grãos**, em ~1,1 a 1,2 s.
+  Não há acúmulo patológico: a areia anda mais devagar do que a primeira estimativa;
+- risco que continua: o ruído do H (desvio padrão de ~6 m em 0,9 s). Critério para
+  parar: H fora de ±30 m ou desvio padrão maior que ~8 m numa janela de 0,025 s.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
