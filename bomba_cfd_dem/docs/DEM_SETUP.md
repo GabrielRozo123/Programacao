@@ -881,6 +881,24 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - risco que continua: o ruído do H (desvio padrão de ~6 m em 0,9 s). Critério para
   parar: H fora de ±30 m ou desvio padrão maior que ~8 m numa janela de 0,025 s.
 
+**⚠ Situação em 1,21 s: a areia não entra em regime.**
+- `n_parcels` = 1,406e6 em 1,2065 s, ainda em reta. Injetados ≈ 1,431e6, então só
+  **~26 mil (1,8%) saíram** em ~0,5 s depois da chegada da frente (~51 mil/s, contra
+  1,9e6/s injetados). A revisão de "regime em ~9e5 grãos" estava errada;
+- H por janela de 0,05 s: média 7,2 (0,65 s) → 6,3 a 6,6 (0,8 a 1,05 s) → **4,9 m**
+  (1,15 a 1,2 s); desvio padrão de **6 a 9 m** nas janelas com amostragem completa;
+- cortes: anel denso (α ≥ 0,5) em **toda a parede externa da voluta**, estrias amarelas
+  nas paredes da descarga. Na cena 3D, a descarga está cheia até a `saida`, com grãos
+  quase parados na parede interna do tubo;
+- se a descarga estivesse escoando, a vazão de grãos na saída seria α·A·v/V_grão ≈
+  0,05 × 0,00785 × 2,4 / 5,24e-10 ≈ 1,8e6 grãos/s. Os ~5e4/s observados indicam que
+  **os grãos chegam à `saida` e não escapam**, ou que voltam pela parede da descarga.
+  Também é possível que os poucos que saem estejam saindo pela `entrada` (o injetor fica
+  a 1 cm dela);
+- **decisão:** pausar a rodada (não adianta tirar médias com o estoque crescendo) e
+  diagnosticar: modo da Areia na `saida`, grãos coloridos por Residence Time e um corte
+  em x = 0,145 m (eixo da descarga).
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
