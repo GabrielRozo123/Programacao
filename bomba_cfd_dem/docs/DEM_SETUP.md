@@ -899,6 +899,26 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   diagnosticar: modo da Areia na `saida`, grãos coloridos por Residence Time e um corte
   em x = 0,145 m (eixo da descarga).
 
+**Diagnóstico em ~1,23 s (Residence Time e corte em x = 0,145 m):**
+- `saida`: tipo Pressure Outlet, com Areia = Pressure Outlet (não Phase Impermeable).
+  **Não trocar para "Outlet"**: no STAR, Outlet é a saída de *flow split* (fração de
+  vazão, sem pressão imposta) e muda o problema do fluido. Para DEM, as duas só têm o
+  modo Escape;
+- **grãos mais velhos** (0,5 a 0,75 s de residência): no olho/entrada do rotor e numa
+  faixa que sobe por **uma parede do tubo de descarga** até a saída. Sucção e voluta:
+  grãos jovens;
+- **corte na descarga:** uma **camada densa (α 0,3 a 0,5) colada numa parede**, do bocal
+  até a saída; o resto do tubo quase sem areia. A areia sobe **devagar, deslizando na
+  parede**, em vez de ser carregada pelo núcleo a 2,4 m/s;
+- **causa provável:** o **Turbulent Dispersion está desligado**. No RANS, a velocidade
+  média junto à parede é baixa. Sem a dispersão turbulenta, nada tira o grão da camada
+  lenta, e o atrito com a parede (0,15) mais a gravidade o seguram. O acoplamento piora:
+  a camada densa freia a água perto da parede. Num tubo vertical real a 2,4 m/s, com
+  grão de 1 mm (v_t ≈ 0,15 m/s), a turbulência mantém a areia em suspensão;
+- **plano:** recomeçar de um estado sem areia nas paredes (o E6, ou o base), com
+  **Areia > Models > Turbulent Dispersion ligado**, e repetir até ~0,9 s comparando a
+  saída de grãos e o corte da descarga.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
