@@ -932,6 +932,27 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   e, dentro da Voluta, só a descarga (`x > 0,08` e `y > 0,05`), para comparar com os
   números de 0,906 s sem TD (464 mil / 100 mil / 293 mil).
 
+**Inventário na rodada TD em ~0,898 s** (1 grão = 5,236e-10 m³; 219 grãos por passo):
+
+| Região | Volume (m³) | Grãos | Equivale a quanto tempo de injeção | Sem TD em 0,906 s |
+|---|---|---|---|---|
+| Succao | 2,369e-4 | ~452 mil | ~0,237 s | ~464 mil |
+| Rotor | 5,03e-5 | ~96 mil | ~0,050 s | ~100 mil |
+| Voluta, só a espiral | 9,51e-5 | ~182 mil | ~0,095 s | (293 mil espiral + descarga) |
+| Voluta, só a descarga (`alfa_desc`) | 5,86e-5 | ~112 mil | ~0,059 s | — |
+| Total | 4,409e-4 | ~842 mil | | ~857 mil |
+
+- o TD **não mudou o inventário** até 0,9 s;
+- lendo como fila (o primeiro a entrar é o primeiro a sair): a sucção guarda a injeção
+  dos últimos ~0,24 s (grão médio a ~1,16 m/s, contra 1,83 m/s da água), o rotor os
+  0,05 s anteriores, a espiral os ~0,095 s antes disso, e a descarga só o **começo da
+  injeção** (0,457 a 0,516 s). Pela fila, o grosso da areia ainda não chegou à descarga;
+- o que decide se o TD resolveu: na rodada sem TD, em 1,21 s, só ~26 mil tinham saído
+  (~5 grãos por passo). Com TD, em ~1,1 s, a saída deve ter disparado para dezenas de
+  grãos por passo e estar subindo para 219;
+- ponto em aberto: por que o grão anda a ~63% da velocidade da água na sucção (α médio
+  ~8%, contra os 5% sem escorregamento).
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
