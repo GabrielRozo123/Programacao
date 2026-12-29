@@ -919,6 +919,19 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   **Areia > Models > Turbulent Dispersion ligado**, e repetir até ~0,9 s comparando a
   saída de grãos e o corte da descarga.
 
+**Rodada TD (Turbulent Dispersion ligado, URF 0.5), partindo do E6 em 0,4598 s, até 0,90 s:**
+- `n_saiu` (expressão `219*floor(($Time - 0.4551624)/1.1494e-4 + 0.5) - ${n_parcelsReport}`)
+  = **5.575 em 0,898 s**, quase igual à rodada sem TD (~6 mil em 0,906 s). A taxa de saída
+  em 0,85 a 0,90 s é de ~46 mil/s, contra 1,9e6/s injetados;
+- **o ruído do H caiu ~40 a 50%** em relação à rodada sem TD, na mesma janela (desvio
+  padrão: 1,1 / 1,6 / 2,6 m em 0,75 a 0,90 s, contra 2,7 / 2,4 / 3,7 m). A média é parecida
+  (6,4 a 6,7 m);
+- corte na descarga em 0,9 s: α < ~0,1, só um leve realce na parede, sem a camada densa
+  vista em 1,23 s na rodada sem TD (mas a comparação no mesmo instante não existe);
+- **ainda falta saber onde a areia fica:** inventário por região (Succao, Rotor, Voluta)
+  e, dentro da Voluta, só a descarga (`x > 0,08` e `y > 0,05`), para comparar com os
+  números de 0,906 s sem TD (464 mil / 100 mil / 293 mil).
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
