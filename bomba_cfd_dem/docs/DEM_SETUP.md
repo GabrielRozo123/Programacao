@@ -974,6 +974,23 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   ~0,1 a 0,2 s, e a taxa do `n_saiu` salta de ~6 para dezenas ou centenas de grãos por
   passo.
 
+**E7 (Use Averaged Flow) de 1,03 a 1,062 s:**
+- `n_saiu` = 13.845 em 1,062 s: ~57 mil/s (~6,5 grãos por passo), sem mudança. Mas
+  são só ~280 passos (~0,03 s), pouco para varrer a camada;
+- H 1,03 a 1,065 s: média 6,05 m, desvio padrão 2,75 m (antes: 6,3 a 6,5 m e 2,4 a 2,5 m);
+- corte da descarga: a camada na parede −z continua, mais grossa no começo do bocal;
+- **outra suspeita: o Spin Lift (Magnus).** Para um grão que **rola** subindo pela
+  parede (contato no lado −z, velocidade +y), a rotação é ω ∝ −x̂. Com a água mais
+  rápida que o grão (u_rel = +y), a força de Magnus ∝ ω × u_rel = (−x̂) × ŷ = **−ẑ, contra
+  a parede**. O mesmo vale para qualquer parede: o grão que rola numa camada lenta é
+  empurrado contra a parede, o atrito o segura, e ele não volta para o núcleo. A camada
+  se mantém sozinha. No CFD-DEM não resolvido, a camada-limite em volta do grão não é
+  resolvida, e o Magnus de um grão rolando é questionável; muitos estudos de erosão em
+  bombas o desligam;
+- **E8:** a partir do estado atual, com Use Averaged Flow ligado, **desligar o Spin Lift
+  Force** (mantendo Shear Lift e Drag Torque) e seguir até ~1,15 s. Critério: a taxa do
+  `n_saiu` subir bem acima de ~6 grãos por passo.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
