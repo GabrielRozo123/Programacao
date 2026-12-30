@@ -953,6 +953,27 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - ponto em aberto: por que o grão anda a ~63% da velocidade da água na sucção (α médio
   ~8%, contra os 5% sem escorregamento).
 
+**Rodada TD até 1,03 s:**
+- `n_saiu` = 12.021 em 1,030 s. A taxa ficou **estável em ~50 mil/s (~5,7 grãos por
+  passo)** desde ~0,85 s, sem acelerar, igual à rodada sem TD. **O TD não resolveu a
+  saída**;
+- **o TD estabilizou o ruído:** desvio padrão do H em ~2,1 a 2,4 m de 0,85 a 1,03 s, sem
+  crescer (sem TD: 3,6 a 6 m e subindo). H médio de 6,2 a 6,6 m;
+- corte da descarga: a **camada na parede volta** (α ~0,25 a 0,3), numa das paredes
+  laterais (lado −z, o do disco traseiro), do bocal até a saída. Não é a gravidade (ela
+  é −y): é a areia que entra no bocal por esse lado, vinda do escoamento secundário da
+  voluta;
+- **hipótese:** o grão que encosta na parede "vê" a velocidade da água da célula onde
+  está o seu centro, e numa camada de prismas fina essa velocidade é quase zero. Ele
+  fica parado, desliza com atrito e forma a camada lenta. Na sucção, o mesmo mecanismo
+  explicaria o grão médio a ~63% da velocidade da água. No CFD-DEM não resolvido, o
+  fluido visto pelo grão deve ser filtrado numa escala maior que o grão; é o que faz o
+  **Cell Cluster > Use Averaged Flow** (média no cluster de 4 mm);
+- **teste E7:** continuar a rodada TD a partir de 1,03 s com **Use Averaged Flow
+  ligado**, até ~1,15 s. Se a hipótese estiver certa, a camada da descarga é varrida em
+  ~0,1 a 0,2 s, e a taxa do `n_saiu` salta de ~6 para dezenas ou centenas de grãos por
+  passo.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
