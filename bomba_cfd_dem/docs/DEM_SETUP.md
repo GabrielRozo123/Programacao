@@ -1006,6 +1006,11 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
 - **decisão:** desligar o Use Averaged Flow. Para o Spin Lift sem reiniciar, ver se o nó
   Spin Lift Force aceita coeficiente Constante ou Field Function e zerar.
 
+**⏸ Pausa (31/12/2026), onde paramos:** arquivo `bomba_areia_M1_TD.sim` em ~1,15 s. Próximo
+passo: desligar o Use Averaged Flow, ver se o Particle Lift Coefficient do Spin Lift Force
+(hoje em Sommerfeld) aceita Constant = 0 ou Field Function, e seguir até 1,25 s olhando a
+inclinação do `n_saiu`, o ruído do H e o corte da descarga.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
