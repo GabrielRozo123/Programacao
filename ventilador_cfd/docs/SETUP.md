@@ -333,3 +333,10 @@ a partir das superfícies não bastar. Estimativa inicial: 6 a 10 milhões de c�
 
 Plano de independência de malha para a divulgação: M1 (base), M2 (tamanhos ÷ 1,4) e M3 (÷ 2) no
 ponto de projeto, comparando Δp_t, torque e η (GCI).
+
+**Turbomachinery Mesh (hexa estruturada alinhada ao escoamento): não serve aqui.** O manual a
+restringe a **pás axiais**, com um canal entre pás e superfícies periódicas que "flutuam" na
+malha, e superfícies de entrada, saída, cubo e coroa do canal. Não aceita bordo de fuga rombudo
+(o nosso é cortado em R 400, dentro da ROTOR_BORDA). O ventilador é radial, com voluta e 360°.
+Aproveitar só a dica de superfície: **Curvature Deviation Distance** (Enable Curvature Deviation
+Distance, desvio de ~0,05 mm nas pás) para não facetar o aerofólio.
