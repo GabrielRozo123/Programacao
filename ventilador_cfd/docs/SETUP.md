@@ -352,3 +352,22 @@ malha, e superfícies de entrada, saída, cubo e coroa do canal. Não aceita bor
 (o nosso é cortado em R 400, dentro da ROTOR_BORDA). O ventilador é radial, com voluta e 360°.
 Aproveitar só a dica de superfície: **Curvature Deviation Distance** (Enable Curvature Deviation
 Distance, desvio de ~0,05 mm nas pás) para não facetar o aerofólio.
+
+**Malha M1 gerada (31/12/2026):** 16,27 milhões de células (76,4 M faces, 52,1 M vértices), em
+508 s de parede.
+
+| Região | Células |
+|---|---|
+| FLUIDO_ROTOR | 8,03 M |
+| FLUIDO_VOLUTA | 7,45 M |
+| FLUIDO_SAIDA | 0,40 M |
+| FLUIDO_ENTRADA | 0,38 M |
+
+Qualidade: malha topologicamente válida, sem volume negativo; **Face Validity = 1 em 100%** das
+células; Volume Change mínimo 8,4e-3 (uma célula abaixo de 1e-2; 3,4% entre 1e-2 e 1e-1, o resto
+acima de 0,1). Acima da estimativa (6 a 10 M), puxada pela taxa de crescimento Slow, pela
+proximidade e pelos prismas finos do rotor.
+
+Independência de malha, revista: com M1 em 16 M, a malha mais fina viável na WS7 (63 GB) é a
+própria M1. O estudo usa malhas mais grossas: M1 (16 M), M1c (tamanhos × 1,3, ~7,5 M) e M1cc
+(× 1,3², ~3,5 M), com GCI no ponto de projeto.
