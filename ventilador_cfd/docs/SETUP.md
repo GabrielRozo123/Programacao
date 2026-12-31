@@ -139,3 +139,30 @@ se aplicam.
   Rotation and Translation não se aplicam ao ventilador;
 - **Managed Coordinate Systems:** sistemas de coordenadas que giram com o rotor. Útil para
   um sistema local preso ao rotor, por exemplo para monitorar a carga numa pá.
+
+## 7. Tutorial "Moving Reference Frames: Rotating Fan" × o que vamos fazer
+
+O tutorial mostra o caminho no STAR, mas as escolhas dele são simplificações de tutorial.
+
+| Item | Tutorial | Nosso caso | Por quê |
+|---|---|---|---|
+| Regime | Steady | Steady (MRF), depois Implicit Unsteady | igual na etapa 1 |
+| Material e densidade | Gas, Constant Density | igual, ρ = 1,204 kg/m³, μ = 1,81e-5 Pa·s | Mach 0,18 |
+| Escoamento | Segregated Flow | igual | incompressível, baixo Mach |
+| Turbulência | Realizable k-ε Two-Layer | **k-ω SST (Menter)**, All y+ | descolamento nas pás e na lingueta, e pontos fora do projeto (curva inteira); é a prática em turbomáquinas |
+| Referencial | `Tools > Reference Frames > New > Rotating`, atribuído à região | `Tools > Motions > New > Rotation`, região Stationary no frame dela | o mesmo objeto serve depois ao transiente; para o MRF puro, as duas formas são equivalentes |
+| Entrada | Velocity Inlet 5 m/s | **Mass Flow Inlet no contorno do plenum** (8,428 kg/s no projeto) | impõe Q direto; no plenum grande a velocidade é baixa e o perfil não importa |
+| Saída | não mostrado | **Pressure Outlet 0 Pa** no fim do duto (~5 Dh) | a pressão do ventilador sai das médias, não do valor imposto |
+| Paredes | eixo na região estacionária com Rotation Rate | conferir **cada parede**: rotativas (pás, disco, coroa, cubo, eixo) giram; paredes da carcaça e do bocal dentro da região do rotor ficam paradas em absoluto | o padrão do STAR é "parado em relação à malha" |
+| Condição inicial | k = 1,5 J/kg, ε = 150 m²/s³ | Intensity 5% + Viscosity Ratio 10; considerar **Grid Sequencing Initialization** | valores do tutorial são do caso dele |
+| Solver | rampa linear de URF (velocidade 0,5→padrão, pressão 0,2→padrão em 200 iter.), AMG 0,05 | pode usar a rampa no início | ajuda a partida |
+| Parada | 600 iterações fixas | **critério por monitores**: Δp_t, torque e η estáveis (Asymptotic Limit) e resíduos caindo | 600 iterações não garante nada |
+
+**Cuidados próprios do MRF com voluta (frozen rotor):**
+- o resultado depende da posição das pás em relação à lingueta. Rodar o ponto de projeto em 2 ou
+  3 posições do rotor (por exemplo 0°, 10° e 20°, já que o passo é 30°) e ver a dispersão, ou
+  usar o MRF só como partida para o transiente;
+- fora do projeto, principalmente em baixa vazão, o MRF pode oscilar sem convergir. Nesse caso,
+  médias das últimas iterações, ou transiente;
+- a interface rotor/estator deve ficar a meio caminho entre o bordo de fuga e a lingueta, sem
+  cortar a folga do bocal pela metade.
