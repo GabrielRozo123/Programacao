@@ -266,3 +266,22 @@ Plano para o ventilador (depois da solução):
   de ~50 m/s (saída do rotor, lingueta, núcleo do duto). Cores parecidas em luminosidade, como
   no tutorial, para a mudança ser visível;
 - o STEP da máquina entra como peça só de visualização, para o Path Tracing.
+
+## 11. Visualização: Studio Scene com Path Tracing (tutorial do carro)
+
+Passos do tutorial: **Scenes > New > Studio**; em Scene/Plot, **New Displayer** com as parts;
+Style = **Studio Material (Per-Part)** e Representation = Geometry; **Tags** (Automation > Tags)
+para agrupar superfícies e aplicar um material de uma vez (Tools > Rendering Materials > Studio,
+com filtro "Tag Contains"); **Set Material for Part(s)** clicando na peça; arrastar derived parts
+(plano, streamlines) para a cena e escolher o campo (Velocity > Lab Reference Frame > Magnitude);
+Scalar Range automático ou Custom; streamlines com material emissivo (Lights > Blue LED, Emission
+intensity ~15) mantendo o gradiente de cor no **Surface Finish**.
+
+Plano para o ventilador:
+- importar o STEP da máquina como parts só de visualização (sem região e sem malha);
+- tags: `metal_pintado` (voluta, base, pedestais, selas), `aco_inox` (eixo, acoplamento,
+  prisioneiros), `motor`, `rotor` (impulsor), `borracha` (amortecedores), `tela` (tela de entrada);
+- voluta com corte ou parcialmente transparente para mostrar o escoamento dentro;
+- streamlines saindo do plenum, coloridas pela velocidade absoluta, com material emissivo;
+- combinar com o Volume Rendering da seção 10, conferindo o limite de 6 GB da RTX 3050
+  (reduzir a qualidade durante a interação e deixar refinar parado).
