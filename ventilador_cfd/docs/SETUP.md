@@ -425,3 +425,16 @@ Leitura:
   ventilador do artigo; não é necessariamente erro do CFD;
 - conferências pendentes: dps (deve dar ~1118 Pa se pt2 for mesmo a total), m_out = −8,428 kg/s,
   convergência pelos critérios e sensibilidade à posição do rotor (frozen rotor).
+
+Conferências: **m_out = 8,426 kg/s** (o imposto é 8,428) e **dps = 972 Pa**. A diferença
+dpt − dps = 592 Pa é maior que a dinâmica pela velocidade média (446 Pa): o perfil na flange não
+é uniforme (jato da voluta), com fator de energia cinética ~1,33. Logo o pt2 lê mesmo a total.
+- pela ISO 5801, a pressão dinâmica do ventilador é a convencional, pela velocidade média:
+  **p_sF = p_tF − 446 Pa ≈ 1118 Pa**. O dps (estática média por área) fica como informação
+  complementar;
+- **decisão: manter a geometria como está** e caracterizar este ventilador (a curva dele), em vez
+  de perseguir os 2000 Pa do artigo.
+
+Próximos passos: convergir o ponto de projeto pelos critérios; conferir y+; sensibilidade à
+posição do rotor (0°, 10°, 20°); curva com Q = 4, 5, 6, 7, 8 e 9 m³/s (ṁ = 4,816; 6,020; 7,224;
+8,428; 9,632; 10,836 kg/s); estudo de malha (M1c, M1cc) no ponto de projeto.
