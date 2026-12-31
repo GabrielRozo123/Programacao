@@ -110,3 +110,22 @@ mostrar a curva do MRF usada num modelo de sistema. Notas dos últimos PDFs, par
 swirl na saída só para impeller (no centrífugo, não); Fan Verbosity On imprime o ponto de
 operação a cada iteração; escala por temperatura com Data Temperature; orientação manual
 (Reverse Contacts) quando a interface fica dentro da mesma região.
+
+## 6. Rotação do rotor (Motion Specification e Direct Rotating Motion)
+
+Duas formas de girar uma região no STAR 2612:
+- **Motion Specification:** `Tools > Motions > New > Rotation`, depois atribuída à região em
+  `Physics Values > Motion Specification`. Ao criar a Rotation, o STAR cria junto um
+  **Reference Frame** só de leitura. **É a escolha do projeto**, porque serve às duas etapas:
+  - **MRF permanente:** região com Motion = **Stationary** e Reference Frame = o frame da
+    Rotation (a malha fica parada, o referencial gira);
+  - **malha deslizante:** Implicit Unsteady, região com Motion = **Rotation** e Reference
+    Frame = Laboratory;
+- **Direct Rotating Motion:** a rotação vai direto na região (eixo, origem, rotação), com
+  subgrupos por parte. Exige Implicit Unsteady e é incompatível, entre outros, com Blower
+  Interface, Mixing Plane e Lagrangian Multiphase. Não usar aqui.
+
+Valores: rotação **1500 rpm** (157,08 rad/s), eixo e origem do STEP (eixo do rotor). O sentido
+de giro sai da geometria: com pás curvadas para trás, a ponta da pá fica atrás no sentido de
+giro. Conferir com a regra da mão direita antes da primeira rodada. Superposing Motions não
+se aplicam.
