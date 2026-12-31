@@ -187,3 +187,61 @@ O que o tutorial não diz e vamos definir:
   tirar **médias por volta** das últimas 2 ou 3 voltas para comparar com o MRF e com o artigo;
 - se usarmos a Rotation de `Tools > Motions` já no MRF, os passos 2 e 3 viram só trocar a região
   de "Stationary no frame da Rotation" para "Rotation no Laboratory".
+
+## 9. Conferência dos STEP (31/12/2026)
+
+Arquivos: `ventilador_800_dominios_cfd.step` (4 sólidos de fluido) e `ventilador_800_maquina.step`
+(40 sólidos: impulsor, voluta, bocal, eixo, mancais, motor, base, tela de entrada etc.). Unidade mm,
+gerados pelo Open CASCADE 7.9. **Todos os sólidos válidos, sem sobreposição entre os domínios** e
+**todas as faces nomeadas**.
+
+| Domínio | Volume | Faces nomeadas |
+|---|---|---|
+| FLUIDO_ROTOR | 0,207 m³ | PA_01 a PA_12, DISCO_FRONTAL, DISCO_FRONTAL_COSTAS, DISCO_TRASEIRO, DISCO_TRASEIRO_COSTAS, CUBO, ROTOR_BORDA, EIXO_ROTOR, INT_ROTOR_VOLUTA |
+| FLUIDO_VOLUTA | 0,687 m³ | BOCAL, LINGUETA, VOLUTA_COSTADO, VOLUTA_PAREDE_FRONTAL, VOLUTA_PAREDE_TRASEIRA, EIXO_VOLUTA, INT_ROTOR_VOLUTA, INT_ENTRADA_VOLUTA, INT_VOLUTA_SAIDA |
+| FLUIDO_ENTRADA (plenum) | 7,276 m³ | INLET, PLENUM_LATERAL, PLENUM_FUNDO, BOCAL, INT_ENTRADA_VOLUTA |
+| FLUIDO_SAIDA (duto) | 0,643 m³ | DUTO_SAIDA, OUTLET, INT_VOLUTA_SAIDA |
+
+As áreas das interfaces batem dos dois lados (2,3409 / 0,2359 / 0,2571 m²).
+
+**Geometria medida**
+- **eixo de rotação = y**, origem (0, 0, 0). O ar entra por −y e o duto de saída corre em +z, do
+  lado +x;
+- rotor: D2 = 800 mm (ROTOR_BORDA em R 400); largura de saída b2 = 200 mm (disco traseiro em
+  y = 0, coroa em y ≈ −200); bordo de ataque em r ≈ 293 mm (D1/D2 ≈ 0,73); coroa cônica;
+  cubo com nariz esférico;
+- bocal de entrada: boca em sino (toro de r 274 a 404 mm) no plenum e garganta R 274 mm
+  (D 548 mm, velocidade média ~29,7 m/s); ponta do bocal em y = −306;
+- **folga bocal/coroa:** bocal externo R 277, lábio da coroa R 281, ou seja **4 mm radiais**, com
+  ~10 mm de sobreposição axial (vedação tipo encaixe);
+- **folga da lingueta:** 63,7 mm até a ponta das pás (8% de D2), lingueta com raio de 40 mm;
+- voluta com largura de 440 mm (2,2 b2); parede traseira em y = 66, frontal em y = −374/−379;
+- **boca de saída 584,2 × 440 mm (A = 0,2571 m²)**, não 587 × 440: V = 27,2 m/s,
+  p_d2 ≈ 446 Pa e **p_sF esperada ≈ 1554 Pa**;
+- plenum cilíndrico R 1200 mm (3 D2), de y = −2160 a −560: INLET é o disco do fundo (4,52 m²;
+  8,43 kg/s dão ~1,5 m/s); lateral e fundo (onde está o sino) são paredes;
+- duto de saída de z = 800 a 3300 mm (2,5 m ≈ 5 Dh).
+
+**Interface rotor/voluta (INT_ROTOR_VOLUTA):** disco em y = −300 (6 mm depois da ponta do bocal),
+cilindro R 279 de y = −345 a −300 (**no meio da folga de 4 mm, 2 mm de cada lado**), plano em
+y = −345, cilindro R 432 (32 mm além da ponta das pás, a meio caminho da lingueta em R 463,7) e
+plano em y = 58 (8 mm antes da parede traseira). A região do rotor inclui as cavidades atrás da
+coroa e do disco traseiro.
+- corrigindo a nota da seção 7: passar a interface pelo meio da folga é uma prática comum
+  (como em anéis de desgaste de bombas), porque ali as superfícies são cilíndricas e a malha
+  desliza sem distorcer. O custo é a malha: cada meia folga de 2 mm precisa de ~5 células
+  (~0,4 mm) e tamanhos parecidos dos dois lados da interface.
+
+**Sentido de giro:** pás curvadas para trás, com o bordo de ataque em θ ≈ 38° e o de fuga em
+θ ≈ 6° (θ = atan2(z, x)). A ponta fica para trás quando o rotor gira de +x para +z, o mesmo
+sentido em que a voluta abre para o duto (+z no lado +x). **Portanto ω aponta para −y: no STAR,
+eixo [0, −1, 0] com +1500 rpm** (ou [0, 1, 0] com −1500 rpm).
+
+**Paredes que giram fora da região do rotor:** **EIXO_VOLUTA** (o trecho do eixo entre y = 58 e
+66, na região da voluta) precisa de Tangential Velocity = Rotation Rate, como o "under-shaft" do
+tutorial. **Paredes paradas na região do rotor:** nenhuma; todas as paredes do FLUIDO_ROTOR são
+do impulsor ou do eixo.
+
+**Na máquina, sem equivalente no CFD:** TELA_ENTRADA (tela de proteção na boca do sino, em
+y = −571 a −560). Para a categoria B da ISO 5801, o ensaio é sem tela; se quiser incluí-la, como
+meio poroso ou salto de pressão.
