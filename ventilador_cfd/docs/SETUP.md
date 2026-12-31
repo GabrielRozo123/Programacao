@@ -285,3 +285,6 @@ Plano para o ventilador:
 - streamlines saindo do plenum, coloridas pela velocidade absoluta, com material emissivo;
 - combinar com o Volume Rendering da seção 10, conferindo o limite de 6 GB da RTX 3050
   (reduzir a qualidade durante a interação e deixar refinar parado).
+
+Imagem final: Studio Scene > **Rendering Quality = Very High** e esperar ≥ 30 s sem mexer (mover
+a cena reinicia o refinamento). Para o post, exportar a imagem com a cena parada.
