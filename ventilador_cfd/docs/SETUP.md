@@ -371,3 +371,27 @@ proximidade e pelos prismas finos do rotor.
 Independência de malha, revista: com M1 em 16 M, a malha mais fina viável na WS7 (63 GB) é a
 própria M1. O estudo usa malhas mais grossas: M1 (16 M), M1c (tamanhos × 1,3, ~7,5 M) e M1cc
 (× 1,3², ~3,5 M), com GCI no ponto de projeto.
+
+Zooms da M1: prismas contínuos nas pás (inclusive no bordo de ataque) e na lingueta; na folga de
+4 mm, prismas finos nos dois lados (bocal e lábio da coroa) e várias células poliédricas de
+~0,3 a 0,5 mm no meio, com a interface conforme. O núcleo do bocal e o olho do rotor ficam com
+~8 mm (escoamento uniforme); candidato a refino de volume na M2, se necessário.
+
+## 14. Relatórios do MRF
+
+| Relatório | Tipo | Superfície | Campo |
+|---|---|---|---|
+| `pt1` | Mass Flow Averaged | INLET | Total Pressure |
+| `pt2` | Mass Flow Averaged | INT_VOLUTA_SAIDA (lado do duto, a flange) | Total Pressure |
+| `ps2` | Surface Average | INT_VOLUTA_SAIDA (lado do duto) | Pressure |
+| `m_out` | Mass Flow | OUTLET | — |
+| `M_rotor` | Moment, eixo [0, −1, 0], origem 0 | todas as paredes do FLUIDO_ROTOR | — |
+| `dpt` | Expression | — | `${pt2Report} - ${pt1Report}` |
+| `dps` | Expression | — | `${ps2Report} - ${pt1Report}` |
+| `P_eixo` | Expression | — | `-${M_rotorReport}*157.08` |
+| `eta_t` | Expression | — | `7*${dptReport}/${P_eixoReport}` |
+| `eta_s` | Expression | — | `7*${dpsReport}/${P_eixoReport}` |
+
+Valores esperados no projeto: dpt ≈ 2000 Pa, dps ≈ 1554 Pa, M_rotor ≈ −110 N·m (η ≈ 0,8).
+Critério de parada: Asymptotic Limit em dpt, M_rotor e eta_t, mais resíduos caindo; máximo de
+3000 iterações.
