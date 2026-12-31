@@ -129,3 +129,13 @@ Valores: rotação **1500 rpm** (157,08 rad/s), eixo e origem do STEP (eixo do r
 de giro sai da geometria: com pás curvadas para trás, a ponta da pá fica atrás no sentido de
 giro. Conferir com a regra da mão direita antes da primeira rodada. Superposing Motions não
 se aplicam.
+
+**Propriedades da Rotation (Rigid Motion Models Reference):**
+- **Rotation Specification = Rotation Rate** (padrão): rotação escalar mais o eixo
+  (Direction e Origin, no Coordinate System da Rotation). É o que usamos: 1500 rpm;
+- a Rotation Rate aceita **expressão invariante no espaço** (só função do tempo). Não é
+  necessária aqui, porque o transiente parte do MRF já na rotação final;
+- outras opções (Rotation Angle, Angular Velocity, Euler Angles) e as motions Trajectory e
+  Rotation and Translation não se aplicam ao ventilador;
+- **Managed Coordinate Systems:** sistemas de coordenadas que giram com o rotor. Útil para
+  um sistema local preso ao rotor, por exemplo para monitorar a carga numa pá.
