@@ -288,3 +288,48 @@ Plano para o ventilador:
 
 Imagem final: Studio Scene > **Rendering Quality = Very High** e esperar ≥ 30 s sem mexer (mover
 a cena reinicia o refinamento). Para o post, exportar a imagem com a cena parada.
+
+## 12. Física configurada (`vent_01_fisica.sim`)
+
+- continuum: 3D, Steady, Gas (ρ 1,204; μ 1,813e-5), Segregated, Constant Density, SST k-ω,
+  All y+; condição inicial com intensidade 0,05 e razão de viscosidade 10;
+- `Tools > Motions > Rotation`: 1500 rpm, eixo [0, −1, 0], origem 0;
+- FLUIDO_ROTOR: Motion = Stationary, Reference Frame = ReferenceFrame for Rotation (MRF);
+- EIXO_VOLUTA: Reference Frame Specification = **Local Reference Frame** → ReferenceFrame for
+  Rotation, Tangential Velocity = Fixed (gira com o rotor, eixo e sinal vêm do frame);
+- INLET: Mass Flow Inlet 8,428 kg/s (I = 0,01, razão 10); OUTLET: Pressure Outlet 0 Pa;
+- interfaces: 3 Internal Interfaces em boundary-mode.
+
+## 13. Malha M1 (plano)
+
+Uma Automated Mesh com as 4 parts (malha conforme nos contatos): Surface Remesher, Polyhedral
+Mesher e Prism Layer Mesher.
+
+| Controle | Valor |
+|---|---|
+| Base Size | 8 mm |
+| Target Surface Size (padrão) | 100% (8 mm); Minimum 6,25% (0,5 mm) |
+| Surface Curvature | 48 pontos por círculo |
+| **Surface Proximity** | 4 pontos no gap (refina sozinho a folga de 4 mm e o lábio) |
+| Volume Growth Rate | Slow |
+| Prismas padrão (paredes paradas) | 6 camadas, 1ª 0,3 mm, total 4 mm (y+ ~30 a 100, lei de parede) |
+
+Controles por superfície:
+
+| Superfícies | Tamanho | Prismas |
+|---|---|---|
+| PA_01 a PA_12, ROTOR_BORDA | 2,5 mm (mín. 0,5) | 15 camadas, 1ª 0,03 mm, total 2,5 mm (y+ ~2 a 5) |
+| DISCO_FRONTAL, DISCO_TRASEIRO, CUBO | 4 mm | iguais às pás |
+| DISCO_*_COSTAS, EIXO_ROTOR, EIXO_VOLUTA | 6 mm | padrão |
+| LINGUETA | 2 mm | 15 camadas, 1ª 0,03 mm, total 2,5 mm |
+| BOCAL | 4 mm | padrão |
+| INT_ROTOR_VOLUTA | 6 mm | **desligados** |
+| INT_ENTRADA_VOLUTA, INT_VOLUTA_SAIDA | 8 mm | **desligados** |
+| INLET, PLENUM_LATERAL, PLENUM_FUNDO | 40 mm | INLET desligado; paredes do plenum com 2 camadas |
+| DUTO_SAIDA, OUTLET | 12 mm | OUTLET desligado |
+
+Controles de volume (formas): cilindro em volta do rotor e da lingueta com 6 mm, se o crescimento
+a partir das superfícies não bastar. Estimativa inicial: 6 a 10 milhões de células.
+
+Plano de independência de malha para a divulgação: M1 (base), M2 (tamanhos ÷ 1,4) e M3 (÷ 2) no
+ponto de projeto, comparando Δp_t, torque e η (GCI).
