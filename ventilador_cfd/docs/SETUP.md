@@ -166,3 +166,24 @@ O tutorial mostra o caminho no STAR, mas as escolhas dele são simplificações 
   médias das últimas iterações, ou transiente;
 - a interface rotor/estator deve ficar a meio caminho entre o bordo de fuga e a lingueta, sem
   cortar a folga do bocal pela metade.
+
+## 8. Tutorial "Rigid Body Motion: Rotating Fan" (transiente a partir do MRF)
+
+O tutorial reaproveita o `.sim` do MRF:
+1. Physics: desmarcar Steady e marcar **Implicit Unsteady**;
+2. `Tools > Motions > New > Rotation`: Rotation Rate (no nosso caso 1500 rpm) e Rotation Axis;
+3. região do rotor: `Motion Specification > Motion = Rotation`; o Reference Frame volta sozinho
+   para o Laboratory;
+4. relatório **Moment** nas pás, com monitor em **Trigger = Iteration**, para ver a convergência
+   dentro do passo; os demais monitores e cenas em **Trigger = Time Step**, e plots contra
+   Physical Time;
+5. a pressão na entrada oscila com o período de passagem das pás (no tutorial, 1/12 de volta).
+
+O que o tutorial não diz e vamos definir:
+- **Δt = 1,1111e-4 s (1° por passo)**, 2nd-order, ~10 iterações internas (conferir pelo Moment
+  por iteração, como na bomba);
+- passagem das pás a **300 Hz = 30 passos**; uma volta = 0,04 s = 360 passos;
+- rodar até o torque e a Δp ficarem **periódicos** (tipicamente 5 a 10 voltas a partir do MRF) e
+  tirar **médias por volta** das últimas 2 ou 3 voltas para comparar com o MRF e com o artigo;
+- se usarmos a Rotation de `Tools > Motions` já no MRF, os passos 2 e 3 viram só trocar a região
+  de "Stationary no frame da Rotation" para "Rotation no Laboratory".
