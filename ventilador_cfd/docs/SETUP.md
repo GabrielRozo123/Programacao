@@ -245,3 +245,24 @@ do impulsor ou do eixo.
 **Na máquina, sem equivalente no CFD:** TELA_ENTRADA (tela de proteção na boca do sino, em
 y = −571 a −560). Para a categoria B da ISO 5801, o ensaio é sem tela; se quiser incluí-la, como
 meio poroso ou salto de pressão.
+
+## 10. Visualização: Volume Rendering (tutorial Steckler Room)
+
+Passos do tutorial: (1) ajustar a field function e a unidade do escalar; (2) **Derived Parts >
+New > Resampled Volume** (Input Parts, Cell Size to Voxel Ratio, Minimum Voxel Size, Preview para
+ver a contagem de voxels; recomendado 1 a 10 milhões); (3) **Tools > Color Maps > New**, com
+pontos de cor em RGB; (4) na cena, esconder o escalar normal e ligar o **Resampled Volume Scalar**
+com Representation = Volume Mesh; (5) cópia do color map com **pontos de opacidade** para deixar
+transparente a faixa sem interesse.
+
+Plano para o ventilador (depois da solução):
+- escalar: **velocidade absoluta** (0 a ~70 m/s; u2 = 62,8 m/s); alternativas: pressão total,
+  vorticidade ou Q-criterion;
+- Input Parts: FLUIDO_ROTOR, FLUIDO_VOLUTA, FLUIDO_SAIDA e, se quiser o sino, só a parte do
+  plenum perto do bocal (o plenum inteiro tem 7,3 m³ de ar quase parado);
+- voxels: o volume sem o plenum é ~1,5 m³. Com voxel mínimo de 6 a 8 mm, fica entre 3 e 7
+  milhões, o que cabe na RTX 3050 (6 GB);
+- opacidade: zero abaixo de ~15 m/s (ar calmo transparente), subindo até ~0,8 nos jatos acima
+  de ~50 m/s (saída do rotor, lingueta, núcleo do duto). Cores parecidas em luminosidade, como
+  no tutorial, para a mudança ser visível;
+- o STEP da máquina entra como peça só de visualização, para o Path Tracing.
