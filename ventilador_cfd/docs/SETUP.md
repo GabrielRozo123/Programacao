@@ -395,3 +395,13 @@ Zooms da M1: prismas contínuos nas pás (inclusive no bordo de ataque) e na lin
 Valores esperados no projeto: dpt ≈ 2000 Pa, dps ≈ 1554 Pa, M_rotor ≈ −110 N·m (η ≈ 0,8).
 Critério de parada: Asymptotic Limit em dpt, M_rotor e eta_t, mais resíduos caindo; máximo de
 3000 iterações.
+
+**Lição (relatórios em interface):** com interface em boundary-mode, o STAR move as faces da
+boundary original (`INT_VOLUTA_SAIDA`) para a boundary de interface
+(`INT_VOLUTA_SAIDA [FLUIDO_SAIDA/FLUIDO_VOLUTA]`). A original fica vazia, e uma média ponderada
+pela vazão nela dá divisão por zero ("Non-finite value… Report: pt2"). **Relatórios em
+interfaces sempre na boundary com colchetes.** Corrigido em pt2 e ps2; dpt passou a ler
+~1555 Pa no início da rodada (rodada reiniciada).
+
+Primeiras iterações do MRF: resíduos caindo, M_rotor de −922 para −128 N·m em 19 iterações
+(sinal certo, sentido de giro confirmado), refluxo transitório no OUTLET.
