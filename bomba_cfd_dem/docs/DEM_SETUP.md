@@ -991,6 +991,21 @@ Limit Sources On, com o Cell Cluster de 4 mm mantido.
   Force** (mantendo Shear Lift e Drag Torque) e seguir até ~1,15 s. Critério: a taxa do
   `n_saiu` subir bem acima de ~6 grãos por passo.
 
+**E7 até 1,15 s: o Use Averaged Flow desestabilizou o acoplamento.**
+- o Spin Lift não pôde ser desmarcado sem reiniciar (só o Use Averaged Flow foi ligado, em 1,03 s);
+- H em janelas de 0,025 s: desvio padrão 1,9 a 2,7 m até 1,075 s, depois **3,5 → 6,2 → 5,3 m**,
+  com picos alternando de passo em passo entre **−9,5 e +17 m** a partir de ~1,10 s (~600
+  passos depois da mudança). É o mesmo padrão de oscilação do acoplamento antes do E6;
+- dentro de um passo (iterações internas em ~1,132 s), o H deriva sem convergir;
+- `n_saiu` = 19.856 em 1,146 s: a taxa subiu de ~57 mil/s para ~85 mil/s entre 1,10 e 1,14 s
+  e depois achatou. Um pouco da camada se soltou de uma vez, mas a saída continua muito
+  abaixo dos 1,9e6/s injetados;
+- leitura: com o fluxo médio do cluster, os grãos da camada passam a ver a água rápida de
+  fora da camada de prismas. O arrasto sobre eles salta, a fonte de quantidade de movimento
+  na água salta junto, e o acoplamento (URF 0,5) não aguenta;
+- **decisão:** desligar o Use Averaged Flow. Para o Spin Lift sem reiniciar, ver se o nó
+  Spin Lift Force aceita coeficiente Constante ou Field Function e zerar.
+
 ## 8. Caso de forma: partícula composite
 
 O caminho mais simples é o método **Part**:
