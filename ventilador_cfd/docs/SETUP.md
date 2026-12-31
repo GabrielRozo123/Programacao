@@ -438,3 +438,8 @@ dpt − dps = 592 Pa é maior que a dinâmica pela velocidade média (446 Pa): o
 Próximos passos: convergir o ponto de projeto pelos critérios; conferir y+; sensibilidade à
 posição do rotor (0°, 10°, 20°); curva com Q = 4, 5, 6, 7, 8 e 9 m³/s (ṁ = 4,816; 6,020; 7,224;
 8,428; 9,632; 10,836 kg/s); estudo de malha (M1c, M1cc) no ponto de projeto.
+
+**Decisão (31/12/2026):** sem estudo de malha. O objetivo é divulgação no LinkedIn, com
+credibilidade para o público da indústria. Ficam: convergência pelos monitores, y+ nas pás,
+checagem de Euler, a curva Δp × Q e η × Q e, depois, o transiente para imagens e vídeo. A
+sensibilidade à posição do rotor fica opcional (uma rodada extra, se houver tempo).
