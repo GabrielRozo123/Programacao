@@ -405,3 +405,23 @@ interfaces sempre na boundary com colchetes.** Corrigido em pt2 e ps2; dpt passo
 
 Primeiras iterações do MRF: resíduos caindo, M_rotor de −922 para −128 N·m em 19 iterações
 (sinal certo, sentido de giro confirmado), refluxo transitório no OUTLET.
+
+## 15. Primeiro MRF no ponto de projeto (M1, rodada reiniciada)
+
+Na iteração 338: **dpt = 1564 Pa**, **M_rotor = −87,2 N·m** (P_eixo = 13,7 kW), **eta_t = 0,799**.
+Resíduos: continuidade ~9e-3 (patamar desde ~290), momentos ~2e-3 a 4e-3, k ~7e-3. O refluxo no
+OUTLET sumiu. dpt estável em ±5 Pa nas últimas ~60 iterações; o torque ainda deriva ~0,015 N·m
+por iteração.
+
+Leitura:
+- a eficiência bate com o esperado (~0,8), mas a pressão total fica **~22% abaixo dos 2000 Pa** do
+  artigo, porque o rotor faz menos trabalho: torque de 87 N·m contra ~110 esperados;
+- Euler: cu2 = M/(ṁ·r2) = 25,9 m/s, ou seja, ρ·u2·cu2 ≈ 1960 Pa de trabalho ideal; com 1564 Pa, a
+  eficiência "hidráulica" fica ~0,80, coerente;
+- ângulo de saída das pás medido no STEP (linha média a meia altura, r 340 a 392 mm): β2 ≈ 25° a
+  32° em relação à tangente (a estimativa oscila por causa da espessura do aerofólio). Com
+  escorregamento de Wiesner (12 pás) e cm2 = 13,9 m/s: β2 = 25° dá cu2 ≈ 26 m/s (igual ao CFD) e
+  β2 = 32° dá ≈ 33 m/s. Hipótese principal: a geometria gerada tem β2 efetivo menor que o do
+  ventilador do artigo; não é necessariamente erro do CFD;
+- conferências pendentes: dps (deve dar ~1118 Pa se pt2 for mesmo a total), m_out = −8,428 kg/s,
+  convergência pelos critérios e sensibilidade à posição do rotor (frozen rotor).
