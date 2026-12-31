@@ -314,19 +314,19 @@ Mesher e Prism Layer Mesher.
 | Volume Growth Rate | Slow |
 | Prismas padrão (paredes paradas) | 6 camadas, 1ª 0,3 mm, total 4 mm (y+ ~30 a 100, lei de parede) |
 
-Controles por superfície:
+Controles por superfície (tabela final, M1):
 
-| Superfícies | Tamanho | Prismas |
-|---|---|---|
-| PA_01 a PA_12, ROTOR_BORDA | 2,5 mm (mín. 0,5) | 15 camadas, 1ª 0,03 mm, total 2,5 mm (y+ ~2 a 5) |
-| DISCO_FRONTAL, DISCO_TRASEIRO, CUBO | 4 mm | iguais às pás |
-| DISCO_*_COSTAS, EIXO_ROTOR, EIXO_VOLUTA | 6 mm | padrão |
-| LINGUETA | 2 mm | 15 camadas, 1ª 0,03 mm, total 2,5 mm |
-| BOCAL | 4 mm | padrão |
-| INT_ROTOR_VOLUTA | 6 mm | **desligados** |
-| INT_ENTRADA_VOLUTA, INT_VOLUTA_SAIDA | 8 mm | **desligados** |
-| INLET, PLENUM_LATERAL, PLENUM_FUNDO | 40 mm | INLET desligado; paredes do plenum com 2 camadas |
-| DUTO_SAIDA, OUTLET | 12 mm | OUTLET desligado |
+| Controle | Superfícies | Tamanho | Prismas (camadas / stretching / total) |
+|---|---|---|---|
+| `pas` | PA_01 a PA_12, ROTOR_BORDA, LINGUETA | 2,5 mm | 15 / 1,22 / 2,5 mm (1ª 0,029 mm) |
+| `discos` | DISCO_TRASEIRO, CUBO | 4 mm | 15 / 1,22 / 2,5 mm |
+| `folga` | DISCO_FRONTAL, BOCAL (voluta e plenum) | 4 mm (a proximidade refina a folga) | 8 / 1,3 / 1,0 mm (1ª 0,042 mm) |
+| `costas` | DISCO_FRONTAL_COSTAS, DISCO_TRASEIRO_COSTAS, EIXO_ROTOR, EIXO_VOLUTA | 6 mm | padrão |
+| `interfaces` | INT_ROTOR_VOLUTA, INT_ENTRADA_VOLUTA, INT_VOLUTA_SAIDA (os dois lados) | 6 mm | desligados |
+| `plenum` | INLET, PLENUM_LATERAL, PLENUM_FUNDO | 40 mm | desligados |
+| `duto` | DUTO_SAIDA | 12 mm | padrão |
+| `saida` | OUTLET | 12 mm | desligados |
+| (padrão) | VOLUTA_COSTADO, VOLUTA_PAREDE_FRONTAL, VOLUTA_PAREDE_TRASEIRA | 8 mm | 6 / 1,3 / 4 mm (1ª 0,31 mm) |
 
 **Prismas no STAR 2612:** os Prism Layer Controls pedem número de camadas, **Stretching** (razão
 entre camadas) e Total Thickness; a 1ª camada sai da conta t1 = T·(r − 1)/(rⁿ − 1).
