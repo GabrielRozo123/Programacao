@@ -1,0 +1,58 @@
+# Ventilador centrífugo com voluta: CFD no STAR-CCM+
+
+Projeto de geometria feito no Claude 3D Builds. Este documento guarda as especificações,
+as verificações e o passo a passo no STAR (versão 2612).
+
+## 1. Especificações
+
+**Geometria**
+- ventilador centrífugo com voluta (caixa espiral), simples aspiração;
+- rotor de **D2 = 800 mm**, **12 pás aerofólio curvadas para trás**;
+- dois STEP: a máquina completa e os domínios de fluido (ainda em revisão).
+
+**Fluido e operação**
+
+| Item | Valor | Origem |
+|---|---|---|
+| Fluido | ar a 20 °C, ρ = 1,204 kg/m³ | escolha do projeto |
+| Rotação | 1500 rpm (157,08 rad/s) | ponto do artigo |
+| Vazão | 7 m³/s (8,428 kg/s) | ponto do artigo |
+| Pressão | 2000 Pa, **pressão total do ventilador** | ponto do artigo |
+
+**Contorno:** entrada livre (ar vindo de um plenum, entrando pelo bocal) e saída para duto
+reto: instalação **categoria B da ISO 5801**.
+
+## 2. Verificações do ponto de projeto
+
+| Grandeza | Valor |
+|---|---|
+| Velocidade periférica u2 = ω·r2 | 62,83 m/s |
+| Mach na ponta | 0,183, então densidade constante |
+| Boca de saída 587 × 440 mm | A = 0,2583 m², Dh = 0,503 m |
+| Velocidade média na saída | 27,1 m/s |
+| Pressão dinâmica na saída | 442 Pa |
+| **Pressão estática do ventilador** | **~1558 Pa** (= 2000 − 442) |
+| Coeficiente de vazão φ = Q / (π/4·D2²·u2) | 0,222 |
+| Coeficiente de pressão ψ = 2Δpt / (ρ·u2²) | 0,842 |
+| Rotação específica ωs = ω·√Q / (Δpt/ρ)^0,75 | 1,60 |
+| Potência útil Q·Δpt | 14,0 kW |
+| Torque esperado (η ≈ 0,8) | ~111 N·m |
+| Reynolds u2·D2/ν | 3,3e6 (turbulento) |
+| Frequência de passagem das pás | 300 Hz |
+| Δt para 1° por passo | 1,1111e-4 s |
+
+φ ≈ 0,22 e ψ ≈ 0,84 estão na faixa típica de ventiladores centrífugos com pás aerofólio
+curvadas para trás, e ωs = 1,6 também. O ponto do artigo é coerente.
+
+**Cuidado na comparação:** 2000 Pa é a pressão **total** do ventilador (ISO 5801:
+p_f = p_t2 − p_t1). Com entrada livre, p_t1 = pressão do plenum. Comparar com a média
+mássica da pressão total na boca de saída menos a do plenum, nunca com a estática.
+
+## 3. Estratégia (a confirmar com os procedimentos)
+
+1. MRF permanente, em vários pontos de vazão, para a curva Δp × Q e a eficiência;
+2. malha deslizante no ponto de projeto, para pulsação, torque e vídeo;
+3. opcional: usar a curva numa Blower Interface, num modelo de sistema.
+
+Modelos simplificados do manual (Fan Interface, Blower Interface, Fan Momentum Source)
+precisam da curva conhecida e não modelam as pás; só entram na etapa 3.
