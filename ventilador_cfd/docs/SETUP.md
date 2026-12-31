@@ -82,3 +82,24 @@ p_sF × Q, com o tipo **Standard**.
 
 Lembretes do manual da Fan Interface: o lado 0 é a montante (se invertido, a vazão sai
 negativa), e as pressões devem ser lidas nas fronteiras da própria interface.
+
+## 5. Curva do ventilador no STAR (para a etapa 3)
+
+Do manual (Fan Interface Properties, Fan Curve Type, Table, Polynomial):
+- **Fan Curve Type:** Table (padrão) ou Polynomial (por intervalos, com coeficientes e expoentes
+  livres). Para a curva do MRF, usar **Table**, com os pontos Δp × Q que sairem das rodadas;
+- **Method (variável de entrada):** Local Velocity (padrão), Mass Average Velocity, **Volumetric
+  Flow Rate** ou Mass Flow Rate. Para nós, **Volumetric Flow Rate**: um único Δp por vazão, igual
+  à forma como a curva foi levantada. O Mass Average Velocity é o único não linearizado e o menos
+  robusto;
+- **Pressure Rise:** **Standard** (estática a jusante menos total a montante). Exigência do
+  manual: a curva **mais a pressão dinâmica** precisa ser decrescente com a vazão. Conferir isso
+  nos pontos do MRF, principalmente na região de baixa vazão, onde a curva de centrífugo pode ter
+  um trecho instável (subindo);
+- a tabela é interpolada linearmente e, **fora da faixa, usa o valor do extremo**. Levantar pontos
+  que cubram toda a faixa de uso do modelo de sistema;
+- **Data Rotation Rate × Operating Rotation Rate:** o STAR escala a curva pelas leis dos
+  ventiladores. Com a curva a 1500 rpm, dá para simular o sistema em outras rotações sem rodar
+  o MRF de novo (também há escala com a temperatura);
+- a curva também pode ser aplicada direto numa **Stagnation Inlet** ou **Pressure Outlet**, como
+  salto de pressão (sem swirl). Serve para um modelo de sistema bem simples, sem interface.
