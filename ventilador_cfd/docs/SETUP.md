@@ -56,3 +56,29 @@ mássica da pressão total na boca de saída menos a do plenum, nunca com a est�
 
 Modelos simplificados do manual (Fan Interface, Blower Interface, Fan Momentum Source)
 precisam da curva conhecida e não modelam as pás; só entram na etapa 3.
+
+## 4. Definições de pressão do manual (Fan Pressure Components, Fan Configurations)
+
+- **Pressão total do ventilador:** p_tF = p_t2 − p_t1;
+- **pressão dinâmica do ventilador:** p_dF = pressão dinâmica média na saída;
+- **pressão estática do ventilador:** p_sF = p_tF − p_dF.
+
+O nosso caso (plenum a montante, duto a jusante) é a configuração **Forcing Fan** do manual,
+a categoria B da ISO 5801. Nela, a dinâmica a montante é zero, e
+
+    p_sF = p_tF − p_d2 = p_s2 − p_t1 ≈ 2000 − 442 ≈ 1558 Pa
+
+Isso é exatamente a definição **Standard** da curva no STAR (estática a jusante menos total a
+montante). A outra opção, **Static to Static**, serve para o ventilador com dutos nos dois
+lados. Se a curva do MRF alimentar depois uma Blower Interface, ela deve ser exportada como
+p_sF × Q, com o tipo **Standard**.
+
+**Relatórios no CFD** (a definir os nomes):
+- p_t1: média mássica da pressão total na fronteira do plenum (ou na boca do bocal);
+- p_t2 e p_s2: média mássica da pressão total e média por área da estática na boca de saída
+  (flange, 587 × 440 mm);
+- p_tF = p_t2 − p_t1 e p_sF = p_s2 − p_t1;
+- eficiência total η = Q·p_tF / (M·ω) e estática η_s = Q·p_sF / (M·ω).
+
+Lembretes do manual da Fan Interface: o lado 0 é a montante (se invertido, a vazão sai
+negativa), e as pressões devem ser lidas nas fronteiras da própria interface.
