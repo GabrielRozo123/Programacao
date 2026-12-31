@@ -328,6 +328,18 @@ Controles por superfície:
 | INLET, PLENUM_LATERAL, PLENUM_FUNDO | 40 mm | INLET desligado; paredes do plenum com 2 camadas |
 | DUTO_SAIDA, OUTLET | 12 mm | OUTLET desligado |
 
+**Prismas no STAR 2612:** os Prism Layer Controls pedem número de camadas, **Stretching** (razão
+entre camadas) e Total Thickness; a 1ª camada sai da conta t1 = T·(r − 1)/(rⁿ − 1).
+
+| Conjunto | Camadas | Stretching | Total | 1ª camada | Última |
+|---|---|---|---|---|---|
+| Padrão (paredes paradas) | 6 | 1,3 | 4 mm | 0,31 mm | 1,16 mm |
+| Pás, ROTOR_BORDA, LINGUETA, discos internos, cubo | 15 | 1,22 | 2,5 mm | 0,029 mm | 0,47 mm |
+| Folga de 4 mm: BOCAL e DISCO_FRONTAL (lábio) | 8 | 1,3 | 1,0 mm | 0,042 mm | 0,26 mm |
+
+Na folga, cada lado tem só 2 mm até a interface, por isso o total de 1 mm. Gap Fill Percentage
+(25%) e Minimum Thickness Percentage (10%) ficam no padrão.
+
 Controles de volume (formas): cilindro em volta do rotor e da lingueta com 6 mm, se o crescimento
 a partir das superfícies não bastar. Estimativa inicial: 6 a 10 milhões de células.
 
