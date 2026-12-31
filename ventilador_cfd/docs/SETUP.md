@@ -103,3 +103,10 @@ Do manual (Fan Interface Properties, Fan Curve Type, Table, Polynomial):
   o MRF de novo (também há escala com a temperatura);
 - a curva também pode ser aplicada direto numa **Stagnation Inlet** ou **Pressure Outlet**, como
   salto de pressão (sem swirl). Serve para um modelo de sistema bem simples, sem interface.
+
+**Decisão sobre a Blower Interface:** não entra no estudo principal. Com as pás modeladas
+(MRF e malha deslizante), ela não é necessária. Fica como etapa 3 opcional, só se quisermos
+mostrar a curva do MRF usada num modelo de sistema. Notas dos últimos PDFs, para esse caso:
+swirl na saída só para impeller (no centrífugo, não); Fan Verbosity On imprime o ponto de
+operação a cada iteração; escala por temperatura com Data Temperature; orientação manual
+(Reverse Contacts) quando a interface fica dentro da mesma região.
