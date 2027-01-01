@@ -23,7 +23,7 @@ Esse modo mostra toda a configuração sem consumir licença, mas o servidor de 
    | `Continua > Physics 1 > Reference Values` | `Gravity` na direção y, como `[0.0, -9.81, 0.0]`, e `Reference Density` diferente de 868 kg/m³ |
    | `Regions > Canal > Boundaries > Outlet`, com `Physics Conditions` aberto | tipo `Pressure Outlet` |
 
-   Com `Constant Density`, o programa usa a densidade do próprio fluido como referência, e o efeito não existe.
+   Se `Gravity` não aparecer em `Reference Values`, o modelo está desligado. Com `Constant Density`, o programa usa a densidade do próprio fluido como referência, e o efeito não existe. No terceiro print, as opções de refluxo (`Extrapolated` ou `Boundary-Normal`) dizem com qual coluna do cálculo comparar.
 
 5. Comparar:
    - Tudo bate: a causa está confirmada. O tamanho do efeito se mede na 0B.
@@ -86,11 +86,16 @@ Criar a região nova com `Assign Parts to Regions`, um contorno para cada superf
 
 Usar `Directed Mesh` no lugar de Trimmer com prismas. O domínio é um bloco reto, a malha fica toda de hexaedros, o canto de 90° não precisa de tratamento especial e as três malhas do estudo de convergência saem da mesma receita.
 
-- Superfície de origem: `Inlet`. Superfície de destino: `Outlet`.
-- `Patch Mesh` na origem: o mesmo número de divisões em y e em z, com espaçamento concentrado do lado da parede.
-- `Volume Distribution`: divisões uniformes em x.
-- Desligar a suavização da malha de destino, que vem ligada. O manual a dispensa em cubos e cilindros, e sem ela a saída repete o espaçamento da entrada.
-- Se a geometria mudar depois, revisar a operação, que pode ficar inválida.
+1. Em `Geometry > Operations`, criar a operação `Directed Mesh` com a peça em `Input Parts`.
+2. Em `Source Surfaces`, escolher `Inlet`. Em `Target Surfaces`, escolher `Outlet`. As duas precisam estar definidas antes do passo 3.
+3. Botão direito em `Directed Mesh > Edit`. No painel, botão direito em `Source Meshes > New Source Mesh > Patch Mesh` e escolher a peça.
+4. Em `Mode: Patch Topology`, formar um único patch com os quatro cantos do `Inlet`. As quatro curvas precisam ficar verdes. Vermelho ou amarelo indica patch incompleto.
+5. Passar para o outro modo do painel, o da malha. Colocar o mesmo número de divisões em y e em z, com a primeira célula do lado da parede, conforme a tabela.
+6. Em `Mesh Distributions`, criar a distribuição ao longo do canal. `Size Specification`: `Number of Layers`, com as divisões em x da tabela. `Stretching Method`: `Constant`.
+7. Em `Connected Parts`, no nó com o nome da peça, desativar `Target Surface Mesh Smoothing`. O manual dispensa a suavização em cubos e cilindros, e sem ela a saída repete o espaçamento da entrada.
+8. Botão direito em `Directed Mesh > Execute`.
+
+Se a geometria mudar depois, revisar a operação, que pode ficar inválida.
 
 | Malha | Divisões em y e z | Primeira célula na parede | Divisões em x | Células |
 |---|---:|---:|---:|---:|

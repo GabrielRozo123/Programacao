@@ -17,7 +17,7 @@ O modelo de gravidade está ativo, na direção -y, e a densidade de referência
 
 ## Teste fora do STAR-CCM+
 
-`scripts/recirculacao_saida.py` resolve o escoamento e a espécie em 2D, sem ajustar nenhum parâmetro. A direção do fluido que volta não está registrada, por isso há duas colunas.
+`scripts/recirculacao_saida.py` resolve o escoamento e a espécie em 2D, sem ajustar nenhum parâmetro. A direção do fluido que volta não está registrada, por isso há duas colunas: refluxo normal é a opção `Boundary-Normal` do programa, e refluxo extrapolado é a `Extrapolated`.
 
 | Grandeza | STAR-CCM+ | sem gravidade | gravidade, refluxo normal | gravidade, refluxo extrapolado |
 |---|---:|---:|---:|---:|
@@ -49,16 +49,19 @@ O termo convectivo registrado, 4,17e-10 kg/s, usou a parábola analítica no lug
 
 O regime continua misto, e a conclusão sobre a limitação geométrica não muda.
 
-## O que o manual confirma até aqui
+## O que o manual confirma
 
 Páginas do manual instalado, versão 21.02.007, listadas em `starccm_documentacao.md`.
 
-- Com gravidade, o programa separa a pressão estática da piezométrica. As duas só são iguais na altitude de referência.
-- O programa não impede que o fluido entre pelo contorno `Pressure Outlet`.
+- Com gravidade, a pressão informada na saída é a piezométrica. Ela e a estática só são iguais na altitude de referência.
+- A densidade de referência é exigida quando a densidade do fluido é variável, e a pressão dos contornos precisa ser coerente com ela.
+- O programa não impede que o fluido entre pelo contorno `Pressure Outlet`. Nesse caso ele aplica a direção escolhida e, na opção `Environmental`, desconta da pressão a parcela dinâmica. São as regras usadas em `scripts/recirculacao_saida.py`.
 
-Falta a página `Gravity Model Reference`, que define a densidade de referência.
+O mecanismo está de acordo com o manual. Falta saber se ele ocorre no nosso arquivo, e três itens decidem:
 
-O modelo de densidade também decide. Segundo a fonte abaixo, o valor padrão de 1,0 kg/m³ vale para densidade variável. Com o modelo `Constant Density`, o programa usa a densidade do próprio fluido e a hipótese cai. O procedimento da Fase 3 registra 868 kg/m³ constantes na mistura, mas não registra o modelo escolhido.
+1. Se `Gravity` está ligado e em que direção.
+2. Qual é o modelo de densidade. O manual só exige a densidade de referência quando a densidade é variável. Segundo a fonte abaixo, com o modelo `Constant Density` o programa usa a densidade do próprio fluido, e a hipótese cai. O procedimento da Fase 3 registra 868 kg/m³ constantes na mistura, mas não registra o modelo escolhido.
+3. Qual é a densidade de referência. O valor padrão de 1,0 kg/m³ vem só da fonte abaixo.
 
 ## Como conferir e corrigir
 

@@ -19,36 +19,28 @@ Cada página é um arquivo `GUID-....html` dessa pasta. Os PDFs são da Siemens 
 | Outlet | `GUID-C55C08A2-0FC1-4B31-A612-185B0EF8E319` | Supõe saída sem refluxo e extrapola os valores da célula vizinha. Pede escoamento desenvolvido. Com refluxo, o resultado pode perder exatidão. |
 | Directed Meshing | `GUID-F690A30D-1F4A-4893-8CE2-AFA1F81A9C4D` | Exige três superfícies ou mais na peça e a peça atribuída a uma região antes de executar. Malha por `Patch` só com uma origem e um destino. A suavização da malha de destino vem ligada e é dispensável em cubos e cilindros. |
 | Preparing CAD Parts for Directed Meshing | `GUID-87342EB3-96AD-4EA5-9938-B47A3D2B2947` | A seção precisa ser regular ao longo da peça. As faces podem ser separadas por `Split by Angle`. Mudar a geometria depois pode invalidar a operação. |
+| Gravity Model Reference | `GUID-C080F5C5-E5F8-404F-A660-F0F91720BF24` | Ligar a gravidade cria três valores de referência: `Gravity`, `Reference Altitude` e `Reference Density`. A densidade de referência é exigida quando a densidade do fluido é variável. A pressão informada nos contornos precisa ser coerente com os três. A página não traz o valor padrão. |
+| Pressure Outlet, teoria | `GUID-B52EEA73-AA46-4E60-9F85-4779E3C7397D` | Com gravidade, a pressão informada é a piezométrica. No refluxo, a direção pode ser `Extrapolated` ou `Boundary-Normal`, e na opção `Environmental` a pressão perde a parcela dinâmica, calculada com a velocidade normal à face (Equações 685 a 693). |
+| Creating a Source Mesh Using Patches | `GUID-E128A751-D8F1-4132-A714-321B157D862D` | Passos do painel. As superfícies de origem e destino são definidas antes. As curvas do patch precisam ficar verdes. |
+| Directed Meshing Reference | `GUID-25E4CBF8-DBC8-4D22-8045-663ED7E211E1` | Nomes dos campos usados na Etapa 3 do roteiro da Fase 4. |
 
-## Páginas que faltam, em ordem de utilidade
+## Páginas que faltam, sem pressa
 
-1. `Gravity Model Reference`: como a densidade de referência entra na pressão.
-
-   ```
-   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-C080F5C5-E5F8-404F-A660-F0F91720BF24.html
-   ```
-
-2. `Pressure Outlet`, a página de teoria: como o programa trata o fluido que volta.
+1. `Gravity`, a página de teoria: equações 749 a 751, para citar no texto se a hipótese for confirmada.
 
    ```
-   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-B52EEA73-AA46-4E60-9F85-4779E3C7397D.html
+   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-D55CCD77-E722-49FC-A7FD-0BE83B3239D2.html
    ```
 
-3. `Creating a Source Mesh Using Patches`: divisões e espaçamento da malha na entrada do canal.
+2. `Defining the quadrilateral mesh`: onde se informam as divisões e o espaçamento dentro do patch. Só será usada no canal quadrado.
 
    ```
-   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-E128A751-D8F1-4132-A714-321B157D862D.html
+   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-685835FB-5F61-4012-90D4-62446AC21F5A.html
    ```
 
-4. `Directed Meshing Properties`: divisões ao longo do canal e a opção que desliga a suavização no destino.
+3. Em `Theory`, transporte de espécies e solver segregado: citar no texto as equações e o esquema de discretização. Podem esperar a revisão do Capítulo 2.
 
-   ```
-   file:///C:/Program Files/Siemens/21.02.007-R8/STAR-CCM+21.02.007-R8/doc/en/online/STARCCMP/GUID-25E4CBF8-DBC8-4D22-8045-663ED7E211E1.html
-   ```
-
-5. Em `Theory`, transporte de espécies e solver segregado: citar no texto as equações e o esquema de discretização. Podem esperar a revisão do Capítulo 2.
-
-Os endereços 2, 3 e 4 foram tirados dos links das páginas já lidas. O 1 veio de busca na internet. Se algum não abrir, procurar pelo título no manual.
+Os endereços 1 e 2 foram tirados dos links das páginas já lidas.
 
 ## Consultar uma simulação sem licença
 
