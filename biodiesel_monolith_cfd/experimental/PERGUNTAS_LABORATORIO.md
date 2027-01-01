@@ -10,7 +10,7 @@ Em ordem de efeito sobre o modelo.
 
 4. **Retirar amostras ao longo do tempo.** Cinco tempos ou mais, com conversão abaixo de 80%. O rendimento final compara os preparos, mas não fornece constante cinética.
 
-5. **Pesar cada peça três vezes:** crua, seca após impregnar e calcinada. Anotar comprimento, número de canais, número de impregnações e qual nitrato foi usado (anidro ou tetra-hidratado).
+5. **Pesar cada peça três vezes:** crua, seca após impregnar e calcinada. Anotar comprimento, número de canais, número de impregnações e qual nitrato foi usado (anidro ou tetra-hidratado). Anotar também se a peça foi mergulhada inteira: o lado de fora representa 39% da área e fica ativo se tiver sido molhado.
 
 6. **Na microscopia, medir no meio dos lados e nos cantos do canal,** ao menos dez pontos por amostra, e registrar se o óxido forma camada sobre a parede ou penetra na cerâmica.
 
