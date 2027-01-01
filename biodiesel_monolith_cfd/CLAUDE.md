@@ -21,6 +21,8 @@ O repositório é público. Gravações, transcrições, medidas do laboratório
 
 ## Estado em janeiro de 2027
 
+- Decisão do Gabriel em 01/01/2027: esperar os dados experimentais e então fazer de uma vez o canal real, o etanol e a carga de CaO medida. A licença do STAR-CCM+ está em renovação.
+- Qualificação prevista para março de 2027, segundo o orientador. Antes de o texto ir para a banca, conferir a gravidade (Etapas 0 e 1 do roteiro). Se a licença não voltar a tempo, reescrever os trechos da parte B das propostas com o cálculo de `scripts/recirculacao_saida.py`, declarado como hipótese.
 - A qualificação revisada pelo Gabriel foi enviada ao orientador em 02/12/2026. Mudanças no texto entram na próxima versão e estão em `escrita/propostas/`.
 - Último arquivo do STAR-CCM+: `Fase3_CaO_4a1.sim` (corrida C, 27/11/2026). Pela data, o `Fase3_escoamento_convergido.sim`, de 14/11, deve trazer a corrida B (confirmar ao abrir). Próximo roteiro: `docs/starccm_fase4_canal_quadrado_procedimento.md`.
 - Hipótese a conferir antes de qualquer corrida nova: gravidade ativa causando recirculação na saída (`docs/recirculacao_na_saida.md`). A verificação hidrodinâmica, o balanço global e a tabela de relatórios do Capítulo 3 dependem dela e não devem ser reescritos antes.

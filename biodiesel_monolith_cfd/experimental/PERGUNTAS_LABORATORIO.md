@@ -1,4 +1,4 @@
-# O que combinar com o laboratório antes de janeiro
+# O que combinar com o laboratório antes dos ensaios
 
 Em ordem de efeito sobre o modelo.
 
