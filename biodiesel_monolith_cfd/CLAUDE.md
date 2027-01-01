@@ -21,6 +21,8 @@ O repositório é público. Gravações, transcrições, medidas do laboratório
 
 ## Estado em janeiro de 2027
 
+- A qualificação revisada pelo Gabriel foi enviada ao orientador em 02/12/2026. Mudanças no texto entram na próxima versão e estão em `escrita/propostas/`.
+- Último arquivo do STAR-CCM+: `Fase3_CaO_4a1.sim` (corrida C, 27/11/2026). O `Fase3_escoamento_convergido.sim`, de 14/11, traz a corrida B. Próximo roteiro: `docs/starccm_fase4_canal_quadrado_procedimento.md`.
 - Rota definida: etanol, 60 a 70 °C. Os resultados do Capítulo 3 são com metanol e servem de verificação do método.
 - Peças reais: canal quadrado de 0,55 mm, 29,15 mm de comprimento, quatro paredes ativas, empacotamento aleatório.
 - A carga de CaO ainda não está medida. Ver `experimental/PERGUNTAS_LABORATORIO.md`.

@@ -59,6 +59,12 @@ def grupo(linhas, *chaves):
     for r in linhas: g.setdefault(tuple(r.get(c) for c in chaves), []).append(r)
     return g
 
+def area_peca(a, t, l, n, externas=True):
+    """Área recoberta em m2. A peça inteira é mergulhada na solução, então as faces laterais externas também contam."""
+    A = 4 * a * l * n
+    if externas and t: A += 4 * (math.sqrt(n) * a + (math.sqrt(n) + 1) * t) * l
+    return A * 1e-6
+
 def pesagem(L, probl):
     out = {}
     for (conc,), R in grupo(L, "concentracao").items():
@@ -67,7 +73,7 @@ def pesagem(L, probl):
             a, l, n = r["abertura_mm"], r["comprimento_mm"], r["n_canais"]
             crua, seca, calc = r["m_crua_g"], r["m_seca_g"], r["m_calcinada_g"]
             if None in (a, l, n, crua): probl.append(("ERRO", f"pesagem {r['peca']}: falta massa crua, abertura, comprimento ou número de canais")); continue
-            A = 4 * a * l * n * 1e-6
+            A = area_peca(a, r.get("parede_mm"), l, n, (r.get("faces_externas") or "sim").lower() != "nao")
             if calc is not None:
                 if calc <= crua: probl.append(("ERRO", f"pesagem {r['peca']}: massa calcinada menor ou igual à crua")); continue
                 if seca is not None and calc > seca: probl.append(("ERRO", f"pesagem {r['peca']}: a calcinação não pode aumentar a massa")); continue
@@ -154,7 +160,7 @@ def parametros(conc, W, D, B, probl):
 
 def processar(dados):
     P = []
-    N = {"peca", "concentracao", "sal", "observacao", "local", "ensaio", "forma", "metodo"}
+    N = {"peca", "concentracao", "faces_externas", "sal", "observacao", "local", "ensaio", "forma", "metodo"}
     def L(nome, cols): return ler(dados, nome, set(cols.split()) - N, P)
     W = pesagem(L("pesagem.csv", "abertura_mm parede_mm comprimento_mm n_canais m_crua_g m_seca_g m_calcinada_g n_impregnacoes"), P)
     D = microscopia(L("microscopia.csv", "espessura_um"), P)
