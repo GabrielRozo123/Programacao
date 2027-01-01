@@ -1,0 +1,5 @@
+# O repositório é público. Medidas do laboratório e gravações ficam fora dele
+# até que o Gabriel o torne privado ou autorize a publicação.
+dados/*
+!dados/LEIAME.txt
+saida/

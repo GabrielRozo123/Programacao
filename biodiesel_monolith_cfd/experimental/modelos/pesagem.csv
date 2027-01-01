@@ -1,0 +1,4 @@
+# Uma linha por peça. Massas em gramas. Deixe vazio o que não foi medido.
+# concentracao: gramas de nitrato de cálcio por 50 mL. sal: anidro ou tetrahidratado.
+# m_seca_g: após impregnar e secar. m_calcinada_g: após calcinar. As três massas são necessárias.
+peca;concentracao;sal;n_impregnacoes;abertura_mm;parede_mm;comprimento_mm;n_canais;m_crua_g;m_seca_g;m_calcinada_g;observacao
