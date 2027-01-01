@@ -251,6 +251,38 @@ Capítulo~\ref{cap:resultados} mostra
 
 Conferir também a data na folha de rosto, hoje "Dezembro de 2026".
 
+## A8. Versão do STAR-CCM+
+
+Arquivo: `referencias.bib`
+Motivo: a referência cita o manual da versão 2406, que é a 19.04. O manual instalado é o da 21.02.007-R8, que pela numeração da Siemens corresponde à 2602. Antes de trocar, confirmar com o botão `Query` qual versão gravou a simulação e se ela é de precisão dupla (Etapa 0A do roteiro da Fase 4).
+
+LOCALIZAR
+```latex
+  title        = {Simcenter {STAR-CCM+} User Guide, vers\~{a}o 2406},
+  organization = {Siemens},
+  year         = {2024}
+```
+SUBSTITUIR
+```latex
+  title        = {Simcenter {STAR-CCM+} User Guide, vers\~{a}o 2602},
+  organization = {Siemens},
+  year         = {2026}
+```
+
+Arquivo: `tex/cap2_modelagem.tex`
+Motivo: o texto não informa a versão nem a precisão numérica, e quem quiser repetir o cálculo precisa das duas. O sufixo R8 indica precisão dupla.
+
+LOCALIZAR
+```latex
+simulações foram conduzidas no código comercial Simcenter STAR-CCM+
+\parencite{StarCCMUserGuide}.
+```
+SUBSTITUIR
+```latex
+simulações foram conduzidas no código comercial Simcenter STAR-CCM+, versão 2602
+(21.02.007), em precisão dupla \parencite{StarCCMUserGuide}.
+```
+
 # Parte B. Esperar a conferência no STAR-CCM+
 
 Os dados indicam que o fluido volta pela saída do canal, por causa da gravidade. A análise está em `docs/recirculacao_na_saida.md` e a conferência, no roteiro da Fase 4. As explicações abaixo entraram no texto por sugestão minha e precisam ser refeitas com a corrida corrigida.

@@ -29,6 +29,8 @@ O repositório é público. Gravações, transcrições, medidas do laboratório
 - Plano do ano em `docs/plano_2027.pdf`. Guia dos alunos em `experimental/guia/`. O Gabriel vai enviar guia e planilha ao orientador em 04/01/2027. Onde o laboratório faz diferente, vale o procedimento do laboratório: ajustar guia, planilha e processador.
 - Com etanol, a literatura indica CaO de 15 a 45 vezes mais lento que a constante do Capítulo 3, o que levaria o canal real ao regime limitado pela reação. É estimativa, e a batelada do laboratório decide. Ver `literatura_sync/ETANOLISE_CaO.md`.
 - Hipótese a conferir antes de qualquer corrida nova: gravidade ativa causando recirculação na saída (`docs/recirculacao_na_saida.md`). A verificação hidrodinâmica, o balanço global e a tabela de relatórios do Capítulo 3 dependem dela e não devem ser reescritos antes.
+- A causa pode ser conferida sem licença, em modo somente leitura (Etapa 0A do roteiro da Fase 4). O Gabriel ainda não tentou.
+- STAR-CCM+ instalado: 21.02.007-R8, precisão dupla. O manual abre no navegador sem licença. Páginas lidas e páginas a pedir em `docs/starccm_documentacao.md`. Os PDFs da Siemens não entram no repositório.
 - Rota definida: etanol, 60 a 70 °C. Os resultados do Capítulo 3 são com metanol e servem de verificação do método.
 - Peças reais: canal quadrado de 0,55 mm, 29,15 mm de comprimento, quatro paredes ativas, empacotamento aleatório.
 - A carga de CaO ainda não está medida. Decisões pendentes com o orientador em `experimental/PERGUNTAS_LABORATORIO.md`.

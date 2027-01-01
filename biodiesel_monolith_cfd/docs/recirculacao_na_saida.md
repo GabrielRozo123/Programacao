@@ -49,9 +49,20 @@ O termo convectivo registrado, 4,17e-10 kg/s, usou a parábola analítica no lug
 
 O regime continua misto, e a conclusão sobre a limitação geométrica não muda.
 
+## O que o manual confirma até aqui
+
+Páginas do manual instalado, versão 21.02.007, listadas em `starccm_documentacao.md`.
+
+- Com gravidade, o programa separa a pressão estática da piezométrica. As duas só são iguais na altitude de referência.
+- O programa não impede que o fluido entre pelo contorno `Pressure Outlet`.
+
+Falta a página `Gravity Model Reference`, que define a densidade de referência.
+
+O modelo de densidade também decide. Segundo a fonte abaixo, o valor padrão de 1,0 kg/m³ vale para densidade variável. Com o modelo `Constant Density`, o programa usa a densidade do próprio fluido e a hipótese cai. O procedimento da Fase 3 registra 868 kg/m³ constantes na mistura, mas não registra o modelo escolhido.
+
 ## Como conferir e corrigir
 
-Etapas 0 e 1 de `starccm_fase4_canal_quadrado_procedimento.md`.
+A causa pode ser conferida sem licença, em modo somente leitura: Etapa 0A de `starccm_fase4_canal_quadrado_procedimento.md`. O tamanho do efeito e a correção estão nas Etapas 0B e 1.
 
 ## Fonte
 

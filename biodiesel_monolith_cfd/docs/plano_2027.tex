@@ -10,8 +10,8 @@
 \toprule
 & \textbf{Laboratório} & \textbf{STAR-CCM+} & \textbf{Texto} \\
 \midrule
-Janeiro & Pesagem das três concentrações e da peça pura. Análise de composição & Licença em renovação. Salvar as páginas da documentação & Entra a parte A das correções \\ \addlinespace
-Fevereiro & Bateladas e microscopia. Preparo das peças do reator contínuo & Com a licença, conferir a gravidade e refazer a corrida C & Entra a parte B, já com o valor conferido \\ \addlinespace
+Janeiro & Pesagem das três concentrações e da peça pura. Análise de composição & Licença em renovação. Conferir a gravidade em modo somente leitura & Entra a parte A das correções \\ \addlinespace
+Fevereiro & Bateladas e microscopia. Preparo das peças do reator contínuo & Com a licença, medir o refluxo e refazer a corrida C & Entra a parte B, já com o valor conferido \\ \addlinespace
 Março & Reator contínuo, até o começo de abril & Sem corrida nova & Exame de qualificação \\ \addlinespace
 Abril e maio & Bancada com a disciplina de graduação. Ainda cabem bateladas no rotaevaporador & Canal quadrado, e depois etanol com a carga de CaO medida & Capítulo de resultados experimentais \\ \addlinespace
 Junho e julho & Janela de reserva para o contínuo & Uma simulação por vazão do laboratório & Comparação entre modelo e experimento \\ \addlinespace
@@ -26,9 +26,15 @@ Junho e julho & Janela de reserva para o contínuo & Uma simulação por vazão 
 \item Encaminhar aos dois o recado que ele devolve, com o que corrigir e o que medir em seguida.
 \end{enumerate}
 \vspace{3pt}
+\pergunta{Em janeiro, sem licença}
+\begin{enumerate}
+\item Abrir \texttt{Fase3\_CaO\_4a1.sim} em modo somente leitura e fazer a Etapa 0A do roteiro da Fase 4. São três prints.
+\item Salvar em PDF as páginas do manual listadas adiante.
+\end{enumerate}
+\vspace{3pt}
 \pergunta{Quando a licença voltar}
 \begin{enumerate}
-\item Abrir \texttt{Fase3\_CaO\_4a1.sim} e seguir as Etapas 0 e 1 do roteiro da Fase 4. São quatro leituras e uma corrida curta.
+\item Abrir \texttt{Fase3\_CaO\_4a1.sim} e seguir as Etapas 0B e 1 do roteiro da Fase 4. São três leituras e uma corrida curta.
 \item Nessa corrida, gravar uma macro pelo menu Macro, opção Start Recording. O arquivo \texttt{.java} que ela gera permite escrever as corridas seguintes prontas para executar.
 \item Guardar cada arquivo \texttt{.sim} com nome novo. Nunca salvar por cima do anterior.
 \end{enumerate}
@@ -49,8 +55,8 @@ Densidade e viscosidade da mistura & propriedades do fluido & mudam a perda de c
 \end{tabularx}}
 
 \newpage
-\secao{Páginas da documentação para salvar em PDF}{portal do Simcenter STAR-CCM+}
-O ícone da impressora, no alto de cada página, gera o PDF. Em ordem de utilidade:
+\secao{Páginas do manual para salvar em PDF}{manual instalado no computador, abre sem licença}
+Já foram lidas: Setting Reference Values, Pressure Outlet, Outlet, Directed Meshing e Preparing CAD Parts for Directed Meshing. Faltam, em ordem de utilidade:
 
 \vspace{2pt}
 {\small
@@ -58,15 +64,16 @@ O ícone da impressora, no alto de cada página, gera o PDF. Em ordem de utilida
 \toprule
 & \textbf{O que buscar} & \textbf{Para quê} \\
 \midrule
-1 & Reference Values, com Gravity e Reference Density & saber que densidade o programa usa na pressão da saída \\
-2 & Pressure Outlet & saber o que ele faz com o líquido que volta pela saída \\
-3 & Directed Mesh, em Tutorials, Mesh & fazer a malha do canal quadrado \\
-4 & Species and Passive Scalars, em Theory & citar no texto a equação de transporte das espécies \\
-5 & Numerical Flow Solution, em Theory & citar o esquema de discretização, pergunta comum em banca \\
+1 & Gravity Model Reference & saber que densidade o programa usa na pressão da saída \\
+2 & Pressure Outlet, a página de teoria & saber o que ele faz com o líquido que volta pela saída \\
+3 & Creating a Source Mesh Using Patches & definir as divisões da malha na entrada do canal \\
+4 & Directed Meshing Properties & definir as divisões ao longo do canal \\
+5 & Transporte de espécies, em Theory & citar no texto a equação de transporte \\
+6 & Solver segregado, em Theory & citar o esquema de discretização, pergunta comum em banca \\
 \bottomrule
 \end{tabularx}}
 
-As duas primeiras podem confirmar ou descartar a hipótese da gravidade antes de a licença voltar.
+Os endereços completos estão em \texttt{docs/starccm\_documentacao.md}. As duas primeiras, com os três prints da Etapa 0A, resolvem a dúvida da gravidade antes de a licença voltar.
 
 \secao{Pontos para decidir com o Prof. Suppino}{}
 Com etanol, o CaO deve reagir de 15 a 45 vezes mais devagar do que indica a constante de Melo (2023), usada no Capítulo 3. A faixa foi estimada a partir de rendimentos finais a 70\grau{} publicados por Watcharathamrongkul et al. (2010), Guebara (2021) e Đokić-Stojanović et al. (2019). A batelada de fevereiro vai confirmar ou corrigir esse valor. Até lá, três pontos pedem atenção.
@@ -102,6 +109,7 @@ O contínuo não cabe até abril & A batelada já alimenta o modelo. A comparaç
 \texttt{experimental/processar.py} & lê a planilha, escreve o recado e calcula as entradas do modelo \\
 \texttt{docs/starccm\_fase4\_canal\_quadrado\_procedimento.md} & roteiro do STAR-CCM+, das Etapas 0 a 6 \\
 \texttt{docs/recirculacao\_na\_saida.md} & a hipótese da gravidade e os números que a sustentam \\
+\texttt{docs/starccm\_documentacao.md} & anotações do manual e endereços das páginas que faltam \\
 \texttt{escrita/propostas/2027-01-01\_correcoes.md} & correções do texto, partes A e B \\
 \bottomrule
 \end{tabularx}}

@@ -8,6 +8,29 @@ Muda-se uma coisa por vez. Primeiro a correção da saída, depois a geometria, 
 
 Os dados da Fase 3 indicam que o fluido volta pela saída, por causa da gravidade. Ver `recirculacao_na_saida.md`.
 
+### 0A. Sem licença, em modo somente leitura
+
+Esse modo mostra toda a configuração sem consumir licença, mas o servidor de licença ainda precisa responder na abertura. Nada pode ser alterado nem salvo.
+
+1. `File > Load`. No campo `File`, escolher `Fase3_CaO_4a1.sim` com `Browse`.
+2. Clicar em `Query` e anotar o que aparece em `File Info`. Ali está a versão que gravou o arquivo.
+3. Em `License`, escolher `Read-Only Mode` e clicar em `OK`. Se a janela `Output` mostrar `Asked for 1 license of ccmpsuite`, repetir com ` -power` no fim do campo `Command`.
+4. Abrir os três nós abaixo e tirar um print de cada um:
+
+   | Onde | O que a hipótese prevê |
+   |---|---|
+   | `Continua > Physics 1 > Models`, lista inteira | `Gravity` aparece e `Constant Density` não aparece |
+   | `Continua > Physics 1 > Reference Values` | `Gravity` na direção y, como `[0.0, -9.81, 0.0]`, e `Reference Density` diferente de 868 kg/m³ |
+   | `Regions > Canal > Boundaries > Outlet`, com `Physics Conditions` aberto | tipo `Pressure Outlet` |
+
+   Com `Constant Density`, o programa usa a densidade do próprio fluido como referência, e o efeito não existe.
+
+5. Comparar:
+   - Tudo bate: a causa está confirmada. O tamanho do efeito se mede na 0B.
+   - Alguma linha não bate: a hipótese está errada nessa forma. Parar e me mandar os prints.
+
+### 0B. Com licença
+
 1. Abrir `Fase3_CaO_4a1.sim`. Não rodar e não inicializar.
 2. Ler dois relatórios, que identificam a corrida C:
 
@@ -19,7 +42,7 @@ Os dados da Fase 3 indicam que o fluido volta pela saída, por causa da gravidad
 3. Criar o relatório `Minimum` de `Velocity[i]` em `Canal: Outlet` e executar.
    - Valor negativo, da ordem de -20 a -30 mm/s: há recirculação. Seguir.
    - Zero ou positivo: a hipótese está errada. Parar aqui e me mandar o número.
-4. Em `Continua > Physics 1 > Models`, ver se `Gravity` aparece. Em `Reference Values`, anotar `Gravity` e `Reference Density`.
+4. Se a 0A não foi feita, abrir agora os três nós dela e comparar.
 
 ## Etapa 1. Corrigir a corrida C
 
@@ -28,7 +51,7 @@ São cerca de 30 s de marcha, porque só os últimos 2 mm do canal mudam.
 1. `File > Save As`: `Fase3_CaO_4a1_sem_gravidade.sim`.
 2. Botão direito em `Physics 1 > Select Models` e desmarcar `Gravity`.
 3. Descongelar o escoamento (`Freeze Flow` desmarcado) e congelar as espécies (`Solver Frozen` marcado). Rodar até a pressão estabilizar.
-4. Conferir: a menor velocidade na saída não é negativa, e a diferença de pressão total fica perto de 5,3 Pa.
+4. Conferir: a menor velocidade na saída não é negativa, e a diferença de pressão total fica perto de 5,3 Pa. Se ela continuar negativa, parar e me mandar os números.
 5. Congelar o escoamento, descongelar as espécies e rodar mais 50 s.
 6. Comparar com o esperado:
 
@@ -57,7 +80,7 @@ Importar, separar as faces com `Split by Angle` e nomear:
 | y = 0 e z = 0 | `Simetria` | Symmetry Plane |
 | y = 0,275 mm e z = 0,275 mm | `Parede_cat` | Wall, as duas catalíticas |
 
-Criar a região nova com a física que já existe (`Physics 1`) e remover a região antiga.
+Criar a região nova com `Assign Parts to Regions`, um contorno para cada superfície, usando a física que já existe (`Physics 1`). Depois, remover a região antiga. O `Directed Mesh` só executa com a peça já atribuída a uma região.
 
 ## Etapa 3. Malha
 
@@ -66,6 +89,8 @@ Usar `Directed Mesh` no lugar de Trimmer com prismas. O domínio é um bloco ret
 - Superfície de origem: `Inlet`. Superfície de destino: `Outlet`.
 - `Patch Mesh` na origem: o mesmo número de divisões em y e em z, com espaçamento concentrado do lado da parede.
 - `Volume Distribution`: divisões uniformes em x.
+- Desligar a suavização da malha de destino, que vem ligada. O manual a dispensa em cubos e cilindros, e sem ela a saída repete o espaçamento da entrada.
+- Se a geometria mudar depois, revisar a operação, que pode ficar inválida.
 
 | Malha | Divisões em y e z | Primeira célula na parede | Divisões em x | Células |
 |---|---:|---:|---:|---:|
