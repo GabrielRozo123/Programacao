@@ -58,9 +58,9 @@ def formulas(a, r):
                 ("CaO por área (g/m²)", f"=IF({n('crua', 'calc', 'n_pecas', 'L')},IF({c['n_pecas']}*{c['L']}>0,1000000*({c['calc']}-{c['crua']})/{area},\"\"),\"\")", "0.00", 10),
                 ("Sobra da calcinação (%)", f"=IF({n('crua', 'seca', 'calc', 'conc')},IF(AND({c['conc']}>0,{c['seca']}>{c['crua']}),100*({c['calc']}-{c['crua']})/({c['seca']}-{c['crua']}),\"\"),\"\")", "0", 12),
                 ("Situação", cadeia([vazia, desc, falta("grupo", "o código do grupo"), rep, texto, falta("conc", "a concentração da solução"), falta("n_pecas", "o número de peças"), falta("L", "o comprimento"), falta("crua", "a massa crua"),
-                    (f"OR({dens}<0.8,{dens}>2.6)", '"Conferir: a massa por peça não bate com o tamanho"'), falta("seca", "a massa seca"), falta("calc", "a massa calcinada"), (f"{c['conc']}=0", '"OK"'), falta("sal", "o sal usado"),
+                    (f"OR({dens}<0.8,{dens}>2.6)", '"Conferir: a massa por peça não bate com o tamanho"'), falta("seca", "a massa seca"), falta("calc", "a massa calcinada"), (f"{c['conc']}=0", '"OK"'), falta("sal", "o sal usado"), falta("n_imp", "o número de impregnações"),
                     (f"{c['calc']}<={c['crua']}", '"Conferir: calcinada menor que a crua"'), (f"{c['calc']}>{c['seca']}", '"Conferir: calcinada maior que a seca"'),
-                    (f"{c['sobra']}>38", '"Conferir: calcinação incompleta ou peça úmida"'), (f"{c['sobra']}<20", '"Conferir: estava úmida na segunda pesagem ou perdeu material"'),
+                    (f"AND({c['sobra']}>38,{c['n_imp']}<2)", '"Conferir: calcinação incompleta ou peça úmida"'), (f"{c['sobra']}<20", '"Conferir: estava úmida na segunda pesagem ou perdeu material"'),
                     (f"{c['calc']}-{c['crua']}<20*{MU['divisao']}", '"Conferir: ganho pequeno, pese mais peças juntas"')], '"OK"'), None, 44)]
     if a == "composicao":
         G, X = faixa(a, "grupo"), faixa(a, "CaO"); pura = f'AVERAGEIF({G},"C00*",{X})'
@@ -166,7 +166,7 @@ def aba_inicio(wb):
     secao(14, "Códigos")
     for r, (x, t) in enumerate((("C30-01", "Grupo 1 das peças feitas com 30 g de nitrato em 50 mL"), ("C00-01", "Grupo 1 das peças puras, sem nitrato"), ("B01", "Batelada 1"), ("R01", "Condição 1 do reator contínuo")), 15): põe(w, f"A{r}", x, neg=True, borda=True, h="center"); põe(w, f"B{r}", t, borda=True)
     secao(20, "Situação da planilha"); cab(21, "Aba", "O que vai nela", "Linhas", "OK", "Falta", "Conferir")
-    oque = dict(pecas="As três pesagens de cada grupo", composicao="Teor de CaO por FRX, EDS ou titulação", microscopia="Espessura e posição da camada", bateladas="Condições de cada ensaio", amostras="Resultado em cada tempo", continuo="Leituras do reator contínuo")
+    oque = dict(pecas="As três pesagens de cada grupo", composicao="Teor de CaO por FRX, EDS (EDX) ou titulação", microscopia="Espessura e posição da camada", bateladas="Condições de cada ensaio", amostras="Resultado em cada tempo", continuo="Leituras do reator contínuo")
     for r, a in enumerate(ABAS, 22):
         S = faixa(a, "sit"); põe(w, f"A{r}", ABAS[a]["titulo"], neg=True, borda=True); põe(w, f"B{r}", oque[a], borda=True); põe(w, f"C{r}", f"=SUM(D{r}:F{r})", h="center", borda=True, cheio=CLARO)
         for L, t in zip("DEF", ("OK", "Falta", "Conferir")): põe(w, f"{L}{r}", f"=COUNTIF({S},\"{t}*\")", h="center", borda=True, cheio=CLARO)

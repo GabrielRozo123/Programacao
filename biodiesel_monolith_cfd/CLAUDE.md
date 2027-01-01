@@ -26,7 +26,7 @@ O repositório é público. Gravações, transcrições, medidas do laboratório
 - A qualificação revisada pelo Gabriel foi enviada ao orientador em 02/12/2026. Mudanças no texto entram na próxima versão e estão em `escrita/propostas/`.
 - Último arquivo do STAR-CCM+: `Fase3_CaO_4a1.sim` (corrida C, 27/11/2026). Pela data, o `Fase3_escoamento_convergido.sim`, de 14/11, deve trazer a corrida B (confirmar ao abrir). Próximo roteiro: `docs/starccm_fase4_canal_quadrado_procedimento.md`.
 - Quando o Gabriel mandar a planilha do laboratório: copiar para `experimental/dados/` com a data no nome, rodar `experimental/processar.py` e devolver o texto de `saida/recado.txt` pronto para ele encaminhar. O sistema foi montado para pedir o mínimo de tempo dele.
-- Plano do ano em `docs/plano_2027.pdf`. Guia dos alunos em `experimental/guia/`, à espera da validação do orientador.
+- Plano do ano em `docs/plano_2027.pdf`. Guia dos alunos em `experimental/guia/`. O Gabriel vai enviar guia e planilha ao orientador em 04/01/2027. Onde o laboratório faz diferente, vale o procedimento do laboratório: ajustar guia, planilha e processador.
 - Com etanol, a literatura indica CaO de 15 a 45 vezes mais lento que a constante do Capítulo 3, o que levaria o canal real ao regime limitado pela reação. É estimativa, e a batelada do laboratório decide. Ver `literatura_sync/ETANOLISE_CaO.md`.
 - Hipótese a conferir antes de qualquer corrida nova: gravidade ativa causando recirculação na saída (`docs/recirculacao_na_saida.md`). A verificação hidrodinâmica, o balanço global e a tabela de relatórios do Capítulo 3 dependem dela e não devem ser reescritos antes.
 - Rota definida: etanol, 60 a 70 °C. Os resultados do Capítulo 3 são com metanol e servem de verificação do método.

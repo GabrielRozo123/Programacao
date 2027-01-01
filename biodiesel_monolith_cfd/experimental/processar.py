@@ -156,7 +156,7 @@ def pesagem(D, P):
         dens = 1000 * r["crua"] / r["n_pecas"] / solido_mm3(G["abertura"], G["parede"], G["canais"], r["L"]); r["_dens"] = dens
         if not 0.8 <= dens <= 2.6:
             P.add("ERRO", f"{r['_id']}: {1000 * r['crua'] / r['n_pecas']:.{0 if r['crua'] / r['n_pecas'] >= .01 else 2}f} mg por peça não bate com o tamanho dela. Conferir a unidade da massa, o número de peças e o comprimento", r); continue
-        if r["conc"] > 0 and r["sal"] is None: P.add("FALTA", f"{r['_id']}: falta dizer qual nitrato foi usado", r)
+        if r["conc"] > 0: falta(r, P, sal="dizer qual nitrato foi usado", n_imp="o número de impregnações")
         if r["calc"] is None or r["seca"] is None: falta(r, P, seca="a massa seca", calc="a massa calcinada")
         if r["calc"] is None: continue
         dm, ds = r["calc"] - r["crua"], (r["seca"] - r["crua"]) if r["seca"] is not None else None
@@ -164,9 +164,9 @@ def pesagem(D, P):
         if dm <= 0: P.add("ERRO", f"{r['_id']}: a massa calcinada é menor ou igual à crua", r); continue
         if ds is not None and dm > ds: P.add("ERRO", f"{r['_id']}: a massa calcinada é maior que a seca. Conferir se as duas foram trocadas", r); continue
         if ds:
-            s = 100 * dm / ds
-            if s > 38: P.add("AVISO", f"{r['_id']}: sobrou {s:.0f}% da massa depois de calcinar, e o esperado é de 24% a 34%. A calcinação pode não ter terminado, ou a peça pegou umidade antes de ser pesada", r)
-            elif s < 20: P.add("AVISO", f"{r['_id']}: sobrou só {s:.0f}% da massa depois de calcinar, e o esperado é de 24% a 34%. A peça podia estar úmida na segunda pesagem, ou soltou material", r)
+            s, uma = 100 * dm / ds, (r["n_imp"] or 1) < 2      # com calcinação entre as impregnações a sobra passa de 34% sem haver erro
+            if s > 38 and uma: P.add("AVISO", f"{r['_id']}: sobrou {s:.0f}% da massa depois de calcinar, e o esperado é de 24% a 34%. A calcinação pode não ter terminado, ou a peça pegou umidade antes de ser pesada", r)
+            elif s < 20: P.add("AVISO", f"{r['_id']}: sobrou só {s:.0f}% da massa depois de calcinar, e o esperado é de 24% {'a 34%' if uma else 'ou mais'}. A peça podia estar úmida na segunda pesagem, ou soltou material", r)
         if G["divisao"] and dm < 20 * G["divisao"]: P.add("AVISO", f"{r['_id']}: o ganho de massa é de só {1000 * dm:.1f} mg. Pesar mais peças juntas diminui o erro", r)
         grupos[r["grupo"]] = r
     g0 = st.mean(puras) if puras else 0.0

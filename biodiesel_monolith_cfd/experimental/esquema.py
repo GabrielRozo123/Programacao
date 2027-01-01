@@ -26,7 +26,7 @@ METODOS = ("cromatografia", "titulação", "densidade", "viscosidade", "índice 
 
 # (chave, título da coluna, tipo, exemplo, largura). Tipo: cod, num, txt, data ou lista de opções.
 ABAS = {
-    "pecas": dict(titulo="Peças", linhas=60, ajuda="Uma linha por grupo de peças pesadas juntas. Mesmo grupo nas três pesagens: crua, seca e calcinada.", colunas=[
+    "pecas": dict(titulo="Peças", linhas=60, ajuda="Uma linha por grupo de peças pesadas juntas. Mesmo grupo nas três pesagens: crua, seca e calcinada. Com várias impregnações, a massa seca é a da última.", colunas=[
         ("grupo", "Grupo", "cod", "C30-01", 11),
         ("data", "Data", "data", dt.date(2027, 1, 11), 11),
         ("conc", "Nitrato na solução (g em 50 mL)", "num", 30, 13),

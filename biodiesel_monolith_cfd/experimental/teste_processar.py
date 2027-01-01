@@ -91,6 +91,12 @@ class ErrosComuns(unittest.TestCase):
         s.caso(M("pecas", "calc", 1.72), "pode não ter terminado", "AVISO"); s.caso(M("pecas", "calc", 1.6615), "úmida", "AVISO"); s.caso(M("pecas", "calc", None), "falta a massa calcinada", "FALTA"); s.caso(M("pecas", "sal", None), "qual nitrato", "FALTA")
         s.caso(M("pecas", "conc", None, 3), "peças puras", "FALTA"); s.caso(M("pecas", "calc", 1.67, 3), "a peça pura mudou", "AVISO"); s.caso(M("pecas", "sal", "sulfato"), "não está entre as opções", "ERRO")
 
+    def test_varias_impregnacoes(s):
+        """Com calcinação entre as impregnações sobra mais de 34% da massa. Não é erro, e a planilha não pode acusar."""
+        M = s.muda; s.caso(M("pecas", "n_imp", None), "número de impregnações", "FALTA")
+        def tres(calc): return lambda wb: (M("pecas", "n_imp", 3)(wb), M("pecas", "calc", calc)(wb))
+        wb = completa(); tres(1.72)(wb); s.assertNotIn("pode não ter terminado", str(p.processar(wb)["problemas"])); s.caso(tres(1.6615), "24% ou mais", "AVISO")
+
     def test_analises(s):
         M = s.muda
         s.caso(M("composicao", "CaO", 7.0, 1), "pode não ser CaO", "AVISO"); s.caso(M("composicao", "CaO", None, 0), "falta analisar a peça pura", "FALTA"); s.caso(M("composicao", "CaO", 140, 1), "não é possível", "ERRO")
@@ -162,16 +168,16 @@ class PlanilhaContraProcessador(unittest.TestCase):
                 for l in c[ABAS[a]["titulo"]].iter_rows(min_row=INICIO, max_col=len(ABAS[a]["colunas"])):
                     for x in l:
                         if x.value is not None: wb[ABAS[a]["titulo"]].cell(x.row, x.column).value = x.value
-            cel(wb, "pecas", "grupo", 4).value = "C20-01"; cel(wb, "amostras", "X", 3).value = "21,5"; wb.save(f); r = subprocess.run([sys.executable, rec[0], f, "50"], capture_output=True, text=True); s.assertIn('"total_errors": 0', r.stdout); w = load_workbook(f, data_only=True)
+            cel(wb, "pecas", "grupo", 4).value = "C20-01"; por(wb, "pecas", [dict(pecas()[0], grupo="C10-01", conc=10, n_imp=3, seca=1.683, calc=1.6673)], 5); cel(wb, "amostras", "X", 3).value = "21,5"; wb.save(f); r = subprocess.run([sys.executable, rec[0], f, "50"], capture_output=True, text=True); s.assertIn('"total_errors": 0', r.stdout); w = load_workbook(f, data_only=True)
             le = lambda a, k, i=0: w[ABAS[a]["titulo"]][f"{mp.LETRA[a][k]}{INICIO + i}"].value; R = p.processar(f); b = {x["ensaio"]: x for x in R["cinetica"]}
             s.assertAlmostEqual(le("pecas", "ganho"), 100 * G, 9); s.assertAlmostEqual(le("pecas", "carga") / (1e3 * R["pesagem"][30.0]["w_kg_m2"]["media"]), 1, 9); s.assertAlmostEqual(le("pecas", "sobra"), 25, 6)
             s.assertAlmostEqual(le("bateladas", "CaO", 1) / b["B02"]["m_CaO_g"], 1, 9); s.assertAlmostEqual(le("bateladas", "razao", 1) / b["B02"]["razao"], 1, 9); s.assertAlmostEqual(le("bateladas", "V", 1) / (1e6 * b["B02"]["V_m3"]), 1, 9); s.assertAlmostEqual(le("bateladas", "pct", 1) / b["B02"]["CaO_oleo_pct"], 1, 9)
             s.assertAlmostEqual(le("composicao", "g_analise", 1) / (100 * R["composicao"][30.0]["ganho"]), 1, 9); s.assertAlmostEqual(le("composicao", "g_balanca", 1), 100 * G, 9)
-            s.assertEqual([le("pecas", "sit", i) for i in range(5)], ["OK"] * 4 + ["Falta a concentração da solução"]); s.assertEqual([le("composicao", "sit", i) for i in range(2)], ["OK", "OK"]); s.assertEqual(le("microscopia", "sit", 9), "OK")
+            s.assertEqual([le("pecas", "sit", i) for i in range(6)], ["OK"] * 4 + ["Falta a concentração da solução", "OK"]); s.assertGreater(le("pecas", "sobra", 5), 50); s.assertNotIn("C10-01", str(R["problemas"])); s.assertEqual([le("composicao", "sit", i) for i in range(2)], ["OK", "OK"]); s.assertEqual(le("microscopia", "sit", 9), "OK")
             s.assertEqual([le("bateladas", "sit", i) for i in range(8)], ["OK", "Falta completar as amostras: 4 de 5"] + ["OK"] * 6); s.assertEqual(le("amostras", "sit", 2), "OK"); s.assertIn("digite só o número", le("amostras", "sit", 3))
             ini = {l[0]: l for l in w["Leia primeiro"].iter_rows(values_only=True) if l[0]}
-            s.assertEqual([ini[k][2] for k in ("Peças impregnadas pesadas", "Peças puras pesadas", "Teor de CaO", "Espessura da camada", "Batelada com peça moída", "Batelada com peça inteira", "Batelada com peça pura", "Cálcio dissolvido", "Reator contínuo")], [3, 1, 2, 10, 2, 2, 3, 0, 0])
-            s.assertEqual(ini["Peças"][2:6], (5, 4, 1, 0)); s.assertEqual(ini["Antes de começar, digite 1,5 ao lado"][2], "Falta fazer o teste")
+            s.assertEqual([ini[k][2] for k in ("Peças impregnadas pesadas", "Peças puras pesadas", "Teor de CaO", "Espessura da camada", "Batelada com peça moída", "Batelada com peça inteira", "Batelada com peça pura", "Cálcio dissolvido", "Reator contínuo")], [4, 1, 2, 10, 2, 2, 3, 0, 0])
+            s.assertEqual(ini["Peças"][2:6], (6, 5, 1, 0)); s.assertEqual(ini["Antes de começar, digite 1,5 ao lado"][2], "Falta fazer o teste")
             pl = w["Planejar"]; mc = 8 * 1.6 / 101.6; v = 10 / .887 + pl["B12"].value / .744; s.assertAlmostEqual(pl["B12"].value, 10 / M_TG * 9 * M_ETOH, 9); s.assertAlmostEqual(pl["B14"].value, mc, 9); s.assertAlmostEqual(pl["B17"].value, 100 * 8000 / 33 * 4 * .55 ** 2 * 29.15e-3 / v, 6)
             s.assertAlmostEqual(pl["F9"].value, 100 * (1 - math.exp(-K_ETANOL[0] * 1e3 * mc / v * 8 * 3600)), 6); s.assertTrue(pl["A19"].value.startswith("OK: em 8 h a conversão deve ficar entre 22% e 52%"), pl["A19"].value)
 
