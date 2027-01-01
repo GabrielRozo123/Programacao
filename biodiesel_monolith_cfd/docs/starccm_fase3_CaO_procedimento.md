@@ -597,8 +597,7 @@ queda relativa no domínio                  = 2,7363 %
 ### Verificação cruzada do valor de parede
 
 O 0,4810933 vem de um *Surface Average* em face de fronteira, classe de report
-que esta mesma fase documenta como não confiável. Ele foi aceito porque a
-integral de fluxo, que é grandeza de célula, o reproduz:
+que esta mesma fase documenta como não confiável. A integral de fluxo o reproduz:
 
 ```
 J   = 5,834040e-10 / 2,5e-6                = 2,333616e-04 kg/(m²·s)
@@ -607,8 +606,28 @@ Y_w = J / (η · k_cat · w · ρ)              = 0,481093
       w = 1,70e-2 kg/m², ρ = 868 kg/m³
 ```
 
-Coincide em seis algarismos. **É a integral de fluxo que valida o report, e não
-o contrário.**
+Coincide em seis algarismos, mas isso confirma só a leitura: o fluxo é calculado
+com a fração mássica da mesma face, e os dois números saem do mesmo campo.
+
+> **Correção de 01/01/2027.** Uma versão anterior desta nota dizia que a integral
+> de fluxo validava o report. Não valida. A verificação independente está abaixo.
+
+### Verificação por método independente
+
+`scripts/verificacao_independente_canal.py` resolve a mesma equação de transporte
+fora do STAR-CCM+ (volumes finitos, marcha em x, perfil de Poiseuille, mesma
+cinética de parede, sem difusão axial). Três malhas concordam até a quarta casa.
+
+```
+                              independente   STAR-CCM+ (C)   diferença
+Y_parede / Y_entrada              0,5458         0,5518        +1,1 %
+Y_domínio / Y_entrada             0,9721         0,9726        +0,06 %
+conversão por passe               1,386 %        1,402 %       +1,1 %
+espessura a 49 mm (limiar 1e-4)   342 µm         entre 324 e 374 µm
+```
+
+Verifica a solução numérica. Não valida a física, porque cinética, difusividade
+e geometria são as mesmas nos dois cálculos.
 
 ### Comparação com a corrida B (teste de invariância)
 
@@ -627,10 +646,8 @@ ordem, mas **não é exato**: 0,452120 × (0,8719/0,8194) = 0,4810879 contra
 0,4810933 medido. A diferença de 5e-6 é a assinatura de duas medidas
 independentes, e não de um valor derivado do outro por regra de três.
 
-### Pendência
+### A qual corrida pertence a marcha até 303 s
 
-```
-□ A marcha até 303 s com dM/dt = −2,21e-14 kg/s: confirmar a qual corrida
-   pertence. Os termos do balanço global (§3.3 da dissertação) são da corrida
-   B; a qualificação atribui a marcha longa à C.
-```
+À corrida B. A nota metodológica II registra a mesma marcha com alimentação de
+0,8194, que é a razão de 6:1, e a tabela da §4.4 da dissertação traz os valores
+da B nesse instante.

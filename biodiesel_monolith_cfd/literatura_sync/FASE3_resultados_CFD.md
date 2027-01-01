@@ -250,3 +250,28 @@ em CFD comercial, e merecem avaliação como nota técnica.
 
 *Novembro/2026 | Gabriel Rozo — FEQ/UNICAMP*
 *Orientação: Prof. Dr. Raphael Soeiro Suppino · Prof. Dr. Dirceu Noriler*
+
+---
+
+## Atualização de janeiro de 2027
+
+**Verificação independente da corrida C.** O transporte no canal foi resolvido por
+um método próprio, fora do STAR-CCM+, com os mesmos parâmetros. A conversão por
+passe deu 1,386 %, contra 1,402 % do STAR-CCM+, e a fração mássica na parede deu
+0,5458 da alimentação, contra 0,5518. As duas diferenças são de 1,1 %. Código em
+`scripts/verificacao_independente_canal.py`.
+
+**Espessura da camada-limite.** O limiar de 1e-4 é cruzado entre os centroides de
+324 e 374 µm. Interpolado, dá 356 µm, contra 342 µm da solução independente e
+324 µm da escala de Lévêque com o mesmo limiar. A resolução nessa região é de
+50 µm.
+
+**Coeficiente de transferência.** Com a cinética de parede do trabalho, o valor
+local fica de 12 % a 18 % acima do previsto por Lévêque com concentração de parede
+uniforme. O limite teórico dessa diferença é 21 %.
+
+**Faixa de espessura útil do recobrimento.** Os 10 a 15 µm valem para o maior D_p
+da literatura. Com o menor, a faixa cai para 2,6 a 3,9 µm.
+
+**Rota.** Os próximos ensaios e simulações usam etanol, entre 60 e 70 °C. Os
+resultados desta fase são com metanol e servem de verificação do método.
