@@ -54,7 +54,7 @@ def main():
     umed = np.trapezoid(u, y) / H
     mdot = RHO * umed * H * W
 
-    fig, a = plt.subplots(1, 1, figsize=(6.4, 4.4))
+    fig, a = plt.subplots(1, 1, figsize=(5.1, 3.7))
     fig.patch.set_facecolor("#ffffff")
     a.set_facecolor("#ffffff")
     estilo(a)

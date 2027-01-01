@@ -47,7 +47,7 @@ def estilo(ax):
 
 
 def main():
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10.2, 3.9))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.1))
     fig.patch.set_facecolor("#ffffff")
     for ax in (a, b):
         ax.set_facecolor("#ffffff")
@@ -82,20 +82,20 @@ def main():
                markeredgecolor="#ffffff", markeredgewidth=1.5, zorder=5)
     b.set_xlim(0, 30)
     b.set_ylim(0, 1.12)
-    b.set_xlabel("espessura do washcoat  $\\delta_{wc}$  [µm]",
+    b.set_xlabel("espessura do washcoat  $\\delta_\\mathrm{wc}$  [µm]",
                  fontsize=9.5, color=TINTA2)
-    b.set_ylabel("taxa observada  $r_{obs}/r_{max}$", fontsize=9.5, color=TINTA2)
+    b.set_ylabel("taxa observada  $r_\\mathrm{obs}/r_\\mathrm{max}$", fontsize=9.5, color=TINTA2)
     b.set_title("(b)  retorno de engrossar a camada", fontsize=10.5,
                 color=TINTA, loc="left", pad=9)
     b.text(16.2, 1.045, "assíntota  $C\\,\\sqrt{k_v D_p}$",
            fontsize=8.5, color=TINTA2)
     b.annotate(f"10 µm → {np.tanh(BETA*10)*100:.0f} %",
-               xy=(10, np.tanh(BETA * 10)), xytext=(1.5, 0.93),
+               xy=(10, np.tanh(BETA * 10)), xytext=(11.0, 0.48),
                fontsize=9, color=TINTA2, va="center",
                arrowprops=dict(arrowstyle="-", color=TINTA3, linewidth=0.8,
                                shrinkA=3, shrinkB=5))
     b.annotate(f"15 µm → {np.tanh(BETA*15)*100:.0f} %",
-               xy=(15, np.tanh(BETA * 15)), xytext=(17.2, 0.55),
+               xy=(15, np.tanh(BETA * 15)), xytext=(17.5, 0.74),
                fontsize=9, color=TINTA2, va="center",
                arrowprops=dict(arrowstyle="-", color=TINTA3, linewidth=0.8,
                                shrinkA=3, shrinkB=5))

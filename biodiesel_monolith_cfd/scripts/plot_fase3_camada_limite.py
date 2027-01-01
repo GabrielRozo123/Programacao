@@ -74,7 +74,7 @@ def main():
     delta = dist[np.argmax((Y_IN - Y) > 1e-4)] if np.any((Y_IN - Y) > 1e-4) else np.nan
     delta = dist[(Y_IN - Y) > 1e-4].max()
 
-    fig, axes = plt.subplots(1, 3, figsize=(10.8, 4.3), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.5), sharey=True)
     fig.patch.set_facecolor("#ffffff")
     for ax in axes:
         ax.set_facecolor("#ffffff")
@@ -85,12 +85,12 @@ def main():
     a.plot(Y, dist, color=AZUL, linewidth=2.0, solid_capstyle="round")
     a.axvline(Y_IN, color=TINTA3, linewidth=1.0, linestyle=(0, (4, 3)))
     a.set_xlim(0.38, 0.86)
-    a.set_xlabel("fração mássica de TG", fontsize=9.5, color=TINTA2)
+    a.set_xlabel("fração mássica de TG\n", fontsize=9.5, color=TINTA2)
     a.set_ylabel("distância da parede catalítica  [µm]", fontsize=9.5, color=TINTA2)
     a.set_title("(a)  empobrecimento", fontsize=10.5, color=TINTA, loc="left", pad=9)
     a.plot([Y[0]], [dist[0]], "o", color=AZUL, markersize=5.5,
            markeredgecolor="#ffffff", markeredgewidth=1.4, zorder=5)
-    a.annotate(f"{Y[0]:.3f} na parede   (queda de {(1 - Y[0] / Y_IN) * 100:.0f} %)".replace(".", ","),
+    a.annotate(f"{Y[0]:.3f} na parede\n(queda de {(1 - Y[0] / Y_IN) * 100:.0f} %)".replace(".", ","),
                xy=(Y[0], dist[0]), xytext=(0.425, 132),
                fontsize=8.5, color=TINTA2, va="center", ha="left",
                arrowprops=dict(arrowstyle="-", color=TINTA3, linewidth=0.8,
@@ -103,15 +103,15 @@ def main():
     b = axes[1]
     b.plot(u, dist, color=LARANJA, linewidth=2.0, solid_capstyle="round")
     b.set_xlim(0, 1.55)
-    b.set_xlabel("velocidade axial, Poiseuille  [mm s$^{-1}$]", fontsize=9.5, color=TINTA2)
+    b.set_xlabel("velocidade axial, Poiseuille\n[mm s$^{-1}$]", fontsize=9.5, color=TINTA2)
     b.set_title("(b)  transporte convectivo", fontsize=10.5, color=TINTA,
                 loc="left", pad=9)
     i11 = int(np.argmin(np.abs(dist - 11.0)))
     b.plot([u[i11]], [dist[i11]], "o", color=LARANJA, markersize=5.5,
            markeredgecolor="#ffffff", markeredgewidth=1.4, zorder=5)
     b.annotate(f"{u[i11]:.3f} mm s⁻¹ a {dist[i11]:.0f} µm".replace(".", ",")
-               + "\n4 % da velocidade máxima",
-               xy=(u[i11], dist[i11]), xytext=(0.10, 238),
+               + "\n4 % da máxima",
+               xy=(u[i11], dist[i11]), xytext=(0.09, 325),
                fontsize=8.5, color=TINTA2, va="center", ha="left",
                arrowprops=dict(arrowstyle="-", color=TINTA3, linewidth=0.8,
                                shrinkA=4, shrinkB=4,
@@ -122,14 +122,14 @@ def main():
     c.fill_betweenx(dist, 0, peso / peso.max(), color=AGUA, alpha=0.20, linewidth=0)
     c.plot(peso / peso.max(), dist, color=AGUA, linewidth=2.0, solid_capstyle="round")
     c.set_xlim(0, 1.12)
-    c.set_xlabel("contribuição local  $u\\,(Y_\\mathrm{ent}-Y)$  [normalizada]",
+    c.set_xlabel("contribuição local normalizada\n$u\\,(Y_\\mathrm{ent}-Y)$",
                  fontsize=9.5, color=TINTA2)
     c.set_title("(c)  peso na média por vazão", fontsize=10.5, color=TINTA,
                 loc="left", pad=9)
     c.plot([1.0], [pico], "o", color=AGUA, markersize=5.5,
            markeredgecolor="#ffffff", markeredgewidth=1.4, zorder=5)
     c.annotate(f"máximo a {pico:.0f} µm\nda parede",
-               xy=(1.0, pico), xytext=(0.52, 300),
+               xy=(1.0, pico), xytext=(0.30, 300),
                fontsize=8.5, color=TINTA2, va="center", ha="left",
                arrowprops=dict(arrowstyle="-", color=TINTA3, linewidth=0.8,
                                shrinkA=4, shrinkB=4,
