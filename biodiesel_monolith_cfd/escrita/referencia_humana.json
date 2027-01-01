@@ -1,0 +1,66 @@
+{
+ "obras": 26,
+ "palavras": 237470,
+ "faixa": {
+  "anúncio vazio": {
+   "p10": 0.0,
+   "mediana": 0.086,
+   "p90": 0.206
+  },
+  "não X, e sim Y": {
+   "p10": 0.0,
+   "mediana": 0.0,
+   "p90": 0.248
+  },
+  "dois-pontos na frase": {
+   "p10": 0.448,
+   "mediana": 1.243,
+   "p90": 1.944
+  },
+  "ponto e vírgula": {
+   "p10": 0.205,
+   "mediana": 3.684,
+   "p90": 6.55
+  },
+  "travessão": {
+   "p10": 0.0,
+   "mediana": 0.73,
+   "p90": 2.952
+  },
+  "tríade": {
+   "p10": 0.516,
+   "mediana": 1.054,
+   "p90": 1.977
+  },
+  "termo inflado": {
+   "p10": 0.0,
+   "mediana": 0.084,
+   "p90": 0.24
+  },
+  "metáfora ou coloquial": {
+   "p10": 0.0,
+   "mediana": 0.0,
+   "p90": 0.0
+  },
+  "isso sem substantivo": {
+   "p10": 0.098,
+   "mediana": 0.257,
+   "p90": 1.001
+  },
+  "frase média (palavras)": {
+   "p10": 24.598,
+   "mediana": 28.255,
+   "p90": 31.377
+  },
+  "variação do tamanho": {
+   "p10": 0.474,
+   "mediana": 0.531,
+   "p90": 0.622
+  },
+  "frases abertas por conectivo (%)": {
+   "p10": 2.199,
+   "mediana": 5.687,
+   "p90": 9.375
+  }
+ }
+}
