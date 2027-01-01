@@ -1,4 +1,0 @@
-# Uma linha por amostra retirada no tempo. Cinco tempos ou mais abaixo de 80% de conversão.
-# forma: peca (inteira), po (pulverizada) ou branco (peça pura, sem CaO).
-# razao_molar: etanol por óleo. metodo: cromatografia, RMN, titulação etc.
-ensaio;forma;concentracao;T_C;razao_molar;volume_mL;massa_CaO_g;rotacao_rpm;tempo_min;conversao_pct;metodo;observacao

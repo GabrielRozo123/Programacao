@@ -119,7 +119,17 @@ Renomear as espécies existentes, sem apagar nem criar: MeOH passa a EtOH e FAME
 | `Flux_GL` | `92.094*${r_wall}` |
 | Composição de entrada, 9:1 | TG 0,6777 e EtOH 0,3223 |
 
-Faltam a constante cinética da etanólise, as propriedades da mistura e a carga real de CaO. Ver `experimental/PERGUNTAS_LABORATORIO.md`.
+Os valores de `washcoat_factor`, `k_cat` e `eta_washcoat` saem de `experimental/saida/resumo.md`, calculados da planilha do laboratório. `washcoat_factor` recebe a carga medida direto, em kg/m², no lugar do produto de `rho_washcoat` por `delta_washcoat`.
+
+Até os dados chegarem, a ordem de grandeza esperada a 1 mm/s é esta, com a constante estimada de três trabalhos publicados (`scripts/cenario_etanol.py`):
+
+| Grandeza | Metanol | Etanol |
+|---|---:|---:|
+| Número de Damköhler | 0,483 | 0,002 a 0,052 |
+| Conversão por passe | 7,11% | 0,04% a 1,16% |
+| TG no canto sobre o meio da parede, na saída | 0,49 | 0,90 a 1,00 |
+
+A reação passa a limitar o processo. Uma conversão dez vezes menor que a do metanol não é erro de configuração.
 
 ## O que o modelo de canal único não representa
 

@@ -14,15 +14,17 @@ Pergunta: quanto óxido ficou na peça e onde ele está?
 
 Pergunta: qual preparo converte mais e quanto a difusão no poro limita a reação?
 
-- Figura: $-\ln(1-X)$ contra o tempo, para peça, pó e branco.
+- Figura: $-\ln(1-X)$ contra o tempo, para peça inteira em duas rotações, peça moída e peça pura.
 - Tabela: $k_\mathrm{cat}$, erro padrão, $R^2$, $\eta$ medido.
-- Se $\eta$ medido cair na faixa estimada (0,18 a 0,62), a estimativa se confirma. Fora dela, o valor de $D_p$ do modelo é substituído.
+- Com etanol e camada de até 4 µm, a estimativa é $\eta$ próximo de 1. Com o óxido dentro da parede, $\eta$ fica entre 0,5 e 0,95. A faixa de 0,18 a 0,62 do Capítulo 3 vale para metanol e camada de 10 µm.
+- Se a peça inteira reagir mais rápido na rotação maior, o líquido não se renova nos canais, e a razão entre peça e pó ainda não é $\eta$.
 
 ## 3. Parâmetros do modelo atualizados
 
 Pergunta: o regime de operação muda com os valores medidos?
 
 - Tabela: parâmetro, valor da qualificação, valor medido, efeito sobre $Da$.
+- Com etanol espera-se $Da$ entre 0,002 e 0,05 (`scripts/cenario_etanol.py`), abaixo do valor de 0,48 calculado com metanol no mesmo canal.
 - Cada faixa de $Da$ leva a um texto: abaixo de 0,1, a cinética limita e o ganho do monólito está na área. Entre 0,1 e 10, regime misto. Acima de 10, o transporte limita.
 
 ## 4. Simulação da geometria real

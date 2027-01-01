@@ -1,1 +1,1 @@
-Coloque aqui os CSV preenchidos, com os mesmos nomes de ../modelos. Esta pasta não vai para o GitHub.
+Coloque aqui a planilha preenchida (.xlsx). Esta pasta não vai para o GitHub.

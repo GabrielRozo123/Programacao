@@ -1,0 +1,196 @@
+\documentclass[10pt]{article}
+\usepackage{estilo}
+\renewcommand{\rodape}{Guia de coleta de dados, versão de 01/01/2027}
+\begin{document}
+\titulo{Guia de coleta de dados}{CaO em monólito de cordierita, biodiesel com etanol}{Versão de 1º de janeiro de 2027, para validação do Prof. Suppino}
+
+\secao{Para que servem as medidas}{}
+O modelo de computador calcula quanto óleo reage dentro de um canal da peça. Para acertar, ele precisa de cinco informações que só o laboratório pode dar. Cada ensaio deste guia responde a uma delas.
+
+\vspace{2pt}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y Y l@{}}
+\toprule
+\textbf{O modelo precisa saber} & \textbf{Ensaio} & \textbf{Aba da planilha} \\
+\midrule
+Quanto CaO ficou na parede & Três pesagens e análise de composição & Peças, Composição \\
+Onde ele ficou e com que espessura & Microscopia & Microscopia \\
+Com que velocidade o CaO reage & Batelada com peça moída & Bateladas, Amostras \\
+Quanto a peça inteira perde em relação ao pó & Batelada com peça inteira & Bateladas, Amostras \\
+Quanto converte em cada vazão & Reator contínuo & Contínuo \\
+\bottomrule
+\end{tabularx}}
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,>={Latex[length=1.6mm]}]
+% seção transversal, 1 mm = 2,4 cm
+\begin{scope}[x=2.4cm,y=2.4cm]
+\fill[ceramica] (0,0) rectangle (1.4,1.4); \draw[cinza] (0,0) rectangle (1.4,1.4);
+\foreach \x in {0.1,0.75} \foreach \y in {0.1,0.75} {\fill[camada] (\x,\y) rectangle +(0.55,0.55); \fill[white,rounded corners=2.8mm] (\x+0.03,\y+0.03) rectangle +(0.49,0.49);}
+\draw[<->,azul] (0.1,1.5) -- node[above] {0,55 mm} (0.65,1.5); \draw[azul,very thin] (0.1,1.3)--(0.1,1.54) (0.65,1.3)--(0.65,1.54);
+\draw[azul,very thin] (0.65,-0.13)--(0.65,0.1) (0.75,-0.13)--(0.75,0.1); \draw[->,azul] (0.45,-0.09)--(0.65,-0.09); \draw[->,azul] (0.95,-0.09)--(0.75,-0.09); \node[azul,right] at (0.95,-0.09) {0,10 mm};
+\draw[<->,azul] (-0.1,0) -- node[above,rotate=90] {1,40 mm} (-0.1,1.4);
+\draw[->,vermelho,thick] (1.72,1.22) -- (1.262,1.262); \node[right,vermelho] at (1.72,1.22) {canto};
+\draw[->,vermelho,thick] (1.72,0.98) -- (1.285,1.02); \node[right,vermelho] at (1.72,0.98) {meio do lado};
+\draw[->,camada!80!black,thick] (1.72,0.42) -- (1.29,0.32); \node[right,align=left,camada!70!black] at (1.72,0.42) {camada de CaO\\(fora de escala)};
+\node[align=center] at (0.7,-0.32) {\textbf{A peça vista de frente}};
+\end{scope}
+% vista lateral, 1 mm = 0,2 cm
+\begin{scope}[shift={(8.3,1.9)}]
+\fill[ceramica] (0,0) rectangle (5.83,0.28); \draw[cinza] (0,0) rectangle (5.83,0.28);
+\draw[<->,azul] (0,0.62) -- node[above] {29,15 mm} (5.83,0.62);
+\draw[vermelho,thick] (0.35,-0.25)--(0.35,0.48) (2.915,-0.25)--(2.915,0.48);
+\node[vermelho,below] at (0.35,-0.25) {ponta}; \node[vermelho,below] at (2.915,-0.25) {meio};
+\node[align=center] at (2.915,-1.25) {\textbf{A peça vista de lado, com os}\\\textbf{dois cortes da microscopia}};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{estraga}[O que não dá para recuperar depois]
+\begin{enumerate}[label=\textcolor{vermelho}{\bfseries\arabic*.}]
+\item A massa das peças cruas, antes de impregnar.
+\item A massa logo depois de calcinar. No ar, o CaO pega umidade e gás carbônico e ganha massa em pouco tempo.
+\item As amostras do meio da batelada. Só com o valor final não se calcula a velocidade da reação.
+\item O ensaio com a peça pura. A cerâmica pode reagir um pouco sozinha, e isso precisa ser descontado.
+\item O código das peças que foram para cada ensaio.
+\end{enumerate}
+\end{estraga}
+
+\secao{Ordem de trabalho}{}
+As três concentrações de nitrato passam pelas etapas 1 a 3. Só a escolhida segue até o fim. O reator contínuo precisa terminar até o começo de abril, quando a bancada passa para a disciplina de graduação.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}c l Y Y@{}}
+\toprule
+& \textbf{Quando} & \textbf{O que fazer} & \textbf{Peças necessárias} \\
+\midrule
+1 & janeiro & Pesar cru, impregnar, secar, pesar, calcinar, pesar & 3 grupos de 50 de cada concentração e 1 de puras \\
+2 & janeiro & Moer e mandar para a análise de composição & 150 de cada concentração e 150 puras \\
+3 & fevereiro & Batelada com peça inteira, uma por concentração & 240 de cada concentração \\
+4 & fevereiro & Mais três bateladas, para a cinética & 480 da escolhida e 240 puras \\
+5 & fevereiro & Microscopia & 3 da escolhida e 1 pura \\
+6 & março & Reator contínuo em quatro vazões & o que encher o tubo \\
+\bottomrule
+\end{tabularx}}
+
+{\small A conta supõe 8 g de peças e 10 g de óleo por batelada, com cerca de 33 mg por peça. Com metade do óleo, metade das peças. As peças da etapa 1 são as mesmas que seguem para os ensaios.}
+
+\begin{quadro}{Segurança}
+\begin{itemize}
+\item A calcinação do nitrato solta NO\textsubscript{2}, um gás tóxico. Use a mufla com exaustão.
+\item O pó de CaO irrita pele, olhos e pulmão. Para moer, use luvas, óculos e máscara PFF2.
+\item O vapor de etanol pega fogo com facilidade. Trabalhe longe de chama e nunca aqueça em frasco fechado.
+\item As normas do laboratório valem acima deste guia.
+\end{itemize}
+\end{quadro}
+
+\newpage
+\secao{1. Pesagem}{Aba Peças}
+\pergunta{Quanto CaO ficou na parede?}
+\begin{enumerate}
+\item Seque as peças cruas na estufa, espere esfriar no dessecador e pese em grupos de 50. Pesada sozinha, uma peça ganha menos massa do que a balança mede bem.
+\item Mergulhe o grupo na solução de nitrato, seque e pese de novo.
+\item Calcine, deixe esfriar no dessecador e pese assim que esfriar.
+\item Passe um grupo de peças puras pelas mesmas etapas, com água no lugar da solução.
+\item Faça três grupos de cada concentração.
+\end{enumerate}
+\begin{anote}
+Sal usado (o rótulo diz se é anidro ou tetra-hidratado), número de impregnações, temperatura e tempo de calcinação, comprimento médio de dez peças e se elas foram mergulhadas inteiras.
+\end{anote}
+\begin{estraga}
+Tratar a massa de antes da calcinação como se fosse CaO. Nessa hora a peça tem nitrato, e só de 24\% a 34\% do que ela ganhou vira CaO.
+\end{estraga}
+As peças calcinadas em dezembro servem, desde que a massa crua tenha sido anotada. Aqueça de novo na temperatura de calcinação, esfrie no dessecador e pese.
+
+\secao{2. Composição}{Aba Composição}
+\pergunta{O que a balança mostrou é mesmo CaO?}
+\begin{enumerate}
+\item Moa as peças inteiras até o pó passar na peneira de 350 mesh e misture bem.
+\item Mande a peça pura junto com as três concentrações. A cerâmica já tem um pouco de cálcio, e ele precisa ser descontado.
+\item Se a análise for por EDS, use o pó da peça inteira. Feito só na superfície, o EDS exagera a quantidade total.
+\end{enumerate}
+\begin{anote}[O que o LRAC pede para a FRX]
+Mais de 5 g de pó com menos de 50\um{} por amostra, em embalagem que não seja metálica. Papel alumínio não pode. A amostra não volta.
+\end{anote}
+Se faltar peça, há um caminho mais barato: dissolver o CaO em ácido e titular o cálcio com EDTA, que gasta cerca de 1 g de pó. Pergunte antes ao Prof. Suppino.
+
+\secao{3. Microscopia}{Aba Microscopia}
+\pergunta{O CaO forma uma camada ou entrou na cerâmica?}
+\begin{enumerate}
+\item Corte a peça na transversal, na ponta e no meio do comprimento, com o canal inteiro na imagem.
+\item Meça a espessura em dez pontos ou mais, metade nos cantos e metade no meio dos lados. Escolha os pontos antes de olhar a camada.
+\item Peça o mapa de cálcio da mesma região. Ele mostra se o cálcio está na superfície ou dentro da parede.
+\item Comece com 2000 vezes de aumento. Pela conta da massa, a camada deve ter de 0,5 a 4\um.
+\end{enumerate}
+\begin{anote}
+Guarde a imagem original, com a escala e o código no nome, como \texttt{C30-01\_p1\_canto\_2000x.tif}.
+\end{anote}
+\begin{estraga}
+Medir só onde a camada aparece bem. A média sai maior do que é.
+\end{estraga}
+
+\newpage
+\secao{4. Batelada}{Abas Planejar, Bateladas e Amostras}
+\pergunta{Com que velocidade o CaO reage, e quanto a peça inteira perde em relação ao pó?}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l Y l Y@{}}
+\toprule
+\textbf{Ensaio} & \textbf{O que vai no balão} & \textbf{Amostras} & \textbf{Para quê} \\
+\midrule
+B01 a B03 & Peça inteira, uma concentração em cada & 5 tempos & escolher a concentração \\
+B04 & Peça pura, moída & 2 tempos & descontar a cerâmica \\
+B05 & Peça moída da escolhida & 5 tempos & velocidade do CaO \\
+B06 & Peça inteira da escolhida, em outra rotação & 5 tempos e 1 sem as peças & ver se o líquido circula nos canais e se o cálcio se dissolve \\
+\bottomrule
+\end{tabularx}}
+
+Todos a 70\grau, com 9 mols de etanol por mol de óleo, a mesma massa de peças e o mesmo método de análise. Só o B06 muda a rotação.
+\begin{enumerate}
+\item Abra a aba Planejar antes de separar as peças. Com etanol o CaO reage bem mais devagar que com metanol, e com pouca peça o resultado parece zero. A aba mostra a conversão esperada e sugere os tempos das amostras.
+\item Se o catalisador ficou mais de 24 h guardado, calcine de novo.
+\item Aqueça o óleo com o etanol antes de pôr as peças, com o condensador ligado e sem vácuo. Olhe o líquido quente e veja se há uma fase ou duas. Tire uma foto.
+\item Ponha as peças e comece a contar o tempo. Meça a temperatura dentro do líquido, porque o banho costuma estar mais quente.
+\item Filtre cada amostra na hora, em filtro de 0,45\um, e ponha no gelo. Somadas, as amostras devem ficar abaixo de 10\% do líquido, cerca de 0,3 mL cada uma.
+\item No B06, depois da última amostra, tire as peças, mantenha o líquido quente por mais 2 h e colha outra. Se o resultado subir, há cálcio dissolvido reagindo.
+\item Pese o balão no começo e no fim. A diferença, descontadas as amostras, é o etanol perdido.
+\end{enumerate}
+\begin{anote}
+O que o número mede: conversão do óleo ou rendimento em éster. A planilha tem uma coluna para isso.
+\end{anote}
+\begin{estraga}
+Anotar só o resultado final, ou trocar o método de análise no meio da série.
+\end{estraga}
+Para cromatografia, o LRAC pede cerca de 5 mL por amostra, em duplicata, e o balão tem só 18 mL. Combine antes o envio de amostra diluída. Se sobrar tempo, repita o B05 a 60 e a 65\grau, para o modelo valer em outras temperaturas.
+
+\secao{5. Reator contínuo}{Aba Contínuo}
+\pergunta{O modelo acerta quando a vazão muda?}
+\begin{enumerate}
+\item Meça o diâmetro interno do tubo e a altura do leito. Conte as peças.
+\item Encha o leito com etanol de uma proveta e anote quanto coube. Água não serve, porque reage com o CaO.
+\item Meça a vazão na saída, recolhendo o líquido por um tempo marcado. O visor da bomba pode errar.
+\item Depois de mudar a vazão, espere passar três vezes o volume de líquido do leito. Faça então três leituras. Se forem parecidas, o reator entrou em regime.
+\item Use quatro vazões e repita a primeira no fim. Se o resultado cair, o catalisador perdeu atividade.
+\end{enumerate}
+\begin{estraga}
+Colher a amostra antes de o reator entrar em regime.
+\end{estraga}
+
+\secao{Como entregar}{}
+\begin{itemize}
+\item Preencha a planilha no dia do ensaio e olhe a coluna Situação.
+\item Uma vez por semana, mande a planilha para o Gabriel. Vocês recebem de volta a lista do que corrigir e do que medir em seguida.
+\item Guarde laudos, cromatogramas e imagens numa pasta só, com o código no nome do arquivo.
+\end{itemize}
+
+
+\begin{quadro}{A combinar com o Prof. Suppino antes de começar}
+\begin{itemize}
+\item O método para medir a conversão e quem faz a análise.
+\item As três concentrações de nitrato, o critério para escolher uma e as condições de calcinação.
+\item Os 70\grau{} e a razão de 9 para 1, iguais aos de Fonseca (2026).
+\item O tubo e a bomba do reator contínuo. Pela estimativa do modelo, um leito com 50 mL de líquido pede de 0,1 a 1 mL/min. Num tubo com menos de 29 mm as peças não conseguem deitar, e mais líquido passa pelos canais.
+\item Se o líquido passa uma vez só pelo leito ou se volta para o começo.
+\end{itemize}
+\end{quadro}
+\end{document}

@@ -1,0 +1,108 @@
+\documentclass[10pt]{article}
+\usepackage{../experimental/guia/estilo}
+\renewcommand{\rodape}{Plano de 2027, versão de 01/01/2027}
+\begin{document}
+\titulo{Plano de 2027}{Laboratório, STAR-CCM+ e qualificação}{Versão de 1º de janeiro de 2027}
+
+\secao{O ano em uma tabela}{}
+{\small
+\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\toprule
+& \textbf{Laboratório} & \textbf{STAR-CCM+} & \textbf{Texto} \\
+\midrule
+Janeiro & Pesagem das três concentrações e da peça pura. Análise de composição & Licença em renovação. Salvar as páginas da documentação & Entra a parte A das correções \\ \addlinespace
+Fevereiro & Bateladas e microscopia. Preparo das peças do reator contínuo & Com a licença, conferir a gravidade e refazer a corrida C & Entra a parte B, já com o valor conferido \\ \addlinespace
+Março & Reator contínuo, até o começo de abril & Sem corrida nova & Exame de qualificação \\ \addlinespace
+Abril e maio & Bancada com a disciplina de graduação. Ainda cabem bateladas no rotaevaporador & Canal quadrado, e depois etanol com a carga de CaO medida & Capítulo de resultados experimentais \\ \addlinespace
+Junho e julho & Janela de reserva para o contínuo & Uma simulação por vazão do laboratório & Comparação entre modelo e experimento \\ \addlinespace
+2º semestre & & Varredura de parâmetros & Dissertação e defesa \\
+\bottomrule
+\end{tabularx}}
+
+\secao{O que fazer}{}
+\pergunta{Toda semana, durante os ensaios}
+\begin{enumerate}
+\item Receber a planilha preenchida e passar pelo processador.
+\item Encaminhar aos dois o recado que ele devolve, com o que corrigir e o que medir em seguida.
+\end{enumerate}
+\vspace{3pt}
+\pergunta{Quando a licença voltar}
+\begin{enumerate}
+\item Abrir \texttt{Fase3\_CaO\_4a1.sim} e seguir as Etapas 0 e 1 do roteiro da Fase 4. São quatro leituras e uma corrida curta.
+\item Nessa corrida, gravar uma macro pelo menu Macro, opção Start Recording. O arquivo \texttt{.java} que ela gera permite escrever as corridas seguintes prontas para executar.
+\item Guardar cada arquivo \texttt{.sim} com nome novo. Nunca salvar por cima do anterior.
+\end{enumerate}
+
+\secao{O que cada medida muda no STAR-CCM+}{}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+\toprule
+\textbf{Medida do laboratório} & \textbf{Onde entra} & \textbf{Efeito no resultado} \\
+\midrule
+Carga de CaO por área de parede & \texttt{washcoat\_factor} & a taxa na parede cresce na mesma proporção \\
+Constante da batelada com peça moída & \texttt{k\_cat} & a taxa na parede cresce na mesma proporção \\
+Razão entre peça inteira e peça moída & \texttt{eta\_washcoat} & desconta a difusão dentro da camada \\
+Vazão e número de peças & velocidade na entrada & muda o tempo de contato \\
+Razão entre etanol e óleo & composição na entrada & muda a fração de óleo que chega à parede \\
+Densidade e viscosidade da mistura & propriedades do fluido & mudam a perda de carga e a difusividade \\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\secao{Páginas da documentação para salvar em PDF}{portal do Simcenter STAR-CCM+}
+O ícone da impressora, no alto de cada página, gera o PDF. Em ordem de utilidade:
+
+\vspace{2pt}
+{\small
+\begin{tabularx}{\linewidth}{@{}c Y Y@{}}
+\toprule
+& \textbf{O que buscar} & \textbf{Para quê} \\
+\midrule
+1 & Reference Values, com Gravity e Reference Density & saber que densidade o programa usa na pressão da saída \\
+2 & Pressure Outlet & saber o que ele faz com o líquido que volta pela saída \\
+3 & Directed Mesh, em Tutorials, Mesh & fazer a malha do canal quadrado \\
+4 & Species and Passive Scalars, em Theory & citar no texto a equação de transporte das espécies \\
+5 & Numerical Flow Solution, em Theory & citar o esquema de discretização, pergunta comum em banca \\
+\bottomrule
+\end{tabularx}}
+
+As duas primeiras podem confirmar ou descartar a hipótese da gravidade antes de a licença voltar.
+
+\secao{Pontos para decidir com o Prof. Suppino}{}
+Com etanol, o CaO deve reagir de 15 a 45 vezes mais devagar do que indica a constante de Melo (2023), usada no Capítulo 3. A faixa foi estimada a partir de rendimentos finais a 70\grau{} publicados por Watcharathamrongkul et al. (2010), Guebara (2021) e Đokić-Stojanović et al. (2019). A batelada de fevereiro vai confirmar ou corrigir esse valor. Até lá, três pontos pedem atenção.
+\begin{itemize}
+\item A 1 mm/s, a conversão por passe de uma peça cairia de 7,1\% para algo entre 0,04\% e 1,2\%.
+\item O regime deixaria de ser misto e passaria a ser limitado pela reação. Nesse caso contam a massa de CaO e o tempo de contato, e a forma do canal pesa pouco.
+\item O reator contínuo precisaria de vazão baixa, de 0,1 a 1 mL/min para um leito com 50 mL de líquido, ou de reciclo. Essa vazão orienta a escolha da bomba e o número de peças.
+\end{itemize}
+As demais decisões, sobre método de análise, calcinação e tubo, estão na última página do guia de coleta.
+
+\secao{Se algo sair do previsto}{}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm} Y@{}}
+\toprule
+\textbf{Situação} & \textbf{Saída} \\
+\midrule
+A licença não volta até o fim de fevereiro & A parte B do texto entra com o cálculo feito fora do STAR-CCM+, declarado como hipótese \\
+Faltam peças para todos os ensaios & Manter pesagem e as bateladas com peça inteira, moída e pura. Trocar a FRX por titulação do cálcio \\
+A batelada não mostra reação & Conferir na aba Planejar se havia CaO suficiente. Aumentar o tempo ou impregnar de novo antes de concluir que o catalisador não funciona \\
+A peça inteira reage mais em rotação alta & O líquido não circulava nos canais. Usar o resultado da rotação maior e repetir com outra ainda mais alta \\
+O contínuo não cabe até abril & A batelada já alimenta o modelo. A comparação por vazão fica para junho \\
+\bottomrule
+\end{tabularx}}
+
+\secao{Onde está cada coisa}{pasta biodiesel\_monolith\_cfd}
+{\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+\textbf{Arquivo} & \textbf{O que é} \\
+\midrule
+\texttt{experimental/guia/guia\_de\_coleta.pdf} & o que os dois medem e como \\
+\texttt{experimental/modelos/planilha\_laboratorio.xlsx} & onde eles anotam \\
+\texttt{experimental/processar.py} & lê a planilha, escreve o recado e calcula as entradas do modelo \\
+\texttt{docs/starccm\_fase4\_canal\_quadrado\_procedimento.md} & roteiro do STAR-CCM+, das Etapas 0 a 6 \\
+\texttt{docs/recirculacao\_na\_saida.md} & a hipótese da gravidade e os números que a sustentam \\
+\texttt{escrita/propostas/2027-01-01\_correcoes.md} & correções do texto, partes A e B \\
+\bottomrule
+\end{tabularx}}
+\end{document}

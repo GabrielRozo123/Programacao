@@ -43,6 +43,10 @@ Literatura/
 | 8 | Mohd Laziz, A. et al. | Rapid Production of Biodiesel in a Microchannel Reactor at Room Temperature (CES) | Artigo | CFD | 2020 | [10.1016/j.ces.2020.115532](https://doi.org/10.1016/j.ces.2020.115532) | ✅ Fichado |
 | 9 | Melo, V. M. (FEQ, Dissertação) | Metanólise de óleo de soja com CaO suportado em biochar | Dissertação | Cinética CaO | 2023 | — | ⭐ Ref. principal |
 | 10 | Fonseca, R. V. S. (FEQ, Dissertação) | Transesterificação etílica com CaO e CaO/Al₂O₃ | Dissertação | Difusividade no poro | 2026 | — | ✅ Lido |
+| 11 | Watcharathamrongkul, K. et al. | Calcium oxide based catalysts for ethanolysis of soybean oil | Artigo | CaO com etanol | 2010 | [AGRIS](https://agris.fao.org/search/en/records/6473a46e13d110e4e7a791bf) | 🔲 Só o resumo |
+| 12 | Guebara, P. F. (UNESP, Tese) | Catalisadores de CaO dopados para biodiesel etílico | Tese | CaO com etanol | 2021 | [Repositório UNESP](https://repositorio.unesp.br/server/api/core/bitstreams/455aa802-6920-4af5-9524-a91e390b1d58/content) | ✅ Lido |
+| 13 | Đokić-Stojanović, D. et al. | Cossolventes na etanólise de óleo de girassol com CaO | Artigo | CaO com etanol | 2019 | [DOAJ](https://doaj.org/article/cc70877fcc35416890b590ce70aa01e4) | 🔲 Só o resumo |
+| 14 | Veličković, A. V. et al. | Kinetics of the sunflower oil ethanolysis using CaO as catalyst | Artigo | Cinética com etanol | 2016 | [10.2298/CICEQ160106003V](https://doi.org/10.2298/CICEQ160106003V) | 🔲 Na fila |
 
 **Legenda de Status:**
 - ✅ Lido e fichado
@@ -99,6 +103,14 @@ REATOR MONOLÍTICO (canal representativo pseudo-2D)
 
                     Ver: 06_Modelagem_e_Simulacao/FASE3_resultados_CFD.md
 ```
+
+### O que o etanol pode mudar
+
+A rota definida em dezembro de 2026 é a etílica. Três trabalhos publicados indicam
+que, com etanol, o CaO reage de 15 a 45 vezes mais devagar do que a constante de
+Melo (2023). Nesse caso o canal real opera com Da entre 0,002 e 0,052, limitado
+pela reação, e a conclusão da Fase 3 abaixo fica restrita ao metanol. É
+estimativa. Ver `05_Biodiesel_e_Transesterificacao/ETANOLISE_CaO.md`.
 
 ### O que a Fase 3 mudou
 

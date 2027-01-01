@@ -1,19 +1,29 @@
 # Dados experimentais
 
-Área de entrada das medidas do laboratório. Cada arquivo de `modelos/` traz as colunas esperadas e uma explicação no alto.
+Do laboratório ao modelo em quatro passos.
 
-1. Copie os arquivos de `modelos/` para `dados/` e preencha. Separador: ponto e vírgula. Vírgula decimal é aceita.
-2. Rode `python3 processar.py`. O resultado sai em `saida/parametros.md`.
-3. Resolva os avisos antes de levar qualquer número ao STAR-CCM+.
+1. Os alunos seguem `guia/guia_de_coleta.pdf` e preenchem `modelos/planilha_laboratorio.xlsx`.
+2. A planilha preenchida vai para `dados/`.
+3. `python3 processar.py` lê a planilha mais nova e grava três arquivos em `saida/`.
+4. O recado volta para os alunos, e os valores do resumo vão para o STAR-CCM+.
+
+| Arquivo em `saida/` | Para quem | O que traz |
+|---|---|---|
+| `recado.txt` | alunos | o que corrigir, o que falta e a próxima medida, com aba e linha |
+| `resumo.md` | Gabriel | situação de cada entrada do modelo e os valores para digitar no STAR-CCM+ |
+| `parametros.json` | scripts | todas as contas |
 
 `dados/` e `saida/` não vão para o GitHub, porque o repositório é público.
 
-| Arquivo | Ensaio | O que fornece ao modelo |
-|---|---|---|
-| `pesagem.csv` | massa crua, seca e calcinada | carga de CaO por área de parede, $w$ |
-| `composicao.csv` | EDX ou FRX | teor real de CaO, para conferir a pesagem |
-| `microscopia.csv` | MEV da seção do canal | espessura e local do óxido, $\delta$ |
-| `batelada.csv` | conversão no tempo | constante cinética, $\eta$ medido e $D_p$ |
-| `reator_continuo.csv` | conversão por vazão | curva de validação do modelo |
+## Como o sistema se protege de erro
 
-O que o laboratório precisa saber antes de medir está em `PERGUNTAS_LABORATORIO.md`. As tabelas e figuras que os dados vão preencher estão em `ESQUELETO_RESULTADOS.md`.
+- A planilha confere cada linha enquanto é preenchida, na coluna Situação.
+- O processador ignora as colunas calculadas e refaz todas as contas.
+- Dado ausente fica ausente. Nada é completado por estimativa sem aviso.
+- As colunas têm definição única, em `esquema.py`. Para mudar uma coluna, edite esse arquivo e rode `montar_planilha.py`.
+- `teste_processar.py` monta planilhas com resposta conhecida e confere se ela é recuperada. Testa também os erros comuns de preenchimento e compara as fórmulas da planilha com o processador.
+
+## Outros arquivos
+
+- `PERGUNTAS_LABORATORIO.md`: o que decidir com o Prof. Suppino.
+- `ESQUELETO_RESULTADOS.md`: tabelas e figuras que os dados vão preencher.

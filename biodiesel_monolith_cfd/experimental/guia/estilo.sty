@@ -1,0 +1,40 @@
+% Aparência comum ao guia de coleta e ao plano de 2027
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,top=1.5cm,bottom=1.6cm,left=1.9cm,right=1.9cm,footskip=0.9cm]{geometry}
+\usepackage{microtype,xcolor,tikz,booktabs,tabularx,enumitem,array,needspace}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\definecolor{azul}{HTML}{1F3A5F}
+\definecolor{cinza}{HTML}{5F6B7A}
+\definecolor{amarelo}{HTML}{FFF6CC}
+\definecolor{ambar}{HTML}{C98A00}
+\definecolor{rosa}{HTML}{FBE9E7}
+\definecolor{vermelho}{HTML}{A32015}
+\definecolor{claro}{HTML}{F0F2F5}
+\definecolor{ceramica}{HTML}{D9D3C7}
+\definecolor{camada}{HTML}{E08A1E}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{leftmargin=1.5em,itemsep=1.5pt,topsep=0pt,partopsep=0pt,parsep=0pt}
+\setlist[enumerate]{label=\textcolor{azul}{\bfseries\arabic*.}}
+\setlist[itemize]{label=\textcolor{azul}{\footnotesize$\bullet$}}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\titulo}[3]{{\color{azul}\fontsize{20}{23}\selectfont\bfseries #1\par}\vspace{1pt}{\large\color{cinza}#2\par}\vspace{1pt}{\small\color{cinza}#3\par}\vspace{3pt}{\color{azul}\hrule height 1.2pt}\vspace{5pt}}
+\newcommand{\secao}[2]{\par\needspace{5\baselineskip}\vspace{6pt}{\color{azul}\large\bfseries #1\strut}\hfill{\small\color{cinza}#2}\par\nobreak{\color{azul!35}\hrule height 0.5pt}\nobreak\vspace{2pt}}
+\newcommand{\pergunta}[1]{{\color{azul}\bfseries #1}\par}
+\tcbset{faixa/.style={enhanced,breakable=false,boxrule=0pt,frame hidden,sharp corners,left=7pt,right=6pt,top=3.5pt,bottom=3.5pt,before skip=5pt,after skip=5pt,fontupper=\small,fonttitle=\small\bfseries,attach title to upper={\par},parbox=false}}
+\newtcolorbox{anote}[1][Anote]{faixa,colback=amarelo,borderline west={2.5pt}{0pt}{ambar},coltitle=ambar!75!black,title={#1}}
+\newtcolorbox{estraga}[1][O que estraga este dado]{faixa,colback=rosa,borderline west={2.5pt}{0pt}{vermelho},coltitle=vermelho,title={#1}}
+\newtcolorbox{quadro}[1]{faixa,colback=claro,borderline west={2.5pt}{0pt}{azul},coltitle=azul,title={#1}}
+\newcommand{\grau}{\,\textdegree C}
+\newcommand{\um}{\,\textmu m}
+\makeatletter
+\def\ps@rodape{\def\@oddhead{}\def\@evenhead{}\def\@oddfoot{\hfil\footnotesize\color{cinza}\rodape\hfil\llap{\thepage}}\let\@evenfoot\@oddfoot}
+\makeatother
+\newcommand{\rodape}{}
+\pagestyle{rodape}

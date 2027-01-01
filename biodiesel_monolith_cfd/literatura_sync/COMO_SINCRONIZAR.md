@@ -8,6 +8,7 @@ Os arquivos desta pasta ficam versionados aqui e são copiados manualmente.
 ```
 README.md                        →  raiz (SUBSTITUI o atual)
 FASE3_resultados_CFD.md          →  06_Modelagem_e_Simulacao/
+ETANOLISE_CaO.md                 →  05_Biodiesel_e_Transesterificacao/
 fig4_camada_limite_x49mm.pdf     →  06_Modelagem_e_Simulacao/figuras/
 fig4_camada_limite_x49mm.png     →  06_Modelagem_e_Simulacao/figuras/
 fig5_thiele_washcoat.pdf         →  06_Modelagem_e_Simulacao/figuras/
@@ -34,6 +35,7 @@ New-Item -ItemType Directory -Force -Path 06_Modelagem_e_Simulacao\figuras, 06_M
 
 Copy-Item "$origem\README.md" .
 Copy-Item "$origem\FASE3_resultados_CFD.md" 06_Modelagem_e_Simulacao\
+Copy-Item "$origem\ETANOLISE_CaO.md" 05_Biodiesel_e_Transesterificacao\
 Copy-Item "$origem\*.pdf" 06_Modelagem_e_Simulacao\figuras\
 Copy-Item "$origem\*.png" 06_Modelagem_e_Simulacao\figuras\
 Copy-Item "$origem\*.csv" 06_Modelagem_e_Simulacao\dados\
