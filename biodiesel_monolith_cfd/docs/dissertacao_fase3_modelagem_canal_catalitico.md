@@ -283,6 +283,8 @@ d/dt ∫ρY dV  = −4,23 × 10⁻¹¹ kg s⁻¹
 ṁ(Y_in−Y_out)= −4,17 × 10⁻¹⁰ kg s⁻¹     (de perfil medido em x = 49 mm)
 ```
 
+> **Atualização de janeiro de 2027.** O termo convectivo acima usou a parábola analítica. Com a velocidade do STAR-CCM+ na mesma sonda ele vale 4,97 × 10⁻¹⁰ kg s⁻¹, e o resíduo cai para 2,7 %. Ver `recirculacao_na_saida.md`.
+
 Resíduo de ~20%, atribuível a dois efeitos identificados: a sonda está 1 mm a
 montante da saída, não captando a reação no último milímetro de parede, e
 dM/dt ainda vale 7,6% do fluxo em t = 150 s, de modo que o regime permanente não

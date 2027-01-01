@@ -290,7 +290,11 @@ mesma condição, medida de duas formas:
 
 Só o inventário responde à pergunta certa.
 
-### 9.4 Outras
+### 9.4 Gravidade com densidade de referência diferente da do fluido
+
+Causa provável do refluxo que apareceu em várias corridas, da perda de carga 4,9% alta, do perfil distorcido em 49 mm e do relatório de saída sem uso. Conferir se `Gravity` está ativo em todo arquivo novo. Análise em `recirculacao_na_saida.md`.
+
+### 9.5 Outras
 
 | Armadilha | Sintoma | Correção |
 |---|---|---|
@@ -616,7 +620,8 @@ com a fração mássica da mesma face, e os dois números saem do mesmo campo.
 
 `scripts/verificacao_independente_canal.py` resolve a mesma equação de transporte
 fora do STAR-CCM+ (volumes finitos, marcha em x, perfil de Poiseuille, mesma
-cinética de parede, sem difusão axial). Três malhas concordam até a quarta casa.
+cinética de parede, sem difusão axial). Entre as duas malhas mais finas, a fração na
+parede varia menos de 1e-4.
 
 ```
                               independente   STAR-CCM+ (C)   diferença
@@ -627,7 +632,9 @@ espessura a 49 mm (limiar 1e-4)   342 µm         entre 324 e 374 µm
 ```
 
 Verifica a solução numérica. Não valida a física, porque cinética, difusividade
-e geometria são as mesmas nos dois cálculos.
+e geometria são as mesmas nos dois cálculos. As diferenças na parede e na conversão
+são uma evidência só, pois a conversão vem do mesmo fluxo. A recirculação na saída
+explica o 1,1 % (ver `recirculacao_na_saida.md`).
 
 ### Comparação com a corrida B (teste de invariância)
 

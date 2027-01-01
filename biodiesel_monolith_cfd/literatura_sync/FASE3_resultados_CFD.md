@@ -261,17 +261,29 @@ passe deu 1,386 %, contra 1,402 % do STAR-CCM+, e a fração mássica na parede 
 0,5458 da alimentação, contra 0,5518. As duas diferenças são de 1,1 %. Código em
 `scripts/verificacao_independente_canal.py`.
 
+**Recirculação na saída (hipótese a conferir).** O perfil de velocidade em 49 mm
+difere do de Poiseuille em até 38 % junto à parede. Um cálculo 2D com gravidade e
+sem parâmetro ajustado reproduz esse desvio, a perda de carga 4,9 % alta e o
+relatório de saída. O efeito fica nos últimos 2 mm. Sem ele, a conversão passa de
+1,40 % para 1,39 % e o Da de 0,76 para 0,78. Análise em
+`docs/recirculacao_na_saida.md`.
+
+**Balanço de massa da corrida B.** O resíduo de 17 % vinha do uso da parábola
+analítica no termo convectivo. Com a velocidade do STAR-CCM+ ele cai para 2,7 %, e
+a reação no último milímetro explica o restante.
+
 **Espessura da camada-limite.** O limiar de 1e-4 é cruzado entre os centroides de
 324 e 374 µm. Interpolado, dá 356 µm, contra 342 µm da solução independente e
-324 µm da escala de Lévêque com o mesmo limiar. A resolução nessa região é de
+323 µm da escala de Lévêque com o mesmo limiar. A resolução nessa região é de
 50 µm.
 
 **Coeficiente de transferência.** Com a cinética de parede do trabalho, o valor
-local fica de 12 % a 18 % acima do previsto por Lévêque com concentração de parede
-uniforme. O limite teórico dessa diferença é 21 %.
+local fica acima do previsto por Lévêque com concentração de parede uniforme, 17 % a
+1 mm da entrada e 9 % na saída. O limite teórico dessa diferença é 21 %.
 
 **Faixa de espessura útil do recobrimento.** Os 10 a 15 µm valem para o maior D_p
-da literatura. Com o menor, a faixa cai para 2,6 a 3,9 µm.
+da literatura e para a constante cinética adotada. Com o menor D_p, a faixa cai para
+2,6 a 3,9 µm.
 
 **Rota.** Os próximos ensaios e simulações usam etanol, entre 60 e 70 °C. Os
 resultados desta fase são com metanol e servem de verificação do método.

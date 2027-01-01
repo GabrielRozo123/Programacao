@@ -36,6 +36,8 @@ O solver então renormaliza — e é aqui que o erro se torna invisível. A
 renormalização distribui o desvio **proporcionalmente a Y_i**. A espécie
 majoritária absorve quase todo o erro, e as minoritárias quase nada.
 
+> **Atualização de janeiro de 2027.** Há uma explicação física provável para este caso: recirculação na saída, com vazão bruta cerca de vinte vezes maior que a líquida. O relatório pondera pela vazão bruta e dilui o déficit na mesma proporção. Ver `recirculacao_na_saida.md`.
+
 ### Como se manifestou
 
 No sistema estudado, o triglicerídeo responde por 82% da massa e o metanol tem
