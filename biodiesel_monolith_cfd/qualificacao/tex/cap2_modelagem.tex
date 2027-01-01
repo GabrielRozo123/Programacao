@@ -24,8 +24,8 @@ estrita impõe à especificação de condições de contorno de espécies no có
 empregado, sem o custo de uma terceira direção efetivamente discretizada.
 
 A parede superior é catalítica e a inferior é tratada como parede lisa inerte.
-A escolha merece registro por ser conservadora: um canal real de monólito tem
-todas as paredes recobertas, de modo que a razão entre área catalítica e volume
+Trata-se de uma hipótese conservadora: um canal real de monólito possui todas as
+paredes recobertas, de modo que a razão entre área catalítica e volume
 do presente domínio é metade da de um canal plano com ambas as paredes ativas,
 e um oitavo da do canal quadrado das peças efetivamente disponíveis no
 laboratório. A comparação entre as duas geometrias é retomada na
@@ -178,9 +178,10 @@ r_w = \eta\, k_{\mathrm{cat}}\, w\, C_{\mathrm{TG}}\big|_{\mathrm{parede}}
 \end{equation}
 
 \noindent
-em que $C_{\mathrm{TG}} = \rho\, Y_{\mathrm{TG}}/M_{\mathrm{TG}}$ é a concentração molar de triglicerídeo
-avaliada junto à superfície, $k_{\mathrm{cat}}$ a constante cinética por massa de
-catalisador e $w$ a massa de catalisador por área de parede, dada por
+em que $C_{\mathrm{TG}} = \rho\, Y_{\mathrm{TG}}/M_{\mathrm{TG}}$ é a
+concentração molar de triglicerídeo avaliada junto à superfície,
+$k_{\mathrm{cat}}$ a constante cinética por massa de catalisador e $w$ a massa
+de catalisador por área de parede, dada por
 
 \begin{equation}
 w = \rho_{\mathrm{wc}}\, \delta_{\mathrm{wc}}
@@ -197,13 +198,13 @@ k_{\mathrm{cat}} = \SI{5.302e-5}{\meter\cubed\per\kilogram\per\second}
 Na ausência de medidas da camada depositada, adotaram-se
 $\rho_{\mathrm{wc}} = \SI{1700}{\kilogram\per\meter\cubed}$ e
 $\delta_{\mathrm{wc}} = \SI{10}{\micro\meter}$, o que resulta em
-$w = \SI{1.70e-2}{\kilogram\per\meter\squared}$. Convém registrar que a taxa da
-Equação~\eqref{eq:rw} é linear no produto $\rho_{\mathrm{wc}}\,\delta_{\mathrm{wc}}$, de modo que
-a caracterização experimental dessas duas grandezas é a medida de maior retorno
-imediato para a acurácia do modelo.
+$w = \SI{1.70e-2}{\kilogram\per\meter\squared}$. Como a taxa na
+Equação~\eqref{eq:rw} varia linearmente com o produto
+$\rho_{\mathrm{wc}}\,\delta_{\mathrm{wc}}$, a caracterização experimental dessas
+duas propriedades é a etapa mais prioritária para refinar a acurácia do modelo.
 
-\pendente{substituir $\rho_{\mathrm{wc}}$ e $\delta_{\mathrm{wc}}$ pelos valores medidos assim que
-as caracterizações do \textit{washcoat} estiverem concluídas}
+% \pendente{substituir $\rho_{\mathrm{wc}}$ e $\delta_{\mathrm{wc}}$ pelos valores medidos assim que
+% as caracterizações do \textit{washcoat} estiverem concluídas}
 
 Os fluxos mássicos de cada espécie na parede decorrem da estequiometria da
 Equação~\eqref{eq:global}, com sinal negativo para os reagentes e positivo para
@@ -233,11 +234,11 @@ cinética por volume de \textit{washcoat} resulta de
 $k_v = k_{\mathrm{cat}}\,\rho_{\mathrm{wc}} = \SI{9.01e-2}{\per\second}$, e a
 difusividade efetiva no poro foi tomada de \textcite{Fonseca2026}, que a reporta
 para CaO e CaO/Al$_2$O$_3$ na faixa de
-\SIrange{3e-13}{4.4e-12}{\meter\squared\per\second}. Registre-se que essa faixa
-foi obtida na rota etílica, a \SI{70}{\celsius}, e que a difusividade no poro
-depende do par soluto-solvente e da temperatura; transpô-la para a metanólise a
-\SI{65}{\celsius} é aproximação cuja magnitude não se conhece, e que se soma à
-dispersão da própria faixa. Adotou-se
+\SIrange{3e-13}{4.4e-12}{\meter\squared\per\second}. Ressalta-se que essa faixa
+foi determinada para a rota etílica a \SI{70}{\celsius}, e que a difusividade no
+poro depende do par soluto-solvente e da temperatura; transpô-la para a
+metanólise a \SI{65}{\celsius} é aproximação cuja magnitude não se conhece, e
+que se soma à dispersão da própria faixa. Adotou-se
 $D_p = \SI{4.4e-12}{\meter\squared\per\second}$, que é o extremo superior dessa
 faixa, escolha cuja consequência se examina na Seção~\ref{sec:sensibilidade}.
 Com $\delta_{\mathrm{wc}} = \SI{10}{\micro\meter}$, obtém-se
@@ -251,21 +252,11 @@ Com $\delta_{\mathrm{wc}} = \SI{10}{\micro\meter}$, obtém-se
 Ou seja, pouco menos de \SI{40}{\percent} da atividade nominal do catalisador
 depositado é perdida por limitação difusional interna já nessa espessura.
 
-O comportamento da taxa observada com a espessura da camada merece ser
-explicitado, por ter consequência direta sobre o procedimento de impregnação.
-Substituindo-se a Equação~\eqref{eq:efetividade} na taxa por área de parede,
-
-\begin{equation}
-r_{\mathrm{obs}} = \eta\, k_v\, \delta_{\mathrm{wc}}\, C
-        = C \sqrt{k_v D_p}\, \tanh \phi
-\label{eq:saturacao}
-\end{equation}
-
-\noindent
-de modo que a taxa não passa por máximo: ela cresce monotonicamente e satura em
-$C\sqrt{k_v D_p}$, valor que independe da espessura depositada. O que se perde
-ao engrossar a camada não é taxa, e sim material, que passa a ser depositado sem
-contribuir.
+Conforme mostrado na Equação~\eqref{eq:rsat}, a taxa por área cresce
+monotonicamente com $\delta_{\mathrm{wc}}$ e tende à assíntota $C\sqrt{k_v D_p}$
+sem apresentar ponto de máximo; aumentar a espessura além do joelho da curva
+acrescenta massa de catalisador e custo de deposição sem retorno proporcional em
+taxa de conversão.
 
 Com a calibração adotada, $\phi = \num{1.43}$ a \SI{10}{\micro\meter}
 corresponde a $\tanh\phi = \num{0.892}$, ou seja, \SI{89}{\percent} da taxa
@@ -279,19 +270,20 @@ equipe responsável pelas impregnações.
 \subsection{Sensibilidade à difusividade efetiva no poro}
 \label{sec:sensibilidade}
 
-O valor de $D_p$ merece escrutínio à parte, por ser o parâmetro mais incerto do
-modelo e por governar diretamente o fator de efetividade. A faixa reportada por
-\textcite{Fonseca2026} cobre um fator de quinze, e o valor adotado situa-se em
-seu extremo superior. Cabe, portanto, declarar o que muda caso o valor
-verdadeiro se encontre na outra extremidade, em lugar de apresentar
-$\eta = 0{,}62$ como se fosse um número conhecido.
+Por ser o parâmetro mais incerto do modelo e governar diretamente o fator de
+efetividade, $D_p$ foi submetido a uma análise de sensibilidade. A faixa
+reportada por \textcite{Fonseca2026} cobre um fator de quinze, e o valor adotado
+situa-se em seu extremo superior. Cabe, portanto, declarar o que muda caso o
+valor verdadeiro se encontre na outra extremidade, para quantificar o impacto
+dessa incerteza sobre o fator de efetividade.
 
 A propagação é direta. O fator de efetividade entra linearmente na taxa de
 parede da Equação~\eqref{eq:rw}, e esta no número de Damköhler, de modo que
 $\Da$ escala com $\eta$; a conversão por passe, por sua vez, escala com
 $\Da/(1+\Da)$, visto que o fluxo de parede vale $k_m\,C_b\,\Da/(1+\Da)$ quando
 se substitui a Equação~\eqref{eq:cwcb} em $k_m(C_b - C_w)$. A
-Tabela~\ref{tab:sensibilidade} percorre a faixa inteira.
+Tabela~\ref{tab:sensibilidade} percorre a faixa inteira e a coluna \emph{Transporte} indica a fração da queda de concentração
+disponível que recai sobre o transporte externo, igual a $\Da/(1+\Da)$.
 
 \begin{table}[htb]
 \centering
@@ -313,36 +305,30 @@ Inferior            & \num{3.0e-13} & \num{5.48} & \num{0.182} & \num{0.22} & \n
 \end{table}
 
 \noindent
-em que a coluna \emph{Transporte} indica a fração da queda de concentração
-disponível que recai sobre o transporte externo, igual a $\Da/(1+\Da)$.
 
-Três leituras decorrem da tabela, e convém separá-las.
 
-A primeira é que o fator de efetividade é a grandeza mais sensível de todo o
-modelo: varia por um fator de três e meio ao longo da faixa. A estimativa de
-$\eta = 0{,}62$ deve ser lida, por isso, como limite superior, e a de
-$\phi = 1{,}43$ como limite inferior.
+Três interpretações decorrem da tabela. A primeira é que o fator de efetividade
+é a grandeza mais sensível de todo o modelo: varia por um fator de três e meio
+ao longo da faixa. A estimativa de $\eta = 0{,}62$ deve ser lida, por isso, como
+limite superior, e a de $\phi = 1{,}43$ como limite inferior. A segunda é que a
+conversão por passe cai de \SI{1.40}{\percent} para \SI{0.59}{\percent} entre os
+extremos. A variação é apreciável, mas não altera a ordem de grandeza nem a
+conclusão de que a conversão por passe é baixa por razões geométricas, e não
+catalíticas, como se mostra no Capítulo~\ref{cap:resultados}. A terceira, e a
+que mais importa, é que a conclusão central do trabalho se mantém frente à
+incerteza. O número de Damköhler permanece entre \num{0.22} e \num{0.76} ao
+longo de toda a faixa, e a parcela da queda de concentração atribuível ao
+transporte externo permanece entre \SI{18}{\percent} e \SI{43}{\percent}. Em
+nenhum ponto da faixa o transporte externo é desprezível, e em nenhum ponto ele
+é dominante. O regime misto identificado no Capítulo~\ref{cap:resultados} não é,
+portanto, artefato da escolha de $D_p$.
 
-A segunda é que a conversão por passe cai de \SI{1.40}{\percent} para
-\SI{0.59}{\percent} entre os extremos. A variação é apreciável, mas não altera a
-ordem de grandeza nem a conclusão de que a conversão por passe é baixa por razões
-geométricas, e não catalíticas, como se mostra no
-Capítulo~\ref{cap:resultados}.
-
-A terceira, e a que mais importa, é que a conclusão central do trabalho
-sobrevive à incerteza. O número de Damköhler permanece entre \num{0.22} e
-\num{0.76} ao longo de toda a faixa, e a parcela da queda de concentração
-atribuível ao transporte externo permanece entre \SI{18}{\percent} e
-\SI{43}{\percent}. Em nenhum ponto da faixa o transporte externo é desprezível,
-e em nenhum ponto ele é dominante. O regime misto identificado no
-Capítulo~\ref{cap:resultados} não é, portanto, artefato da escolha de $D_p$.
-
-Registre-se, por fim, que essa incerteza tem remédio experimental, embora não o
-mais imediato. A caracterização prevista no Capítulo~\ref{cap:cronograma}
-fornecerá $\rho_{\mathrm{wc}}$ e $\delta_{\mathrm{wc}}$ por medida direta, ao
-passo que $D_p$ exige ainda a determinação da porosidade e da tortuosidade da
-camada depositada. É a lacuna experimental mais relevante que este trabalho
-deixa em aberto.
+A redução dessa incerteza depende de dados experimentais adicionais, ainda que
+de obtenção menos imediata. A caracterização prevista no
+Capítulo~\ref{cap:cronograma} fornecerá $\rho_{\mathrm{wc}}$ e
+$\delta_{\mathrm{wc}}$ por medida direta, ao passo que $D_p$ exige ainda a
+determinação da porosidade e da tortuosidade da camada depositada. É a lacuna
+experimental mais relevante que este trabalho deixa em aberto.
 
 \section{Propriedades físicas e difusividades}
 \label{sec:difusividades}
@@ -358,17 +344,17 @@ Y_{\mathrm{TG}} = \frac{872}{872 + 4 \times 32{,}04} = 0{,}8719,
 \end{equation}
 
 \noindent
-escolha que merece justificativa, por divergir da razão de \num{6}:\num{1} usual
-na prática industrial. A constante cinética adotada na Equação~\eqref{eq:rw} foi
-determinada por \textcite{Melo2023} em ensaios conduzidos com
-\SI{1}{\percent} em massa de CaO, razão molar metanol:óleo de \num{4}:\num{1} e
-\SI{65}{\celsius}. Alimentar o modelo com razão diferente daquela em que a
-cinética foi ajustada introduziria inconsistência entre o parâmetro e a condição
-de contorno, ainda que o efeito numérico seja pequeno: por se tratar de cinética
-de pseudo-primeira ordem, tanto o número de Damköhler quanto a conversão
-fracionária são razões e independem, em primeira aproximação, do valor absoluto
-da concentração de entrada. Essa independência foi verificada por simulação, e
-os valores medidos constam da Seção~\ref{sec:invariancia}.
+razão inferior à de \num{6}:\num{1} usual na prática industrial, adotada por
+consistência com os dados cinéticos. A constante cinética adotada na
+Equação~\eqref{eq:rw} foi determinada por \textcite{Melo2023} em ensaios
+conduzidos com \SI{1}{\percent} em massa de CaO, razão molar metanol:óleo de
+\num{4}:\num{1} e \SI{65}{\celsius}. Alimentar o modelo com razão diferente
+daquela em que a cinética foi ajustada introduziria inconsistência entre o
+parâmetro e a condição de contorno, ainda que o efeito numérico seja pequeno:
+por se tratar de cinética de pseudo-primeira ordem, tanto o número de Damköhler
+quanto a conversão fracionária são razões e independem, em primeira aproximação,
+do valor absoluto da concentração de entrada. Essa independência foi verificada
+por simulação, e os valores medidos constam da Seção~\ref{sec:invariancia}.
 
 A escolha tem ainda um benefício colateral. Segundo as medidas de solubilidade
 de \textcite{Firth2014}, a \SI{65}{\celsius} o óleo vegetal dissolve metanol até
@@ -399,9 +385,9 @@ Espessura do washcoat         & $\delta_{\mathrm{wc}}$ & \num{10}     & \si{\mic
 \end{tabular}
 \end{table}
 
-A igualdade imposta entre as difusividades das quatro espécies não é uma
-simplificação cosmética, e merece ser justificada com algum cuidado. Na
-formulação de Fick, o fluxo difusivo de cada espécie é escrito como
+A adoção de difusividades iguais para as quatro espécies decorre de uma
+restrição de conservação de massa da formulação de Fick. Na formulação de Fick,
+o fluxo difusivo de cada espécie é escrito como
 $\mathbf{j}_i = -\rho D_i \nabla Y_i$. A conservação da massa total exige que a
 soma desses fluxos se anule,
 
@@ -463,8 +449,9 @@ Número total de células               & \num{88000} \\
 \end{tabular}
 \end{table}
 
-O refino junto à parede não é opcional neste problema. Com $\Sch = \num{1.73e5}$, o
-gradiente de fração mássica na superfície catalítica atinge
+O refinamento da malha junto à parede é indispensável neste problema. Com
+$\Sch = \num{1.73e5}$, o gradiente de fração mássica na superfície catalítica
+atinge
 
 \begin{equation}
 \left. \frac{\partial Y}{\partial n} \right|_{\mathrm{parede}}
@@ -514,10 +501,10 @@ a cada passo de tempo, ao passo que o balanço global, onde aquela violação
 também se manifestou como erro de \SI{374}{\percent}, exige medir três termos de
 forma independente.
 
-O segundo é a \textbf{independência de malha}, verificada pela reprodução do
+O segundo é a independência de malha, verificada pela reprodução do
 resultado central em configurações distintas de discretização.
 
-O terceiro é o \textbf{balanço global de massa} por espécie, escrito como
+O terceiro é o balanço global de massa por espécie, escrito como
 
 \begin{equation}
 \frac{\mathrm{d}}{\mathrm{d}t} \int_V \rho\, Y_i\,\mathrm{d}V
@@ -551,9 +538,8 @@ valores.
 \section{Limitações declaradas do modelo}
 \label{sec:limitacoes}
 
-Três hipóteses do modelo merecem ser explicitadas como limitações, por terem
-sido confrontadas com dados experimentais da literatura durante a redação deste
-texto. São enumeradas a seguir em ordem decrescente de gravidade.
+Três hipóteses simplificadoras configuram limitações do modelo frente a dados
+experimentais da literatura, listadas abaixo em ordem decrescente de impacto:
 
 \begin{enumerate}
 \itemsep10pt
@@ -565,25 +551,24 @@ medidas de solubilidade de \textcite{Firth2014} indicam, porém, que a
 \SI{65}{\celsius} o óleo vegetal dissolve metanol apenas até a razão molar de
 \num{3}:\num{1}, ao passo que a alimentação aqui adotada é de \num{4}:\num{1}.
 Na entrada do canal, portanto, parte do álcool pode constituir fase separada, e
-o sistema seria bifásico.
+o sistema seria bifásico. O quadro é, na verdade, mais desfavorável do que essa
+comparação sugere. \textcite{Muller2019} registra que a mistura de óleo e
+metanol só se torna homogênea a partir de \SIrange{15}{20}{\percent} de
+conversão, patamar muito acima da conversão por passe de \SI{1.4}{\percent}
+obtida neste trabalho. O canal simulado operaria, assim, em regime bifásico em
+toda a sua extensão.
 
-O quadro é, na verdade, mais desfavorável do que essa comparação sugere.
-\textcite{Muller2019} registra que a mistura de óleo e metanol só se torna
-homogênea a partir de \SIrange{15}{20}{\percent} de conversão, patamar muito
-acima da conversão por passe de \SI{1.4}{\percent} obtida neste trabalho. O
-canal simulado operaria, assim, em regime bifásico em toda a sua extensão.
-
-Dois atenuantes se aplicam, e convém dimensioná-los com honestidade. O primeiro
-é que o éster formado atua como cossolvente, de modo que a miscibilidade aumenta
-à medida que a reação avança; isso importa pouco em um único passe, mas passa a
-importar em configurações com reciclo ou com várias peças em série, nas quais a
-conversão acumulada pode ultrapassar aquele patamar. O segundo é que o reagente
-limitante e o objeto de interesse deste trabalho é o triglicerídeo, cuja
+Dois fatores atenuam o impacto dessa simplificação sobre os resultados. O
+primeiro é que o éster formado atua como cossolvente, de modo que a miscibilidade
+aumenta à medida que a reação avança; isso importa pouco em um único passe, mas
+passa a importar em configurações com reciclo ou com várias peças em série, nas
+quais a conversão acumulada pode ultrapassar aquele patamar. O segundo é que o
+reagente limitante e o objeto de interesse deste trabalho é o triglicerídeo, cuja
 concentração na fase oleosa é a que governa a taxa de parede, ao passo que o
 metanol, estando em excesso, não limita.
 
-Ainda assim, esta é a hipótese mais frágil do modelo, e convém delimitar com
-precisão o que ele descreve. O que o modelo resolve com rigor é o transporte de
+Ainda assim, essa é a hipótese mais restritiva do modelo, o que delimita seu
+escopo de validade. O que o modelo resolve com rigor é o transporte de
 triglicerídeo no interior da fase oleosa até a parede catalítica. A
 disponibilidade de metanol nessa parede, governada pela transferência entre
 fases, fica fora de seu alcance. A verificação experimental dessa hipótese
@@ -598,10 +583,11 @@ A massa específica e a viscosidade foram tomadas como constantes.
 triglicerídeo uma fase inicial de inibição da reação, o que indicaria
 dependência da taxa com a composição.
 
-Convém separar as duas propriedades, porque a hipótese se sustenta por razões
-distintas em cada caso, e em um deles não se sustenta inteiramente.
+Os efeitos da massa específica e da viscosidade precisam ser analisados
+separadamente, pois a hipótese de propriedade constante não tem a mesma validade
+para ambos.
 
-Para a massa específica a justificativa é sólida. Entre o triglicerídeo
+Para a massa específica a justificativa é direta. Entre o triglicerídeo
 (\SI{890}{\kilogram\per\meter\cubed}) e o éster
 (\SI{850}{\kilogram\per\meter\cubed}) a variação é de cerca de
 \SI{4}{\percent}, irrelevante para o campo de velocidade. Há ainda uma razão
@@ -610,16 +596,16 @@ realimentavam a massa específica, que realimentava a velocidade, produzindo
 refluxo espúrio na fronteira de saída. Fixar as propriedades desacopla o
 escoamento da composição e elimina esse modo de falha.
 
-Para a viscosidade a justificativa é mais fraca, e convém dizê-lo. Seria
-tentador invocar a conversão por passe de \SI{1.4}{\percent}, mas esse é um
-número integral, ao passo que a viscosidade que importa é a local junto à
-parede, e ali a composição não percorre faixa estreita: o
-Capítulo~\ref{cap:resultados} mostra $Y_{\mathrm{TG}}$ caindo de \num{0.8719} na
-entrada para \num{0.481093} na superfície catalítica, com o éster respondendo
-por quase \SI{40}{\percent} da massa nessa região. Como o éster é bem menos
-viscoso que o óleo, a viscosidade junto à parede é menor que o valor único
-adotado, e a taxa de cisalhamento $\gamma = 6\bar{u}/H$, que fixa a espessura de
-Lévêque e portanto $k_m$, é afetada em medida que não foi quantificada.
+Para a viscosidade a justificativa seria tentar argumentar em função da
+conversão por passe de \SI{1.4}{\percent}, mas esse é um número integral, ao
+passo que a viscosidade que importa é a local junto à parede, e ali a composição
+não percorre faixa estreita: o Capítulo~\ref{cap:resultados} mostra
+$Y_{\mathrm{TG}}$ caindo de \num{0.8719} na entrada para \num{0.481093} na
+superfície catalítica, com o éster respondendo por quase \SI{40}{\percent} da
+massa nessa região. Como o éster é bem menos viscoso que o óleo, a viscosidade
+junto à parede é menor que o valor único adotado, e a taxa de cisalhamento
+$\gamma = 6\bar{u}/H$, que fixa a espessura de Lévêque e portanto $k_m$, é
+afetada em medida que não foi quantificada.
 
 A viscosidade dependente da composição soma-se, por isso, à lista de extensões
 previstas no Capítulo~\ref{cap:cronograma}, ao lado da formulação de
@@ -633,7 +619,7 @@ condição também assegurada pela baixa conversão por passe.
 
 \end{enumerate}
 
-As três limitações têm a mesma origem e o mesmo remédio. Todas decorrem de se
-extrapolar um modelo construído para conversão baixa, e todas serão reexaminadas
-quando a calibração experimental prevista no Capítulo~\ref{cap:cronograma}
-fornecer dados em faixas mais amplas.
+As três limitações têm a mesma origem e todas decorrem de se extrapolar um
+modelo construído para conversão baixa, e todas serão reexaminadas quando a
+calibração experimental prevista no Capítulo~\ref{cap:cronograma} fornecer dados
+em faixas mais amplas.

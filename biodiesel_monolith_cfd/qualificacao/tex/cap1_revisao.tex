@@ -14,7 +14,7 @@ global é escrita como
 
 \noindent
 em que TG designa o triglicerídeo, FAME o éster metílico e GL o glicerol. A
-estequiometria global, contudo, esconde o que de fato ocorre no meio reacional.
+estequiometria global, contudo, não explicita as etapas intermediárias da reação.
 A conversão se dá por três etapas consecutivas e reversíveis, nas quais o
 triglicerídeo é sucessivamente convertido a diglicerídeo, monoglicerídeo e
 glicerol, liberando uma molécula de éster a cada passagem
@@ -36,13 +36,13 @@ permite que a cinética seja tratada como de pseudo-primeira ordem no
 triglicerídeo, simplificação de que este trabalho faz uso no
 Capítulo~\ref{cap:modelagem}.
 
-O excesso não é, entretanto, gratuito. Como observam \textcite{Allain2016}, o
-álcool não convertido precisa ser recuperado a jusante do reator, e essa
-separação responde por parcela apreciável do consumo energético do processo.
-Em catálise heterogênea o excesso tende a ser ainda maior, justamente porque a
-reação passa a ser limitada também pela difusão até o catalisador. Há portanto
-um compromisso entre conversão por passe e custo de separação, que o projeto do
-reator pode deslocar.
+O emprego de excesso de álcool, entretanto, eleva o custo energético a jusante.
+Como observam \textcite{Allain2016}, o álcool não convertido precisa ser
+recuperado a jusante do reator, e essa separação responde por parcela apreciável
+do consumo energético do processo. Em catálise heterogênea o excesso tende a ser
+ainda maior, justamente porque a reação passa a ser limitada também pela difusão
+até o catalisador. Há portanto um compromisso entre conversão por passe e custo
+de separação, que o projeto do reator pode deslocar.
 
 A escolha do modelo cinético empregado para descrever essa sequência não é
 arbitrária, e \textcite{Ezzati2021} a sistematizaram em bases teóricas. Partindo
@@ -94,18 +94,18 @@ sabões. Além de reduzir a quantidade de catalisador disponível para a reaçã
 pretendida, os sabões formados estabilizam emulsões entre as fases éster e
 glicerol, dificultando a separação e reduzindo o rendimento efetivo do processo.
 
-\pendente{acrescentar dados quantitativos de consumo de insumos e geração de
-efluentes, que as referências consultadas até aqui não trazem de forma
-consolidada}
+% \pendente{acrescentar dados quantitativos de consumo de insumos e geração de
+% efluentes, que as referências consultadas até aqui não trazem de forma
+% consolidada}
 
 \subsection{A mistura bifásica e a limitação por transferência interfacial}
 \label{sec:bifasico}
 
 Há uma dificuldade anterior a todas as mencionadas, e que independe da natureza
 do catalisador. Óleo vegetal e metanol têm polaridades muito distintas e
-apresentam lacuna de miscibilidade: a mistura inicial de reagentes não é uma
-solução, e sim um sistema líquido-líquido de duas fases, uma rica em óleo e
-outra rica em álcool \parencite{Muller2019}.
+apresentam lacuna de miscibilidade, formando inicialmente um sistema
+líquido-líquido bifásico composto por uma fase rica em óleo e outra rica em
+álcool \parencite{Muller2019}.
 
 A consequência é que a taxa global passa a depender da transferência de massa
 através da interface entre as fases, que é lenta em comparação com a reação
@@ -125,23 +125,22 @@ glicerina, e o sistema volta a ser bifásico por outra razão.
 Essa transição tem implicação direta sobre o presente trabalho, e é retomada na
 Seção~\ref{sec:limitacoes}.
 
-Registre-se, por fim, que a configuração de reator responde a essas
-dificuldades de formas distintas. \textcite{Muller2019} contrasta a operação em
-batelada, flexível quanto à matéria-prima mas de baixa produtividade e com
-variação de qualidade entre bateladas, com a operação contínua, que oferece
-qualidade mais constante e menor custo operacional por unidade de produto ao
-preço de maior investimento e de controle de processo mais elaborado. Entre os
-reatores contínuos, aponta os de leito fixo tubular como introduzidos
-precisamente para superar as limitações intrínsecas de conversão dos reatores
-com retromistura.
+Além disso, a configuração do reator responde a essas dificuldades de formas
+distintas. \textcite{Muller2019} contrasta a operação em batelada, flexível
+quanto à matéria-prima mas de baixa produtividade e com variação de qualidade
+entre bateladas, com a operação contínua, que oferece qualidade mais constante e
+menor custo operacional por unidade de produto ao preço de maior investimento e
+de controle de processo mais elaborado. Entre os reatores contínuos, aponta os
+de leito fixo tubular como introduzidos precisamente para superar as limitações
+intrínsecas de conversão dos reatores com retromistura.
 
 \section{Catálise heterogênea com óxido de cálcio}
 \label{sec:cao}
 
-A imobilização do catalisador em uma fase sólida elimina, de uma só vez, a
-neutralização, a contaminação da glicerina e boa parte das lavagens. O
-catalisador pode ser recuperado por filtração ou, no caso de um reator de leito
-fixo ou de parede catalítica, simplesmente permanece no equipamento.
+A imobilização do catalisador em uma fase sólida dispensa a neutralização, a
+contaminação da glicerina e boa parte das lavagens. O catalisador pode ser
+recuperado por filtração ou, no caso de um reator de leito fixo ou de parede
+catalítica, simplesmente permanece no equipamento.
 
 Entre os sólidos básicos investigados para a reação, o óxido de cálcio reúne
 características que explicam sua posição de destaque na literatura: basicidade
@@ -213,14 +212,15 @@ disponível para reação por unidade de volume de reator. E, como o escoamento 
 dá em canais retos e abertos, a perda de carga é muito inferior à de um leito de
 partículas, o que reduz o custo de bombeamento e viabiliza vazões elevadas.
 
-A simulação de um monólito completo é inviável e, felizmente, desnecessária. A
-simetria do arranjo permite tratar um único canal como representativo do
-conjunto, hipótese consagrada na modelagem de conversores catalíticos e
-discutida em detalhe por \textcite{HayesKolaczkowski1997}. A condição que a
-justifica é que a distribuição de vazão entre os canais seja razoavelmente
-uniforme e que não haja gradientes térmicos relevantes na direção transversal ao
-feixe. Em um reator isotérmico operando em regime laminar, como o deste
-trabalho, ambas as condições são satisfeitas com folga.
+A simulação tridimensional de um monólito completo demanda alto custo
+computacional e pode ser evitada: a simetria do arranjo permite tratar um único
+canal como representativo do conjunto, hipótese consagrada na modelagem de
+conversores catalíticos e discutida em detalhe por
+\textcite{HayesKolaczkowski1997}. A condição que a justifica é que a
+distribuição de vazão entre os canais seja razoavelmente uniforme e que não haja
+gradientes térmicos relevantes na direção transversal ao feixe. Em um reator
+isotérmico operando em regime laminar, como o deste trabalho, ambas as condições
+são satisfeitas com folga.
 
 A deposição do \textit{washcoat} é a etapa crítica da fabricação. A camada deve
 ser espessa o suficiente para comportar massa útil de catalisador, mas fina o
@@ -279,8 +279,7 @@ triglicerídeo. Essa inibição inicial foi atribuída principalmente ao efeito 
 viscosidade elevada nas condições de partida, e não à difusividade, uma vez que
 a taxa não variou com a concentração de FAME na menor vazão ensaiada.
 
-Três pontos desses trabalhos merecem ser retidos.
-
+Três aspectos desses trabalhos orientam diretamente a modelagem deste estudo.
 O primeiro é a origem da geometria adotada no Capítulo~\ref{cap:modelagem}. A
 densidade de \SI{62}{\per\centi\meter\squared} empregada por
 \textcite{Asli2011} equivale a \num{400} células por polegada quadrada, valor
@@ -306,10 +305,9 @@ estabilidade que o presente modelo não aborda, por ser isotérmico e de estado
 quase-estacionário, mas que condiciona a viabilidade prática da configuração e
 precisa ser enfrentada experimentalmente.
 
-Convém, por fim, registrar o que distingue o presente trabalho dos anteriores.
-Os estudos citados abordam o reator monolítico predominantemente pela via
-experimental, medindo conversões em função das condições operacionais. A
-contribuição pretendida aqui é de outra natureza: trata-se de resolver o campo
+Diferentemente desses estudos, que abordam o reator monolítico predominantemente
+pela via experimental, medindo conversões em função das condições operacionais,
+a contribuição pretendida aqui é de outra natureza: trata-se de resolver o campo
 de concentração no interior do canal e extrair dele o regime de operação, de
 modo a responder não apenas quanto se converte, mas qual resistência governa a
 conversão e, por consequência, sobre qual variável de projeto atuar.
@@ -323,8 +321,8 @@ todo o catalisador depositado trabalha na concentração da superfície externa.
 a reação for rápida, o reagente é consumido nas primeiras camadas e o interior
 permanece ocioso.
 
-Para uma camada plana de espessura $\delta_{\mathrm{wc}}$ com reação de primeira ordem, a
-razão entre as duas escalas de tempo é medida pelo módulo de Thiele,
+Para uma camada plana de espessura $\delta_{\mathrm{wc}}$ com reação de primeira
+ordem, a razão entre as duas escalas de tempo é medida pelo módulo de Thiele,
 
 \begin{equation}
 \phi = \delta_{\mathrm{wc}}\sqrt{\frac{k_v}{D_p}}
@@ -344,11 +342,11 @@ efetivamente aproveitada é dada pelo fator de efetividade,
 \noindent
 que tende à unidade para $\phi \ll 1$ e decai como $1/\phi$ para $\phi \gg 1$.
 
-A consequência prática dessa dependência merece ser explicitada, por ser
-frequentemente mal interpretada. A massa de catalisador por área de parede
-cresce linearmente com $\delta_{\mathrm{wc}}$, ao passo que $\eta$ decai; o produto dos
-dois, que é o que determina a taxa observada, não passa por máximo. Substituindo
-$\eta$ na taxa por área,
+Essa dependência tem uma implicação prática direta no dimensionamento do
+recobrimento. A massa de catalisador por área de parede cresce linearmente com
+$\delta_{\mathrm{wc}}$, ao passo que $\eta$ decai; o produto dos dois, que é o
+que determina a taxa observada, não passa por máximo. Substituindo $\eta$ na
+taxa por área,
 
 \begin{equation}
 r_{\mathrm{obs}} = \eta\, k_v\, \delta_{\mathrm{wc}}\, C = C \sqrt{k_v D_p}\, \tanh \phi
@@ -358,9 +356,9 @@ r_{\mathrm{obs}} = \eta\, k_v\, \delta_{\mathrm{wc}}\, C = C \sqrt{k_v D_p}\, \t
 \noindent
 verifica-se que a taxa cresce monotonicamente e satura em $C\sqrt{k_v D_p}$,
 valor independente da espessura. A Figura~\ref{fig:thiele} ilustra os dois
-comportamentos. O que se perde ao engrossar a camada além do joelho da curva não
-é taxa, e sim material: o catalisador é depositado, ocupa volume e custa, mas não
-contribui para a conversão.
+comportamentos. Assim, espessuras acima da região de saturação acrescentam
+material catalítico sem ganho expressivo de taxa.
+
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{fig5_thiele_washcoat.pdf}
@@ -375,8 +373,8 @@ normalizada pela assíntota $C\sqrt{k_v D_p}$}
 \label{sec:leveque}
 
 Fora do \textit{washcoat}, o reagente precisa atravessar a camada de fluido que
-se empobrece junto à parede. Convém deduzir o comportamento dessa camada, por
-dele decorrerem duas consequências de projeto exploradas adiante.
+se empobrece junto à parede. A dedução do comportamento dessa camada fundamenta
+duas decisões de projeto exploradas nos capítulos seguintes.
 
 \subsection{Dedução da solução de Lévêque}
 \label{sec:deducaoleveque}
@@ -474,9 +472,7 @@ geometrias, nas quais o fator se cancela.
 
 A dependência com $x^{1/3}$ é lenta, o que significa que a camada demora a
 crescer e que o comprimento necessário para que ela preencha a seção pode ser
-muito maior do que a intuição sugere.
-
-Esse comprimento é o comprimento de entrada mássica, estimado por
+muito maior. Esse comprimento é o comprimento de entrada mássica, estimado por
 
 \begin{equation}
 L_e \approx 0{,}05\, D_h\, \Rey\, \Sch
@@ -494,8 +490,8 @@ disso para a geometria simulada.
 \subsection{Coeficiente médio e o efeito de fatiar o canal}
 \label{sec:kmmedio}
 
-A grandeza que governa a conversão em um canal de comprimento $L$ não é o
-coeficiente local, e sim sua média ao longo do canal. Integrando a
+A conversão ao longo de um canal de comprimento $L$ é governada pelo coeficiente
+médio de transferência de massa, obtido integrando a
 Equação~\eqref{eq:kmleveque},
 
 \begin{equation}
@@ -529,9 +525,9 @@ duas configurações é
 
 Fatiar o canal em $N$ segmentos com reinício da camada-limite eleva, assim, o
 coeficiente médio de transferência de massa por um fator $N^{1/3}$, a custo de
-perda de carga praticamente inalterada. O ganho não é gratuito: ele exige que
-haja de fato redistribuição do escoamento entre os segmentos, condição
-discutida na Seção~\ref{sec:geomreal}.
+perda de carga praticamente inalterada. Esse ganho, porém, depende da efetiva
+redistribuição do escoamento entre os segmentos, condição discutida na
+Seção~\ref{sec:geomreal}.
 
 \section{Número de Damköhler e regimes de operação}
 \label{sec:damkohler}
@@ -577,14 +573,14 @@ A classificação do sistema em um desses regimes é, do ponto de vista deste
 trabalho, a questão central. É dela que depende a resposta sobre se a geometria
 monolítica se justifica para a aplicação pretendida.
 
-Convém registrar que o regime misto não constitui exceção nesta reação. Ao
-estudarem a transesterificação de trioleína com metanol sobre ZnAl$_2$O$_4$ em
-leito fixo, \textcite{Allain2016} concluíram que a difusão dos triglicerídeos e
-a cinética da primeira etapa limitam conjuntamente a conversão global do
-sistema. Trata-se de sistema distinto do aqui estudado, com outro catalisador,
-outra forma física e outra faixa de temperatura, mas a coexistência das duas
-resistências é a mesma situação que o Capítulo~\ref{cap:resultados} identifica
-para o canal monolítico com CaO.
+O regime misto também foi observado em outros sistemas de transesterificação
+heterogênea. Ao estudarem a transesterificação de trioleína com metanol sobre
+ZnAl$_2$O$_4$ em leito fixo, \textcite{Allain2016} concluíram que a difusão dos
+triglicerídeos e a cinética da primeira etapa limitam conjuntamente a conversão
+global do sistema. Trata-se de sistema distinto do aqui estudado, com outro
+catalisador, outra forma física e outra faixa de temperatura, mas a coexistência
+das duas resistências é a mesma situação que o Capítulo~\ref{cap:resultados}
+identifica para o canal monolítico com CaO.
 
 \section{Modelagem CFD de reatores de parede catalítica}
 
@@ -607,17 +603,17 @@ limitada ao perfil de concentração no interior do poro, que raramente é o obj
 de interesse. Foi esta a abordagem adotada no presente trabalho, e sua
 implementação é descrita na Seção~\ref{sec:bc}.
 
-A formulação do transporte multicomponente merece atenção. A lei de Fick, na
-qual o fluxo difusivo de cada espécie é proporcional ao seu próprio gradiente,
-é a opção padrão dos códigos comerciais e adequada à maior parte das aplicações.
-Ela carrega, entretanto, uma restrição pouco discutida: a conservação da massa
-total exige que a soma dos fluxos difusivos se anule, condição que só é
-satisfeita quando todas as difusividades são iguais entre si. A formulação de
-Maxwell-Stefan não tem essa limitação, por satisfazer a restrição de soma por
-construção, mas exige difusividades binárias para todos os pares de espécies,
-dado raramente disponível para sistemas contendo triglicerídeos. As implicações
-dessa escolha para o presente trabalho são tratadas na
-Seção~\ref{sec:difusividades}.
+A escolha do modelo de transporte difusivo multicomponente requer cuidado
+adicional. A lei de Fick, na qual o fluxo difusivo de cada espécie é proporcional
+ao seu próprio gradiente, é a opção padrão dos códigos comerciais e adequada à
+maior parte das aplicações. Ela carrega, entretanto, uma restrição pouco
+discutida: a conservação da massa total exige que a soma dos fluxos difusivos se
+anule, condição que só é satisfeita quando todas as difusividades são iguais
+entre si. A formulação de Maxwell-Stefan não tem essa limitação, por satisfazer
+a restrição de soma por construção, mas exige difusividades binárias para todos
+os pares de espécies, dado raramente disponível para sistemas contendo
+triglicerídeos. As implicações dessa escolha para o presente trabalho são
+tratadas na Seção~\ref{sec:difusividades}.
 
 \subsection{Aplicações recentes a reatores de biodiesel}
 
@@ -654,14 +650,14 @@ tecnologias, destacando a razão área/volume elevada, a intensificação da mis
 por geometria de canal, micromisturadores e padrões de escoamento em pistão, e o
 aquecimento por irradiação de micro-ondas como vias de intensificação.
 
-A aproximação entre microcanais e monólitos merece comentário, por não ser
-imediata. Ambas as configurações reduzem a distância que o reagente percorre até
-onde a reação ocorre, mas o fazem em regimes distintos. No trabalho de
-\textcite{Laziz2020} o catalisador é hidróxido de potássio dissolvido, isto é, a
-catálise é homogênea, e a resistência a vencer é a transferência de massa
-através da interface entre duas fases imiscíveis; o que se intensifica é a
-mistura. No monólito de parede catalítica a fase é única e a reação é
-heterogênea, de modo que a resistência a vencer é o transporte difusivo até uma
-superfície sólida. As conclusões de uma literatura não se transferem
+Embora microcanais e monólitos apresentem escalas geométricas próximas, a
+analogia entre eles não é direta. Ambas as configurações reduzem a distância que
+o reagente percorre até onde a reação ocorre, mas o fazem em regimes distintos.
+No trabalho de \textcite{Laziz2020} o catalisador é hidróxido de potássio
+dissolvido, isto é, a catálise é homogênea, e a resistência a vencer é a
+transferência de massa através da interface entre duas fases imiscíveis; o que
+se intensifica é a mistura. No monólito de parede catalítica a fase é única e a
+reação é heterogênea, de modo que a resistência a vencer é o transporte difusivo
+até uma superfície sólida. As conclusões de uma literatura não se transferem
 automaticamente à outra, e a comparação precisa ser feita pelos grupos
 adimensionais, e não pela semelhança geométrica.

@@ -5,8 +5,8 @@
 O biodiesel é obtido industrialmente pela transesterificação de óleos vegetais
 ou gorduras animais com um álcool de cadeia curta, quase sempre o metanol, na
 presença de um catalisador básico dissolvido no meio reacional. A rota é madura
-e opera com rendimentos elevados em tempos de reação curtos, mas carrega
-dificuldades que são bem conhecidas de quem a pratica. O catalisador homogêneo
+e opera com rendimentos elevados em tempos de reação curtos, porém apresenta
+limitações operacionais bem documentadas. O catalisador homogêneo
 não pode ser recuperado ao fim da reação e precisa ser neutralizado, o que
 consome ácido e gera sais. A separação da glicerina exige lavagens sucessivas, e
 a água empregada nessas lavagens retorna ao processo como efluente. Quando a
@@ -14,15 +14,15 @@ matéria-prima contém ácidos graxos livres em teor apreciável, parte do
 catalisador é consumida na formação de sabões, que estabilizam emulsões e
 dificultam ainda mais a separação das fases.
 
-A substituição do catalisador dissolvido por um sólido resolve a maior parte
-desses problemas de uma só vez. O catalisador deixa de contaminar os produtos,
+A substituição do catalisador dissolvido por um sólido contorna grande parte
+dessas etapas de purificação. O catalisador deixa de contaminar os produtos,
 pode ser retido no reator e reutilizado, e a etapa de neutralização desaparece.
 Entre os sólidos básicos estudados para essa finalidade, o óxido de cálcio tem
 recebido atenção particular por reunir basicidade adequada, baixo custo e
 disponibilidade a partir de fontes residuais, como cascas de ovo e conchas
-calcinadas. O preço dessa substituição, entretanto, é a introdução de uma
-resistência que a rota homogênea não possui: os reagentes precisam alcançar a
-superfície ativa por difusão, e só então reagir.
+calcinadas. Em contrapartida, a catálise heterogênea introduz uma resistência
+adicional ao transporte: os reagentes precisam alcançar a superfície ativa por
+difusão, e só então reagir.
 
 Essa resistência não é desprezível no caso em questão. Óleos vegetais são
 líquidos viscosos cujas moléculas de triglicerídeo têm massa molar próxima de
@@ -34,25 +34,25 @@ Em termos operacionais, isso significa que o transporte de reagente até a pared
 catalítica pode se tornar a etapa mais lenta do conjunto, independentemente de
 quão ativo seja o catalisador empregado.
 
-É nesse ponto que a configuração do reator deixa de ser um detalhe de projeto.
-Reatores monolíticos de parede catalítica, formados por um feixe de canais
-paralelos de pequeno diâmetro cujas paredes são recobertas por uma camada fina
-de catalisador, oferecem razão entre área superficial e volume muito superior à
-de um leito fixo convencional, com perda de carga substancialmente menor. A
-área adicional, contudo, só se traduz em desempenho quando existe de fato um
-gradiente de concentração a ser vencido. Se o sistema estiver sob controle
-cinético estrito, a reação é lenta o bastante para que o reagente alcance a
-parede sem dificuldade, e a geometria do monólito não cumpre função alguma que
-justifique sua complexidade de fabricação.
+Diante dessas limitações difusionais, a escolha da configuração do reator
+torna-se determinante. Reatores monolíticos de parede catalítica, formados por
+um feixe de canais paralelos de pequeno diâmetro cujas paredes são recobertas
+por uma camada fina de catalisador, oferecem razão entre área superficial e
+volume muito superior à de um leito fixo convencional, com perda de carga
+substancialmente menor. A área adicional, contudo, só se traduz em desempenho
+quando existe de fato um gradiente de concentração a ser vencido. Se o sistema
+estiver sob controle cinético estrito, a reação é lenta o bastante para que o
+reagente alcance a parede sem dificuldade, e a geometria do monólito não cumpre
+função alguma que justifique sua complexidade de fabricação.
 
-Decidir em qual desses regimes o sistema opera não é algo que se resolva por
-inspeção. A resposta depende simultaneamente da atividade do catalisador, da
-espessura e da porosidade da camada depositada, da geometria do canal e da
-velocidade de escoamento, e as grandezas envolvidas percorrem várias ordens de
-grandeza. A fluidodinâmica computacional permite tratar esse acoplamento de
-forma explícita, resolvendo o campo de concentração no interior do canal com a
-reação heterogênea imposta como condição de contorno na parede, e extraindo daí
-os grupos adimensionais que caracterizam o regime.
+A determinação do regime de operação do sistema não é imediata. A resposta
+depende simultaneamente da atividade do catalisador, da espessura e da
+porosidade da camada depositada, da geometria do canal e da velocidade de
+escoamento, e as grandezas envolvidas percorrem várias ordens de grandeza. A
+fluidodinâmica computacional permite tratar esse acoplamento de forma explícita,
+resolvendo o campo de concentração no interior do canal com a reação heterogênea
+imposta como condição de contorno na parede, e extraindo daí os grupos
+adimensionais que caracterizam o regime.
 
 No grupo de pesquisa em que este trabalho se insere, a transesterificação
 heterogênea com óxido de cálcio vem sendo investigada experimentalmente há
