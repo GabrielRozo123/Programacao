@@ -54,24 +54,22 @@ def main():
     umed = np.trapezoid(u, y) / H
     mdot = RHO * umed * H * W
 
-    fig, a = plt.subplots(1, 1, figsize=(6.4, 5.7))
-    fig.patch.set_facecolor("#fcfcfb")
-    a.set_facecolor("#fcfcfb")
+    fig, a = plt.subplots(1, 1, figsize=(6.4, 4.4))
+    fig.patch.set_facecolor("#ffffff")
+    a.set_facecolor("#ffffff")
     estilo(a)
 
     # ---- (a) perfil completo ----------------------------------------------
     a.plot(uf * 1e3, yf * 1e3, color=AZUL, linewidth=2.0, zorder=2,
            label="Poiseuille analítico")
     a.plot(u * 1e3, y * 1e3, "o", color=LARANJA, markersize=5.0, zorder=3,
-           markeredgecolor="#fcfcfb", markeredgewidth=0.9, label="CFD (Star-CCM+)")
+           markeredgecolor="#ffffff", markeredgewidth=0.9, label="CFD (Star-CCM+)")
     a.set_xlim(0, 1.72)
     a.set_ylim(0, H * 1e3)
     a.set_xlabel("velocidade axial  $u_x$  [mm s$^{-1}$]", fontsize=9.5, color=TINTA2)
     a.set_ylabel("$y$  [mm]", fontsize=9.5, color=TINTA2)
-    a.set_title("perfil em $x = 49$ mm", fontsize=10.5, color=TINTA,
-                loc="left", pad=9)
     leg = a.legend(loc="upper right", fontsize=8.5, frameon=True,
-                   facecolor="#fcfcfb", edgecolor=TINTA3)
+                   facecolor="#ffffff", edgecolor=TINTA3)
     leg.get_frame().set_linewidth(0.6)
     for t in leg.get_texts():
         t.set_color(TINTA2)
@@ -81,17 +79,8 @@ def main():
              f"{(umed/UB-1)*100:+.3f} %)\n"
              f"$\\dot{{m}}$      {mdot:.4e} kg/s  (solver 4.774e-08;  "
              f"{(mdot/4.774e-8-1)*100:+.3f} %)")
-    fig.text(0.035, 0.015, caixa.replace(".", ","), fontsize=8.2, color=TINTA2,
-             va="bottom", ha="left", linespacing=1.75)
-
-    fig.suptitle("Verificação hidrodinâmica do canal monolítico",
-                 fontsize=12, color=TINTA, x=0.03, ha="left", y=0.975)
-    fig.text(0.03, 0.918,
-             "Star-CCM+,   $Re = 0{,}182$,   "
-             "perfil $u(y) = 6\\,\\bar{u}\\,(y/H)(1-y/H)$",
-             fontsize=8.8, color=TINTA2, ha="left")
-
-    fig.tight_layout(rect=(0.0, 0.135, 1.0, 0.90))
+    # Título e valores integrais ficam na legenda e no texto do documento.
+    fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(f"{SAIDA}.{ext}", dpi=200, facecolor=fig.get_facecolor())
     print(f"gravado: {SAIDA}.pdf / .png")
